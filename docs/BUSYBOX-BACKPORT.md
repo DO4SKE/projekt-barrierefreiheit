@@ -36,3 +36,7 @@ Ein CPE-Scanner kann trotz tatsächlicher Korrektur weiterhin BusyBox 1.37.0 mel
 ## Einschränkung der originalen Testsuite
 
 Bei der vollständigen Logauswertung von CI #10: 912 PASS-, 29 SKIPPED- und eine FAIL-Zeile (`date-timezone`). Die Original-Testsuite kann den Fehlerstatus alter Einzeltests durch spätere Tests überschreiben; ein grüner Gesamtprozess genügt deshalb nicht. Der Backport kontrolliert nun zusätzlich jede FAIL-Zeile und bricht bei jeder anderen oder mehrfachen Abweichung ab. Der einzige zulässige vorbestehende Fall wird durch sieben direkte Datumsaufrufe geprüft: Ergebnisse, Fehlertexte und Exitstatus müssen im offiziellen Original und im Backport exakt übereinstimmen, auch im HA-Build. Dieser Datumstest wird nicht als bestanden umgedeutet; es wird ausschließlich nachgewiesen, dass der Backport hier keine Regression einführt. Weitere von Alpine bereits konfigurierte bekannte Fehler/ausgelassene Applets bleiben als SKIPPED sichtbar.
+
+## Bestätigter Abschluss
+
+CI #12 für Code 523b311c952028e365c244d3c14bc895fdb9b776 erfolgreich; [Binär-/Paketnachweis](security/busybox-backport.json) und [Scan](security/scan-backport.json). HA-Testinstanz am 11.12.2026 um 00:47:11 Europe/Berlin erfolgreich neu gebaut, anschließend gestartet und über Ingress nachgetestet. Das aktuelle HA-Image wurde nicht separat per Hostzugriff inventarisiert oder gescannt. Ingress-Abmeldegrenze bleibt offen.

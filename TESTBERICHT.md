@@ -2,6 +2,8 @@
 
 Prüfzeitraum: 10.–11.12.2026. **Ergebnis: 11 automatisierte Tests bestanden. Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
 
+Aktueller Zusatzstand: BusyBox-Backport 1.37.0-r32001 in CI und auf der HA-Testinstanz erfolgreich gebaut und nachgetestet (11.12.2026 00:47:11 Europe/Berlin). Einzelheiten und der ausdrücklich vorbestehende Datumstestfehler stehen in den abschließenden Backport-Abschnitten.
+
 ## Prüfumgebung
 
 - Automatisiert: Windows-Entwicklungsarbeitsverzeichnis, Node.js v24.22.3, keine npm-Zusatzpakete.
@@ -208,3 +210,22 @@ Geprüfter Code: `523b311c952028e365c244d3c14bc895fdb9b776`; [CI #12 erfolgreich
 | GPL/Provenienz | Vollständiges korrespondierendes Quellarchiv, Lizenz, Paket-/Binärnachweis im Image; CI-Artefakt 30 Tage |
 
 Nachweise: [Binär-/Paketprüfung](docs/security/busybox-backport.json), [aktueller Scan](docs/security/scan-backport.json), [Bau-/Wartungsdokumentation](docs/BUSYBOX-BACKPORT.md). Der erste Backport-CI #9 scheiterte am Versionsguard; #10 und #11 bauten erfolgreich, die vertiefte Logprüfung führte zur expliziten Kontrolle des maskierten Datumsfehlers. Erst #12 bildet den abschließend freigegebenen Code einschließlich dieser Kontrolle ab.
+
+## Erfolgreicher BusyBox-Rollout und HA-Nachtest
+
+Nach vollständig erfolgreichem CI #12 den identischen vollständigen App-Quellordner (15 Dateien, einschließlich vier Backportdateien) über den vorhandenen File Explorer und Ingress auf die isolierte Testinstanz übertragen. Upload aller Dateien als Completed bestätigt. Supervisor: Buildstart 11.12.2026 00:42:09, Build fertig 00:47:11, successfully rebuilt 00:47:11.803, Start des neuen Images 00:47:12.272 (Europe/Berlin). Version bleibt 0.1.0.
+
+Der erfolgreiche Image-Build setzt den geprüften Installations-/Inventarvergleich, sieben Datumsvergleiche und den CVE-Binärtest als nobody voraus. Das ist ein durch den Build erzwungener Nachweis; die Oberfläche liefert kein separat ausgelesenes HA-Paketinventar, keinen Binärhash und keinen Image-Digest. Der HA-Build wurde nicht mit einem zusätzlichen Hostscanner gescannt. CI-Hash und HA-Image dürfen nicht gleichgesetzt werden.
+
+| Nachtest auf HA | Beobachtung |
+| --- | --- |
+| Start | Supervisor startet neues Image; App-Protokoll meldet Webserver gestartet |
+| Ingress/Seitenleiste/Version | Neue Oberfläche erreichbar, Version 0.1.0, Kartenabruf zunächst aus |
+| Karte | Nach bewusster Aktivierung echte OSM-Kacheln sichtbar |
+| Zoom/Verschieben | Zoom 6 → 7, Ostverschiebung 10,4515° → 11,5501° bei 51,1657° |
+| Erscheinungsbild | Hell und Dunkel sichtbar geprüft, abschließend Dunkel wiederhergestellt |
+| Fehler-/Healthverhalten | Ungültiges Ziel zeigt lesbar Fehlerhaftes Anfrageziel.; unmittelbar danach Health-Antwort ok. In diesem Nachtest wurden die Antwortinhalte geprüft, keine neuen DevTools-Statuscodeaufzeichnungen erstellt |
+| Konfiguration | Keine Konfigurations-/Hostportfelder; config.yaml und Berechtigungsumfang unverändert |
+| Abschluss | Projekt-App betriebsbereit auf Seitenleistenroute, Kartenabruf nach Neuladen aus; File Explorer bestätigt gestoppt, Autostart aus |
+
+Keine neuen Ports oder Rechte, kein HA-/Supervisor-Update, keine OSM-Schreibzugriffe und keine Version 0.2.0. Ingress-Logout-Verhalten und Geräte-/Screenreaderabnahme bleiben separat offen.

@@ -33,7 +33,7 @@ Umgebung: separate bereitgestellte Testinstanz, Home Assistant OS 18.4 (amd64/qe
 - [x] Image-Schwachstellenscan des korrigierten CI-Images, Nachweise und versionsgebundene Einzelbewertungen dokumentiert.
 - [x] Sicherheitskorrekturen auf ausdrücklichen Auftrag in HA übernommen; AMD64-Neubau, Ingress und Bedienung nachgetestet.
 - [ ] Werte direkt aus dem HA-Build erfassen; keine Gleichsetzung mit CI-Digest/Paketinventar.
-- [ ] Verbleibenden mittleren BusyBox-CVE bewerten beziehungsweise bei verfügbarem Fix korrigieren.
+- [x] BusyBox-CVE durch eigenen Backport innerhalb 0.1.0 korrigiert, binär/in CI geprüft und auf HA neu gebaut/nachgetestet. Vorbestehender Datumstestfehler ausdrücklich dokumentiert; keine neue Datumsregression.
 - [x] CI im tatsächlichen öffentlichen Repository erfolgreich ausgeführt.
 - [ ] Offene Punkte nachtragen und vollständige Abnahme dokumentieren.
 

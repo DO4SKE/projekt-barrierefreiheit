@@ -89,3 +89,22 @@ Die [vertiefte Befundbewertung](BEFUNDBEWERTUNG.md) vom 11.12.2026 enthält den 
 Code `523b311c952028e365c244d3c14bc895fdb9b776`, [erfolgreicher Lauf #12](https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48674205236). Elf App-Tests; originaler Fehler im Referenzimage reproduziert; gepatchte Binärdatei im Image-Build sowie separat als UID 65534 geprüft. Drei gültige/kodierte URLs funktionieren, sechs rohe Steuerzeichen-/Leerzeichenfälle werden vor jeder Anfrage abgewiesen. Nur drei bereits vorhandene Pakete ersetzt; 304 Applets unverändert, alle übrigen Pakete/Versionen identisch. S6-Start, fremder Container trotz gefälschter Header → 403, App-UID 65534 und Abwesenheit tempio/SQLite-CLI bestätigt.
 
 Originale Alpine-Testsuite: 912 PASS, 29 SKIPPED, ein vorbestehender FAIL date-timezone. Dieser wird ausdrücklich nicht als bestanden dargestellt. Zusätzliche FAIL-Kontrolle verhindert weitere maskierte Fehler; alle sieben Datums-Testeingaben im Original und Backport ergeben identische Ausgaben/Fehler/Exitcodes. Details: [Backport und Wartung](BUSYBOX-BACKPORT.md). Binär-/Paketnachweis: [busybox-backport.json](security/busybox-backport.json). Aktueller Scan mit Image-Identität: [scan-backport.json](security/scan-backport.json). Vorherige Berichte bleiben historische Nachweise.
+
+## HA-Übernahme des BusyBox-Backports
+
+Nach vollständig erfolgreichem CI #12 den identischen vollständigen App-Quellordner (15 Dateien, einschließlich vier Backportdateien) über den vorhandenen File Explorer und Ingress auf die isolierte Testinstanz übertragen. Upload aller Dateien als Completed bestätigt. Supervisor: Buildstart 11.12.2026 00:42:09, Build fertig 00:47:11, successfully rebuilt 00:47:11.803, Start des neuen Images 00:47:12.272 (Europe/Berlin). Version bleibt 0.1.0.
+
+Der erfolgreiche Image-Build setzt den geprüften Installations-/Inventarvergleich, sieben Datumsvergleiche und den CVE-Binärtest als nobody voraus. Das ist ein durch den Build erzwungener Nachweis; die Oberfläche liefert kein separat ausgelesenes HA-Paketinventar, keinen Binärhash und keinen Image-Digest. Der HA-Build wurde nicht mit einem zusätzlichen Hostscanner gescannt. CI-Hash und HA-Image dürfen nicht gleichgesetzt werden.
+
+| Nachtest auf HA | Beobachtung |
+| --- | --- |
+| Start | Supervisor startet neues Image; App-Protokoll meldet Webserver gestartet |
+| Ingress/Seitenleiste/Version | Neue Oberfläche erreichbar, Version 0.1.0, Kartenabruf zunächst aus |
+| Karte | Nach bewusster Aktivierung echte OSM-Kacheln sichtbar |
+| Zoom/Verschieben | Zoom 6 → 7, Ostverschiebung 10,4515° → 11,5501° bei 51,1657° |
+| Erscheinungsbild | Hell und Dunkel sichtbar geprüft, abschließend Dunkel wiederhergestellt |
+| Fehler-/Healthverhalten | Ungültiges Ziel zeigt lesbar Fehlerhaftes Anfrageziel.; unmittelbar danach Health-Antwort ok. In diesem Nachtest wurden die Antwortinhalte geprüft, keine neuen DevTools-Statuscodeaufzeichnungen erstellt |
+| Konfiguration | Keine Konfigurations-/Hostportfelder; config.yaml und Berechtigungsumfang unverändert |
+| Abschluss | Projekt-App betriebsbereit auf Seitenleistenroute, Kartenabruf nach Neuladen aus; File Explorer bestätigt gestoppt, Autostart aus |
+
+Keine neuen Ports oder Rechte, kein HA-/Supervisor-Update, keine OSM-Schreibzugriffe und keine Version 0.2.0. Ingress-Logout-Verhalten und Geräte-/Screenreaderabnahme bleiben separat offen.

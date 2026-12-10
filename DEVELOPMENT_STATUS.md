@@ -1,10 +1,10 @@
 # Entwicklungsstatus – Projekt Barrierefreiheit 0.1.0
 
-Stand: 11.12.2026, BusyBox-Backport 0.1.0 in CI erfolgreich geprüft; autorisierter HA-Neubau läuft. Diese Datei bei Unterbrechungen zuerst lesen und nach jedem wesentlichen Arbeitsschritt aktualisieren. Kein Beginn von 0.2.0.
+Stand: 11.12.2026, BusyBox-Backport 0.1.0 erfolgreich geprüft, auf HA installiert und nachgetestet. Diese Datei bei Unterbrechungen zuerst lesen und nach jedem wesentlichen Arbeitsschritt aktualisieren. Kein Beginn von 0.2.0.
 
 ## Aktueller Stand und nächster Schritt
 
-**Aktiver Folgeauftrag: BusyBox-Backport 0.1.0.** Code 523b311c952028e365c244d3c14bc895fdb9b776; CI #12 erfolgreich, Nachweise in docs/security/busybox-backport.json und scan-backport.json. Vollständiger Quellstand auf HA übertragen. Supervisor bestätigt Buildstart 11.12.2026 00:42:09 Europe/Berlin; Abschluss/Nachtest noch ausstehend. Keinen weiteren Neubau auslösen. File Explorer inzwischen bestätigt gestoppt, Autostart aus. Nächster Schritt: laufenden Supervisor-Build abwarten, dann Start/Ingress/Health/Fehlerantwort/Karte/Themes und unveränderte Konfiguration prüfen; Abschlussdokumentation, GitHub und ZIP/SHA256SUMS synchronisieren. Keine neue Berechtigung und kein Port.
+**BusyBox-Backport abgeschlossen.** Geprüfter Code 523b311c952028e365c244d3c14bc895fdb9b776; CI #12 erfolgreich, Nachweise in docs/security/busybox-backport.json und scan-backport.json. Auf HA vollständiger Quellstand erfolgreich neu gebaut am 11.12.2026 00:47:11 Europe/Berlin und gestartet. Ingress/Version, echte OSM-Karte, Zoom/Verschieben, Hell/Dunkel und Fehler-/Healthantworten nachgetestet; Konfiguration ohne Hostportfelder. File Explorer bestätigt gestoppt, Autostart aus. Keine neuen Ports/Rechte, kein 0.2.0. Technische Arbeiten und Dokumentationsabschluss fertig. Abschlussdateien werden byteweise gegen GitHub und ZIP geprüft. Bei späterer Wiederaufnahme nur vorhandene Nachweise/Artefakte abgleichen; keine erneute Entwicklung oder Installation nötig. Ingress-Abmeldung, reale Geräte/Screenreader und direktes HA-Imageinventar bleiben Abnahmegrenzen.
 
 Die folgenden Abschnitte beschreiben den abgeschlossenen vorherigen Sicherheitsrollout und bleiben als Historie erhalten.
 
@@ -89,3 +89,7 @@ Vom Benutzer ausdrücklich beauftragt: Backport innerhalb 0.1.0 implementieren, 
 
 
 - Während HA-Neubau: Übertragung abgeschlossen, File-Explorer-Stopp ausgelöst; Autostart sichtbar aus. HA-Neubau nicht erneut auslösen. Abschlussstatus und App-Nachtest noch ausstehend.
+
+- 11.12.2026 00:47:11 Europe/Berlin: Supervisor bestätigt erfolgreichen BusyBox-Backport-Neubau, um 00:47:12 neues Image gestartet. Ingress/Version, Karte, Zoom 6→7, Osten, Hell/Dunkel, Fehlerantwort und anschließend Health erfolgreich. Keine Konfigurations-/Hostportfelder. File Explorer bestätigt gestoppt; Projekt-App betriebsbereit hinterlassen. Abschließende Dokumentations-/Paketübertragung folgt.
+
+- Abschluss: Backport-Code, Provenienz, GPL-Hinweise, Sicherheitsbewertung, Installationsanleitung und Testbericht aktualisiert. GitHub- und ZIP-Abgleich umfasst alle 45 Repository-Dateien; zugehörige SHA256SUMS liegt neben dem ZIP. Technischer Backport-Auftrag abgeschlossen; keine pauschale Sicherheits-/WCAG-Freigabe.
