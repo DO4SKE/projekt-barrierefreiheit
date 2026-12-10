@@ -4,6 +4,10 @@ Stand: 11.12.2026, nach abgeschlossenem ausdrücklich autorisiertem Sicherheitsr
 
 ## Aktueller Stand und nächster Schritt
 
+**Aktiver Folgeauftrag: BusyBox-Backport 0.1.0.** Quelländerungen und Regression implementiert; elf lokale/CI-App-Tests bestanden. CI #9 reproduziert den alten Fehler, stoppt am inzwischen korrigierten Versionsguard. CI #10 (https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48672828087) baut derzeit das vollständige Paket. Noch keine Behebung oder HA-Installation behaupten. Nächster Schritt: vollständiges CI-Ergebnis auswerten, Fehler beheben, erst danach autorisierten HA-Rollout. Chrome ist minimiert und über die verfügbare Schnittstelle nicht wiederherstellbar; Betreiber um Wiederherstellung gebeten. Kein neuer Zugang/Port nötig.
+
+Die folgenden Abschnitte beschreiben den abgeschlossenen vorherigen Sicherheitsrollout und bleiben als Historie erhalten.
+
 Der ausdrücklich autorisierte Sicherheitsrollout ist auf der isolierten HA-Testinstanz abgeschlossen. Abschließender AMD64-Neubau laut Supervisor am 11.12.2026 00:01:46 Europe/Berlin erfolgreich; neues Image gestartet. Ingress zeigt Version 0.1.0. Fehlerantwort „Fehlerhaftes Anfrageziel.“ ist lesbar; anschließend Health-Endpunkt weiter erreichbar. Karte, Zoom, Ostverschiebung und Hell/Dunkel nachgetestet. Keine Projekt-App-Konfigurations-/Hostportfelder. File Explorer ist wieder gestoppt, sein Autostart bleibt aus. Projekt-App läuft. Kein 0.2.0 begonnen.
 
 Nachtest im Test-/Sicherheitsbericht und in der Abnahmecheckliste eingetragen. CI für Code-Commit 5808fe28656956c99eeb1091a918e660c0ad5156 ist erfolgreich: https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48668449194. Elf Tests, AMD64-Build, Container-Peer-/UID-Check und Grype-Scan bestanden. Der aktuelle CI-Build enthält Node 24.24.0-r0; die drei mittleren BusyBox-Paketbefunde bleiben unverändert offen. scan-final.json enthält die aktuellen Nachweise.
@@ -70,3 +74,5 @@ Vom Benutzer ausdrücklich beauftragt: Backport innerhalb 0.1.0 implementieren, 
 
 
 - Backport CI #9: elf Tests und verwundbare AMD64-Referenz bestanden; tatsächliche CRLF-Header-Injektion reproduziert. Paketbau vor Quellabruf an Versionsguard gescheitert (apk-info-Ausgabe nicht als stabile Schnittstelle geeignet). Guard auf exakte installierte APK-Datenbank umgestellt; kein HA-Rollout. Neuer CI-Lauf erforderlich.
+
+- CI #10: vollständiger Paketbau, gepatchte Binärregression und S6-/Containergrenzen bestanden; Scan noch laufend. Zusätzlich wird derselbe Binärtest jetzt zwingend bei jedem finalen Docker-Build als nobody ausgeführt, damit auch der unabhängige HA-Neubau den Fix tatsächlich prüft. Deshalb nochmals vollständiger CI-Lauf vor Installation. File Explorer zum Transfer vorübergehend gestartet, keine Port-/Rechteänderung.

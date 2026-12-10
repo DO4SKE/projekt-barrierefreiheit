@@ -6,7 +6,7 @@ Gezielte Korrektur von CVE-2025-60876 (HTTP-Header-Injektion durch rohe Steuerze
 
 ## Quellen und Lizenz
 
-- Alpine-a​ports 3.24, fest gepinnter Commit `897ad9c7f39b3089bedb983517bec25993a59b8b`, Verzeichnis `main/busybox`: https://github.com/alpinelinux/aports/tree/897ad9c7f39b3089bedb983517bec25993a59b8b/main/busybox
+- Alpine-aports 3.24, fest gepinnter Commit `897ad9c7f39b3089bedb983517bec25993a59b8b`, Verzeichnis `main/busybox`: https://github.com/alpinelinux/aports/tree/897ad9c7f39b3089bedb983517bec25993a59b8b/main/busybox
 - Archiv-SHA256: `319d4394a596fe65a3c6d45e64352fcd714710bda0f765eae9222f6213dc3c98`. Das vollständige originale Rezept prüft sämtliche eigenen Quellen mit SHA512. Alle Alpine-Patches, Konfigurationen und Paketprüfungen bleiben erhalten.
 - Original BusyBox 1.37.0: https://busybox.net/downloads/busybox-1.37.0.tar.bz2. SHA512 im originalen APKBUILD.
 - Sicherheits-Patch von Radoslav Kolev/SUSE, geprüft von Emmanuel Deloget, aus dem offiziellen Debian-Quellpaket `busybox 1:1.37.0-8`: https://bugs.debian.org/1120795. Quellarchiv-SHA256 `cc38cddf57e659b1c22263e6b0420060562c33174a94b4ff5d3ea83fc332b0df`; Patch-SHA256 `92bc4c959b2f76977f9fa86a1c4f120e7ef13cd6298228b5eb6aa3ca61f462ce`.

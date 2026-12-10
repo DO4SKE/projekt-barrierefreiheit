@@ -17,3 +17,5 @@
 - CI ergänzt separaten Container-Peertest und gepinnten Grype-Scan mit nachvollziehbarer Einzelbewertung.
 - Am 11.12.2026 nach ausdrücklichem Auftrag auf der isolierten HA-Testinstanz neu gebaut und nachgetestet, ohne zusätzliche Ports.
 - Technische Klartext-Fehlermeldungen bleiben auch bei durch Ingress entfernter charset-Angabe lesbar.
+
+- Gezielter BusyBox-Quellbackport für CVE-2025-60876 auf das vollständige Alpine-1.37.0-r32-Rezept, eigene APK-Revision r32001; Binärregression gegen verwundbare Referenz, GPL-Quellarchiv und Inventarvergleich ergänzt. Prüf-/Installationsstand siehe DEVELOPMENT_STATUS.md.

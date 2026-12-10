@@ -72,3 +72,9 @@ Dieser alternative Store-Installationsweg ist dokumentiert, aber auf der bestehe
 ## Bestätigter Sicherheitsneubau – 11.12.2026
 
 Die lokale Testinstallation wurde mit den Sicherheitskorrekturen erfolgreich neu gebaut und nachgetestet. Dockerfile aktualisiert die Pakete innerhalb von Alpine 3.24 und entfernt ungenutztes tempio; server.mjs fängt ungültige Anfrageziele ab. Die endgültigen technischen Klartextfehler verwenden keine Umlaute, damit sie auch bei entfernten charset-Angaben korrekt erscheinen. Keine zusätzlichen Ports erforderlich. Ablauf und verbleibende Grenzen stehen im TESTBERICHT.md; Wiederaufnahmepunkt in DEVELOPMENT_STATUS.md.
+
+## BusyBox-Backport innerhalb 0.1.0
+
+Der vollständige Ordner **app** umfasst jetzt auch **backport/** mit vier Dateien. Beim Übertragen keine davon auslassen: Dockerfile allein reicht nicht. Anschließend weiterhin **Neu aufbauen**, nicht nur neu starten. Der Quellbau dauert deutlich länger als der frühere reine Paketabruf und benötigt Internet für offizielle Quellen/Pakete. Zusätzliche Hostports, Laufzeitrechte oder HA-API-Freigaben werden nicht benötigt.
+
+Der Build stoppt bewusst, wenn Alpine inzwischen einen anderen BusyBox-Stand liefert. Nicht den Versionsguard entfernen; zuerst den offiziellen Fix beziehungsweise einen neu geprüften Backport verwenden. Buildablauf, Quellen, Lizenz und Diagnose: [BusyBox-Backport](docs/BUSYBOX-BACKPORT.md). Bei fehlgeschlagenem Neubau den vorhandenen Quellstand bewahren und die Projekt-App mit dem zuvor vorhandenen Image wieder starten; keine HA- oder Netzwerkänderungen vornehmen. Bei bereits installiertem neuem Image nur einen dokumentierten, zuvor gesicherten Quellstand neu bauen, falls ein Rückbau tatsächlich nötig ist.

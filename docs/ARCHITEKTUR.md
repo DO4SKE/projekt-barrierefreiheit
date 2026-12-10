@@ -57,3 +57,7 @@ CI-Abhängigkeiten am 10.12.2026 gegen offizielle GitHub-Releases geprüft: http
 ## Sicherheitsprüfung nach Erstabnahme
 
 Der Docker-Build aktualisiert den vorhandenen Alpine-3.24-Zweig vor Installation von Node. Das ungenutzte Go-Hilfsprogramm tempio wird aus dem finalen Dateisystem entfernt. URL-Parserfehler führen zu HTTP 400. Ein gepinnter Grype-Scanner läuft nur in CI, nicht in der App; neue hohe/kritische Befunde blockieren nach genauer versionsgebundener Bewertung. Rohzählung und Ausnahmen bleiben sichtbar. Scanner, Prüfsummen, DB-Zeitpunkt, Artefakt-Upload und offene Befunde sind in SICHERHEITSPRUEFUNG.md dokumentiert. GitHub upload-artifact v7.0.2 ist auf cf430e030ddbb5b0abf93d22962f4752f3646cd9 gepinnt. Keine zusätzlichen App-Rechte. Die HA-Testinstallation wurde am 11.12.2026 auf ausdrücklichen Auftrag mit diesen Korrekturen neu gebaut und funktional nachgetestet. Ihr konkreter Image-Digest bleibt separat ungeprüft.
+
+## BusyBox-Backport 0.1.0
+
+Eine zusätzliche Docker-Baustufe kompiliert das vollständige gepinnte Alpine-Paket samt Sicherheits-Patch. Nur zuvor vorhandene Unterpakete werden ersetzt, Paketnamen/Appletliste und fremde Versionen verglichen. Temporäre Signierschlüssel bleiben außerhalb des Laufzeitimages; zusätzliche APK-Vertrauensschlüssel werden nach Verifikation entfernt. Vollständiges GPL-Quellarchiv und Provenienz verbleiben im Image. Exakter Originalversionsguard erzwingt Neubewertung bei Alpine-Updates. Einzelheiten und Bauabhängigkeiten: [BUSYBOX-BACKPORT.md](BUSYBOX-BACKPORT.md).
