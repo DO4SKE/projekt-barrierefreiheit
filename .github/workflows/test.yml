@@ -32,6 +32,7 @@ jobs:
           test "$ready" = true
           docker run --rm --network security-test --entrypoint node barrierefreiheit:test -e 'fetch("http://test-app:8099/",{headers:{"X-Forwarded-For":"172.30.32.2","X-Ingress-Path":"/spoof"}}).then(r=>{console.log("Separate-container request with spoofed headers:",r.status);process.exit(r.status===403?0:1);}).catch(e=>{console.error(e.message);process.exit(1);})'
           docker exec test-app node -e 'const fs=require("fs");const ids=fs.readdirSync("/proc").filter(x=>/^\d+$/.test(x)&&+x!==process.pid);const nodes=ids.filter(id=>{try{const argv=fs.readFileSync(`/proc/${id}/cmdline`,"utf8").split("\0");return /(^|\/)node$/.test(argv[0])&&argv[1]==="server.mjs";}catch{return false;}});if(nodes.length!==1)throw Error("Expected one app process, found "+JSON.stringify(nodes));const s=fs.readFileSync(`/proc/${nodes[0]}/status`,"utf8");const uid=+s.match(/^Uid:\s+(\d+)/m)[1];console.log("Application process UID:",uid,"comm:",fs.readFileSync(`/proc/${nodes[0]}/comm`,"utf8").trim());if(uid===0)throw Error("App runs as root");'
+          docker exec test-app node -e 'const fs=require("fs");for(const file of ["/usr/bin/tempio",...process.env.PATH.split(":").map(p=>p+"/sqlite3")]){if(fs.existsSync(file))throw Error("Unexpected unused executable: "+file);}console.log("Verified: tempio and SQLite CLI absent from application PATH");'
           docker image inspect barrierefreiheit:test --format '{{.Id}} {{.Architecture}}'
           docker exec test-app node --version
           docker exec test-app cat /etc/alpine-release

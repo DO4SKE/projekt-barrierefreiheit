@@ -78,7 +78,7 @@ import http from 'node:http';
 test('Ungültige rohe Anfrageziele liefern 400 und lassen den Server erreichbar',()=>withServer(false,async base=>{
  for(const path of ['//[','http://[','//%']){
   const status=await new Promise((resolve,reject)=>{
-   const req=http.request({...Object.fromEntries([['hostname','127.0.0.1'],['port',new URL(base).port]]),path,method:'GET'},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});
+   const req=http.request({hostname:'127.0.0.1',port:new URL(base).port,path,method:'GET'},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});
    req.setTimeout(1500,()=>req.destroy(Error('Request timed out')));req.on('error',reject);req.end();
   });
   assert.equal(status,400,path);assert.equal((await fetch(base+'/health')).status,200);

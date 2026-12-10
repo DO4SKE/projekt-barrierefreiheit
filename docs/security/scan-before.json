@@ -1,0 +1,747 @@
+{
+  "run": "https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48615367229",
+  "commit": "5068baa90b18f60386e950fcbb324eb5a3b64c74",
+  "scanner": {
+    "name": "grype",
+    "version": "0.122.1",
+    "db": {
+      "schemaVersion": "v6.1.10",
+      "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-10T00:23:01Z_1796883983.tar.zst?checksum=sha256%3A802da4e27959be6148a6a74a39e21c20661cc05d83be2547617027b7164377ac",
+      "built": "2026-12-10T06:26:23Z",
+      "path": "/home/runner/.cache/grype/db/6/vulnerability.db",
+      "valid": true
+    },
+    "timestamp": "2026-12-10T18:23:42.986922167Z"
+  },
+  "distro": {
+    "name": "alpine",
+    "version": "3.24.4",
+    "idLike": []
+  },
+  "source": {
+    "imageID": "sha256:672779d0f17d35ee076a4b912bb6a1839928fe4eeea1e6330ee0fcc0bd25e9b0",
+    "manifestDigest": "sha256:3f66ff142614c6cab84934e4924ce984f97e9eb097aa4d91b951c37c1d9f2545"
+  },
+  "counts": {
+    "Critical": 0,
+    "High": 21,
+    "Medium": 15,
+    "Low": 3,
+    "Negligible": 0,
+    "Unknown": 0
+  },
+  "findings": [
+    {
+      "id": "CVE-2026-119586",
+      "severity": "High",
+      "package": "sqlite-libs",
+      "installed": "3.54.1-r0",
+      "fix": {
+        "versions": [],
+        "state": ""
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119586"
+    },
+    {
+      "id": "CVE-2026-140044",
+      "severity": "High",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fix": {
+        "versions": [
+          "1.37.0-r32"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "1.37.0-r32",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-140044"
+    },
+    {
+      "id": "CVE-2026-140044",
+      "severity": "High",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fix": {
+        "versions": [
+          "1.37.0-r32"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "1.37.0-r32",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-140044"
+    },
+    {
+      "id": "CVE-2026-140044",
+      "severity": "High",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fix": {
+        "versions": [
+          "1.37.0-r32"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "1.37.0-r32",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-140044"
+    },
+    {
+      "id": "CVE-2026-0990",
+      "severity": "Medium",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-0990"
+    },
+    {
+      "id": "CVE-2026-124709",
+      "severity": "High",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.9-r2"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.9-r2",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-124709"
+    },
+    {
+      "id": "CVE-2026-124709",
+      "severity": "High",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.9-r2"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.9-r2",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-124709"
+    },
+    {
+      "id": "CVE-2026-84785",
+      "severity": "Medium",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-84785"
+    },
+    {
+      "id": "CVE-2026-84785",
+      "severity": "Medium",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-84785"
+    },
+    {
+      "id": "GO-2026-5972",
+      "severity": "High",
+      "package": "stdlib",
+      "installed": "go1.26.5",
+      "fix": {
+        "versions": [
+          "1.25.13",
+          "1.26.6",
+          "1.27.0-rc.3"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "1.25.13",
+            "date": "2026-08-13",
+            "kind": "release"
+          },
+          {
+            "version": "1.26.6",
+            "date": "2026-08-13",
+            "kind": "release"
+          },
+          {
+            "version": "1.27.0-rc.3",
+            "date": "2026-08-13",
+            "kind": "release"
+          }
+        ]
+      },
+      "url": "https://go.dev/issue/80405"
+    },
+    {
+      "id": "CVE-2026-107494",
+      "severity": "High",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-107494"
+    },
+    {
+      "id": "CVE-2026-107494",
+      "severity": "High",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-107494"
+    },
+    {
+      "id": "CVE-2026-121482",
+      "severity": "High",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-121482"
+    },
+    {
+      "id": "CVE-2026-121482",
+      "severity": "High",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-121482"
+    },
+    {
+      "id": "CVE-2026-84786",
+      "severity": "High",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-84786"
+    },
+    {
+      "id": "CVE-2026-84786",
+      "severity": "High",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-84786"
+    },
+    {
+      "id": "CVE-2026-120666",
+      "severity": "Medium",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-120666"
+    },
+    {
+      "id": "CVE-2026-120666",
+      "severity": "Medium",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.10-r0"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.10-r0",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-120666"
+    },
+    {
+      "id": "CVE-2025-60876",
+      "severity": "Medium",
+      "package": "busybox",
+      "installed": "1.37.0-r31",
+      "fix": {
+        "versions": [],
+        "state": ""
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876"
+    },
+    {
+      "id": "CVE-2025-60876",
+      "severity": "Medium",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r31",
+      "fix": {
+        "versions": [],
+        "state": ""
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876"
+    },
+    {
+      "id": "CVE-2025-60876",
+      "severity": "Medium",
+      "package": "ssl_client",
+      "installed": "1.37.0-r31",
+      "fix": {
+        "versions": [],
+        "state": ""
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876"
+    },
+    {
+      "id": "CVE-2024-9410",
+      "severity": "Medium",
+      "package": "ada-libs",
+      "installed": "4.0.0-r0",
+      "fix": {
+        "versions": [],
+        "state": "unknown"
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-9410"
+    },
+    {
+      "id": "CVE-2026-0989",
+      "severity": "Low",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r5"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r5",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-0989"
+    },
+    {
+      "id": "CVE-2026-86143",
+      "severity": "High",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-86143"
+    },
+    {
+      "id": "CVE-2026-95690",
+      "severity": "Medium",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [],
+        "state": "unknown"
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-95690"
+    },
+    {
+      "id": "CVE-2026-95690",
+      "severity": "Medium",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [],
+        "state": "unknown"
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-95690"
+    },
+    {
+      "id": "CVE-2026-0992",
+      "severity": "Low",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-0992"
+    },
+    {
+      "id": "CVE-2026-35190",
+      "severity": "Medium",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [],
+        "state": "unknown"
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35190"
+    },
+    {
+      "id": "CVE-2026-35190",
+      "severity": "Medium",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [],
+        "state": "unknown"
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35190"
+    },
+    {
+      "id": "CVE-2026-1757",
+      "severity": "Medium",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r5"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r5",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-1757"
+    },
+    {
+      "id": "CVE-2026-86140",
+      "severity": "High",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-86140"
+    },
+    {
+      "id": "CVE-2026-86142",
+      "severity": "High",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-86142"
+    },
+    {
+      "id": "CVE-2026-107493",
+      "severity": "High",
+      "package": "libcrypto3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.9-r2"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.9-r2",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-107493"
+    },
+    {
+      "id": "CVE-2026-107493",
+      "severity": "High",
+      "package": "libssl3",
+      "installed": "3.5.9-r1",
+      "fix": {
+        "versions": [
+          "3.5.9-r2"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "3.5.9-r2",
+            "date": "2026-12-02",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-107493"
+    },
+    {
+      "id": "CVE-2026-11979",
+      "severity": "High",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r5"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r5",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-11979"
+    },
+    {
+      "id": "CVE-2026-86137",
+      "severity": "Medium",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-86137"
+    },
+    {
+      "id": "CVE-2026-86138",
+      "severity": "High",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-86138"
+    },
+    {
+      "id": "CVE-2026-86139",
+      "severity": "High",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-86139"
+    },
+    {
+      "id": "CVE-2026-86141",
+      "severity": "Low",
+      "package": "libxml2",
+      "installed": "2.13.9-r3",
+      "fix": {
+        "versions": [
+          "2.13.9-r4"
+        ],
+        "state": "fixed",
+        "available": [
+          {
+            "version": "2.13.9-r4",
+            "date": "2026-11-27",
+            "kind": "first-observed"
+          }
+        ]
+      },
+      "url": "https://security.alpinelinux.org/vuln/CVE-2026-86141"
+    }
+  ],
+  "ignoredMatches": 0
+}

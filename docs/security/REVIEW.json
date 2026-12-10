@@ -1,0 +1,18 @@
+[
+  {
+    "id": "CVE-2026-119586",
+    "package": "sqlite-libs",
+    "installed": "3.54.1-r0",
+    "status": "not_affected",
+    "reason": "Der CVE betrifft .recover im SQLite-Kommandozeilenprogramm und das Weiterleiten seiner Ausgabe an sqlite3. Das Image enthält nur die Bibliothek, keine SQLite-CLI; die Anwendung verwendet weder SQLite noch .recover. Der Containercheck prüft die Abwesenheit der CLI im gesamten PATH.",
+    "reference": "https://cveawg.mitre.org/api/cve/CVE-2026-119586"
+  },
+  {
+    "id": "CVE-2024-9410",
+    "package": "ada-libs",
+    "installed": "4.0.0-r0",
+    "status": "not_affected",
+    "reason": "Produktverwechslung im CPE-Matching: Der CVE betrifft Ada.cx Sentry von Ada Support. ada-libs ist der C++-URL-Parser ada-url, eine Node-Abhängigkeit, und enthält dieses Produkt nicht.",
+    "reference": "https://cveawg.mitre.org/api/cve/CVE-2024-9410"
+  }
+]
