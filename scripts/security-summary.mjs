@@ -6,7 +6,7 @@ const counts={Critical:0,High:0,Medium:0,Low:0,Negligible:0,Unknown:0};
 const actionable={...counts};
 const findings=scan.matches.map(({vulnerability:v,artifact:a,matchDetails})=>{
  counts[v.severity]=(counts[v.severity]||0)+1;
- const review=reviews.find(r=>r.id===v.id&&r.package===a.name&&r.installed===a.version&&r.status==='not_affected');
+ const review=reviews.find(r=>r.id===v.id&&r.package===a.name&&r.installed===a.version&&['not_affected','fixed'].includes(r.status));
  if(!review)actionable[v.severity]=(actionable[v.severity]||0)+1;
  return {id:v.id,severity:v.severity,package:a.name,installed:a.version,fix:v.fix,url:v.dataSource,type:a.type,locations:a.locations,matchDetails,review:review||null};
 });

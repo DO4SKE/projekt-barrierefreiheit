@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+# Build-only stage. No signing key or compiler is copied into the runtime.
+test "$(apk info -v busybox | head -n 1)" = 'busybox-1.37.0-r32'
+apk add --no-cache alpine-sdk linux-headers openssl-dev utmps-dev utmps-static perl zip
+commit=897ad9c7f39b3089bedb983517bec25993a59b8b
+mkdir -p /build/aports/main /output/keys /output/doc /source
+wget -q "https://codeload.github.com/alpinelinux/aports/tar.gz/$commit" -O /build/aports.tar.gz
+echo '319d4394a596fe65a3c6d45e64352fcd714710bda0f765eae9222f6213dc3c98  /build/aports.tar.gz' | sha256sum -c -
+tar -xzf /build/aports.tar.gz -C /build/aports/main --strip-components=2 "aports-$commit/main/busybox"
+cd /build/aports/main/busybox
+grep -qx 'pkgver=1.37.0' APKBUILD
+grep -qx 'pkgrel=32' APKBUILD
+cp APKBUILD APKBUILD.upstream
+cp /backport/CVE-2025-60876.patch .
+echo '92bc4c959b2f76977f9fa86a1c4f120e7ef13cd6298228b5eb6aa3ca61f462ce  CVE-2025-60876.patch' | sha256sum -c -
+# Keep every Alpine patch/config/check. Add our patch last, then a distinct APK revision.
+sed -i 's/^pkgrel=32$/pkgrel=32001/' APKBUILD
+printf '\nsource="$source CVE-2025-60876.patch"\nsha512sums="$sha512sums\n%s  CVE-2025-60876.patch\n"\n' "$(sha512sum CVE-2025-60876.patch | cut -d ' ' -f 1)" >> APKBUILD
+abuild-keygen -a -n
+cp /root/.abuild/*.pub /output/keys/
+cp /root/.abuild/*.pub /etc/apk/keys/
+export REPODEST=/output/packages SRCDEST=/source JOBS=2
+abuild -F -r
+# GPL complete corresponding source: original tarball, full recipe/config/patches,
+# and our build/install scripts. Never include ephemeral private signing keys.
+mkdir -p /source/recipe /source/project-backport
+cp -a /build/aports/main/busybox/. /source/recipe/
+rm -rf /source/recipe/src /source/recipe/pkg
+cp /backport/* /source/project-backport/
+tar -cjf /output/doc/corresponding-source.tar.bz2 -C /source .
+tar -xOf /source/busybox-1.37.0.tar.bz2 busybox-1.37.0/LICENSE > /output/doc/LICENSE
+printf '%s\n' "Alpine aports: $commit" 'Original: 1.37.0-r32; project backport: 1.37.0-r32001' 'Fix: CVE-2025-60876; Debian busybox 1:1.37.0-8 / SUSE patch' > /output/doc/PROVENANCE.txt
+sha256sum /output/packages/main/x86_64/*.apk /output/doc/corresponding-source.tar.bz2 >> /output/doc/PROVENANCE.txt

@@ -14,5 +14,29 @@
     "status": "not_affected",
     "reason": "Produktverwechslung im CPE-Matching: Der CVE betrifft Ada.cx Sentry von Ada Support. ada-libs ist der C++-URL-Parser ada-url, eine Node-Abhängigkeit, und enthält dieses Produkt nicht.",
     "reference": "https://cveawg.mitre.org/api/cve/CVE-2024-9410"
+  },
+  {
+    "id": "CVE-2025-60876",
+    "package": "busybox",
+    "installed": "1.37.0-r32001",
+    "status": "fixed",
+    "reason": "Projekt-Backport des SUSE/Debian-Patches auf das vollständige Alpine-1.37.0-r32-Rezept. CI muss Header-Injektion in der ungepatchten Referenz reproduzieren und in der gepatchten Binärdatei vor jedem Request ablehnen. Rohbefund bleibt sichtbar; ausschließlich diese konkrete APK-Version bewertet.",
+    "reference": "docs/BUSYBOX-BACKPORT.md"
+  },
+  {
+    "id": "CVE-2025-60876",
+    "package": "busybox-binsh",
+    "installed": "1.37.0-r32001",
+    "status": "fixed",
+    "reason": "Projekt-Backport des SUSE/Debian-Patches auf das vollständige Alpine-1.37.0-r32-Rezept. CI muss Header-Injektion in der ungepatchten Referenz reproduzieren und in der gepatchten Binärdatei vor jedem Request ablehnen. Rohbefund bleibt sichtbar; ausschließlich diese konkrete APK-Version bewertet.",
+    "reference": "docs/BUSYBOX-BACKPORT.md"
+  },
+  {
+    "id": "CVE-2025-60876",
+    "package": "ssl_client",
+    "installed": "1.37.0-r32001",
+    "status": "fixed",
+    "reason": "Projekt-Backport des SUSE/Debian-Patches auf das vollständige Alpine-1.37.0-r32-Rezept. CI muss Header-Injektion in der ungepatchten Referenz reproduzieren und in der gepatchten Binärdatei vor jedem Request ablehnen. Rohbefund bleibt sichtbar; ausschließlich diese konkrete APK-Version bewertet.",
+    "reference": "docs/BUSYBOX-BACKPORT.md"
   }
 ]

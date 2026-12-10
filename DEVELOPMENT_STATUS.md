@@ -63,3 +63,8 @@ Prüfung abgeschlossen, keine Laufzeit-/HA-Änderungen. Details: docs/BEFUNDBEWE
 - Nächste technische Entscheidung: gezielter BusyBox-Backport als gesonderter Korrekturschritt innerhalb 0.1.0; bis zu erfolgreichem Binärnachweis nicht als behoben deklarieren. Ingress-Sitzungskopplung bleibt HA-seitig zu klären.
 
 - Ergänzend aktuelle stabile HA-Releases geprüft: Core 2026.12.2 / Supervisor 2026.12.3. Relevante Vergleichsdateien unverändert; Supervisor-Sitzungsdatei identisch. Kein belegter Update-Fix und kein HA-Update vorgenommen. Quell-Prüfnachweis: docs/security/backport-source-check.json.
+
+## Laufender Auftrag: BusyBox-Backport – 11.12.2026
+
+Vom Benutzer ausdrücklich beauftragt: Backport innerhalb 0.1.0 implementieren, vollständig prüfen und nur bei Erfolg auf der isolierten Testinstanz installieren. Keine neuen Ports oder Berechtigungen. Noch kein kompilierter Fix und keine neue Installation. Nächster Schritt: fest gepinntes Alpine-Rezept mit geprüftem Sicherheits-Patch bauen; verwundbare Referenz und gepatchte Binärdatei vergleichen; Image/Scanner/HA-Nachtest dokumentieren. Frühere Bedienungstests nicht erneut entwickeln. Ingress-Logout-Befund bleibt separat offen.
+

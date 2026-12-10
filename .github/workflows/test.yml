@@ -14,8 +14,20 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node --test tests/*.test.mjs
+      - name: Ungepatchte AMD64-Referenz und Regression
+        run: |
+          docker build --platform linux/amd64 --target runtime-base -t barrierefreiheit:baseline app
+          docker run --rm -i --network none --user 65534:65534 -e PB_EXPECT_VULNERABLE=1 --entrypoint node barrierefreiheit:baseline --input-type=module < tests/busybox-wget.mjs
       - name: AMD64-Image bauen
         run: docker build --platform linux/amd64 -t barrierefreiheit:test app
+      - name: Gepatchte BusyBox-Binärdatei prüfen
+        run: |
+          mkdir -p security-evidence
+          docker run --rm -i --network none --user 65534:65534 --entrypoint node barrierefreiheit:test --input-type=module < tests/busybox-wget.mjs | tee security-evidence/busybox-regression.log
+          docker run --rm --network none --entrypoint cat barrierefreiheit:test /usr/share/doc/projekt-barrierefreiheit-busybox/installed.json | tee security-evidence/busybox-installed.json
+          docker create --name backport-evidence barrierefreiheit:test
+          docker cp backport-evidence:/usr/share/doc/projekt-barrierefreiheit-busybox/. security-evidence/
+          docker rm backport-evidence
       - name: Container ohne Hostports prüfen
         run: |
           docker network create security-test
