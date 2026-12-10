@@ -11,7 +11,9 @@ export function createServer({ingress=false}={}) {
   const send=(status,body,type='text/plain; charset=utf-8')=>{res.writeHead(status,{...headers,'Content-Type':type});res.end(req.method==='HEAD'?undefined:body);};
   if(ingress && !allowedPeer(req.socket.remoteAddress)) return send(403,'Zugriff nur über Home Assistant Ingress.');
   if(!['GET','HEAD'].includes(req.method)) return send(405,'Nur lesender Zugriff.');
-  const pathname=new URL(req.url,'http://localhost').pathname;
+  let pathname;
+  try {pathname=new URL(req.url,'http://localhost').pathname;}
+  catch {return send(400,'Ungültiges Anfrageziel.');}
   if(pathname==='/health') return send(200,'ok');
   const file=files[pathname];
   if(!file) return send(404,'Nicht gefunden.');

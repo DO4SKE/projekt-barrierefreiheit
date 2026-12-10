@@ -1,5 +1,5 @@
 FROM ghcr.io/home-assistant/base:3.24
-RUN apk add --no-cache nodejs
+RUN apk upgrade --no-cache && apk add --no-cache nodejs
 WORKDIR /opt/app
 COPY server.mjs ./server.mjs
 COPY public ./public
