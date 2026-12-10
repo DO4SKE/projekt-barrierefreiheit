@@ -6,10 +6,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+          package-manager-cache: false
       - run: node --test tests/*.test.mjs
       - name: AMD64-Image bauen
         run: docker build --platform linux/amd64 -t barrierefreiheit:test app
@@ -26,7 +27,7 @@ jobs:
             sleep 1
           done
           test "$ready" = true
-          docker exec test-app node -e 'const fs=require("fs");const ids=fs.readdirSync("/proc").filter(x=>/^\d+$/.test(x)&&+x!==process.pid);const nodes=ids.filter(id=>{try{return fs.readFileSync(`/proc/${id}/comm`,"utf8").trim()==="node"&&fs.readFileSync(`/proc/${id}/cmdline`,"utf8").includes("server.mjs");}catch{return false;}});if(nodes.length!==1)throw Error("Expected one app process");const s=fs.readFileSync(`/proc/${nodes[0]}/status`,"utf8");const uid=+s.match(/^Uid:\s+(\d+)/m)[1];console.log("Application process UID:",uid);if(uid===0)throw Error("App runs as root");'
+          docker exec test-app node -e 'const fs=require("fs");const ids=fs.readdirSync("/proc").filter(x=>/^\d+$/.test(x)&&+x!==process.pid);const nodes=ids.filter(id=>{try{const argv=fs.readFileSync(`/proc/${id}/cmdline`,"utf8").split("\0");return /(^|\/)node$/.test(argv[0])&&argv[1]==="server.mjs";}catch{return false;}});if(nodes.length!==1)throw Error("Expected one app process, found "+JSON.stringify(nodes));const s=fs.readFileSync(`/proc/${nodes[0]}/status`,"utf8");const uid=+s.match(/^Uid:\s+(\d+)/m)[1];console.log("Application process UID:",uid,"comm:",fs.readFileSync(`/proc/${nodes[0]}/comm`,"utf8").trim());if(uid===0)throw Error("App runs as root");'
           docker image inspect barrierefreiheit:test --format '{{.Id}} {{.Architecture}}'
           docker exec test-app node --version
           docker exec test-app cat /etc/alpine-release
