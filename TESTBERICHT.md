@@ -16,7 +16,7 @@ Reproduktion im Projektverzeichnis:
 
     node --test tests/*.test.mjs
 
-Letzter Code-Testlauf: **10 Tests, 10 bestanden, 0 fehlgeschlagen, 0 übersprungen**, ca. 1,12 Sekunden. Laufzeiten sind systemabhängig. Echte lokale HTTP-Verbindungen auf dynamischen Loopback-Ports; keine öffentlichen Kartenanfragen aus der automatisierten Testsuite.
+Letzter Code-Testlauf: **10 Tests, 10 bestanden, 0 fehlgeschlagen, 0 übersprungen**, ca. 0,34 Sekunden lokal, 0,29 Sekunden im ersten CI-Lauf. Laufzeiten sind systemabhängig. Echte lokale HTTP-Verbindungen auf dynamischen Loopback-Ports; keine öffentlichen Kartenanfragen aus der automatisierten Testsuite.
 
 | Prüfung | Umfang | Ergebnis |
 | --- | --- | --- |
@@ -91,9 +91,9 @@ Beide Korrekturen gehören zur laufenden Erstabnahme von 0.1.0; keine neue Funkt
 - Negativer Ingress-Peer-Test ist lokal automatisiert bestanden; ein zusätzlicher Request aus einem anderen Container auf der HA-Instanz wurde nicht durchgeführt. Keine Ports für diese Prüfung geöffnet.
 - Vollständiger Offline-Neustart von Home Assistant und des Browsers bleibt ungeprüft. Ein gezielter Kachelausfall wurde dagegen geprüft, siehe unten.
 - Gesperrter Browserspeicher wurde mit einem isolierten JavaScript-Testersatz geprüft, nicht durch Änderung realer Browser-Datenschutzeinstellungen.
-- Image-Digest, genaue Container-Node-/Alpine-Paketversionen, unabhängige Prozess-UID-Prüfung und Image-Vulnerabilitätsscan nicht erhoben. nobody ist im erfolgreich ausgeführten Startbefehl konfiguriert. S6-Init läuft regulär als root.
+- Image-Digest, Node-/Alpine-Version und Prozess-UID wurden im unabhängigen CI-Build erhoben (siehe unten). Diese Werte wurden nicht direkt aus dem bereits installierten HA-Image ausgelesen. Ein Image-Vulnerabilitätsscan bleibt offen. S6-Init läuft regulär als root.
 - S6 meldet beim Start eine Warnung zum leeren s6-rc.d-Verzeichnis. Die Anwendung wird als einzelner CMD-Prozess betrieben; keine eigenen S6-Dienste definiert. Start/Neustart und Ingress funktionieren trotzdem. Warnung für späteren Packaging-Review dokumentiert.
-- CI-Workflow liegt bei, wurde aber nicht auf GitHub ausgeführt. Der AMD64-Build wurde tatsächlich vom Supervisor durchgeführt, nicht von lokalem Docker.
+- CI wurde auf GitHub erfolgreich ausgeführt. AMD64-Build sowohl durch den Supervisor als auch unabhängig in GitHub CI erfolgreich; auf dem Windows-Entwicklungsrechner ist kein Docker verfügbar.
 - Nur Hintergrundkarte; keine semantisch abfragbaren OSM-Objekte, Profile, GPS, Suche, OAuth, Bearbeitung, Offline-Erfassung, Routing, Historie, Statistiken oder Sensoren. Fehlende Barrierefreiheitsinformationen bleiben unbekannt.
 - Kein Pinch-/Mausradzoom; Dunkelmodus ändert die Bedienoberfläche, nicht den OSM-Kartenstil. Weitere Sprachen noch nicht implementiert; einige statische Labels verbleiben im HTML/Controller.
 - Öffentliche OSM-Kacheln benötigen Internet, sind best-effort und erlauben kein Offline-Prefetch. Es wurden ausschließlich normale sichtbare Ansichten geprüft, keine Massenabrufe oder OSM-Schreibzugriffe.
@@ -126,3 +126,24 @@ Aus den definierten CSS-Farben mit sRGB-Relativluminanz berechnet; keine Messung
 | --- | --- | --- | --- | --- | --- |
 | Hell | 14.60:1 | 13.03:1 | 7.31:1 | 6.53:1 | 5.23:1 |
 | Dunkel | 15.10:1 | 11.08:1 | 10.42:1 | 7.65:1 | 5.94:1 |
+
+## GitHub und unabhängiger Containercheck
+
+Öffentliches MIT-Repository: https://github.com/DO4SKE/projekt-barrierefreiheit. Vollständiger Quellstand einschließlich verstecktem Workflow-Verzeichnis, Dokumentation und Tests übertragen. Lokale Dateien gegen den abgerufenen Git-Stand abgeglichen. Keine Zugangsdaten, privaten Netzwerkadressen oder Ingress-Sitzungs-URLs veröffentlicht.
+
+Erfolgreicher Prüflauf: https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48613370269, Code-Commit 127efac5acb13db6e57fd3f153e5bfe7935f3364. Alle zehn Tests, AMD64-Build und Containerprüfung bestanden. Container ohne Hostport-Zuordnungen gestartet; interner Loopback-Zugriff lieferte HTTP 403. Tatsächlich laufender App-Prozess aus /proc ermittelt: UID 65534 (nobody), Prozesskennung MainThread. S6-Init ist davon getrennt.
+
+| Merkmal des geprüften CI-Builds | Wert |
+| --- | --- |
+| Architektur | amd64 |
+| Node.js | v24.22.3 |
+| Node-Paket laut Buildprotokoll | nodejs 24.22.3-r0 |
+| Alpine | 3.24.4 |
+| Basisimage-Digest laut Build | sha256:5021aac8a4b7f2a1397e23a9749dfe9f736463ffa471df6b200216c68d530fe6 |
+| Build-Image-ID / lokaler Manifestindex | sha256:0e24828bf6fbb6278a8fe2ffda0ed87ce7ec65f5732e15928ecf7a6a62efd6b7 |
+
+Der Digest bezeichnet den konkreten CI-Build, kein veröffentlichtes App-Registry-Image und nicht den separat durch HA erzeugten Build. Änderungen an Basistag/Paketquellen können bei späterem Neubau andere Digests ergeben. Keine bitidentische Reproduzierbarkeit oder Schwachstellenfreiheit behauptet.
+
+Der erste CI-Lauf scheiterte ausschließlich im neu ergänzten UID-Prüfschritt: Dieser suchte nach der Prozesskennung node; Node 24 meldet MainThread. Die Prüfung identifiziert die Anwendung nun anhand der tatsächlichen Argumente node und server.mjs und liest ihre UID aus /proc. Der anschließende Lauf bestätigt die Korrektur. Alte v4-Actions erzeugten zusätzlich eine Runner-Abkündigungswarnung; aktuelle offizielle Releases sind nun mit unveränderlichen Commit-Pins hinterlegt. Laufzeitdateien der bereits geprüften HA-App wurden dabei nicht verändert.
+
+Die konkrete ausstehende menschliche Abnahme ist in [docs/SELBSTTEST.md](docs/SELBSTTEST.md) beschrieben. Smartphone-/Tablet- und Screenreader-Ergebnisse dürfen erst nach Durchführung als bestanden eingetragen werden. Die Weiterentwicklung bleibt bis zur erfolgreichen Abnahme ausgesetzt.

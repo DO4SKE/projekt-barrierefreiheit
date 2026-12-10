@@ -50,6 +50,6 @@ S6 startet auch CMD mit minimaler Umgebung. Der initiale CMD ohne /command/with-
 
 Browser-/Hilfsmittelkombinationen mit Strg, Alt oder Meta werden nicht vom Kartenhandler abgefangen. Ein direkter Chrome-Test zeigte zuvor blockierten Browserzoom bei Kartenfokus. Nach Korrektur funktioniert Browserzoom bei unveränderter Kartenstufe; die normale Kartensteuerung bleibt erhalten. Der Test umfasst alle drei Modifikatoren und mehrere betroffene Tasten.
 
-Der Basisimage-Build und der erfolgreiche Start wurden inzwischen auf der isolierten AMD64-HA-Instanz bestätigt. Image-Digest und genaue Paketversionen sind weiterhin nicht erhoben; die frühere Einschränkung fehlender Buildvalidierung ist damit nur für den ursprünglichen Stand gültig.
+Der Basisimage-Build und der erfolgreiche Start wurden inzwischen auf der isolierten AMD64-HA-Instanz bestätigt. Digest, Node-/Alpine-Version und tatsächliche Prozess-UID des unabhängigen CI-Builds sind jetzt im TESTBERICHT.md erfasst. Die Werte des separat erzeugten HA-Images wurden nicht ausgelesen. Die ursprüngliche Einschränkung fehlender Buildvalidierung ist überholt.
 
 CI-Abhängigkeiten am 10.12.2026 gegen offizielle GitHub-Releases geprüft: https://github.com/actions/checkout/releases/tag/v7.0.1 und https://github.com/actions/setup-node/releases/tag/v7.2.0. Die zuvor verwendeten v4-Actions erzeugten eine Node-20-Abkündigungswarnung des Runners.

@@ -27,8 +27,9 @@ Umgebung: separate bereitgestellte Testinstanz, Home Assistant OS 18.4 (amd64/qe
 - [x] Simulierter Kachelausfall mit Wiederherstellung; gesperrtes localStorage im VM-Test.
 - [ ] Vollständiger Offline-Neustart und reale Browserspeichersperre.
 - [ ] Abweisenden Zugriff aus einem anderen internen Container praktisch prüfen, ohne Hostportfreigabe. Lokal ist die Peer-Sperre automatisiert geprüft.
-- [ ] Image-Digest, Containerpaketversionen, Prozess-UID und Schwachstellenscan erfassen.
-- [ ] CI im tatsächlichen Repository erfolgreich ausführen.
+- [x] Digest, Node-/Alpine-Version und tatsächliche Prozess-UID im unabhängigen CI-Build erfasst.
+- [ ] Entsprechende Werte direkt aus dem HA-Build erfassen; Image-Schwachstellenscan durchführen.
+- [x] CI im tatsächlichen öffentlichen Repository erfolgreich ausgeführt.
 - [ ] Offene Punkte nachtragen und vollständige Abnahme dokumentieren.
 
 Weitere Funktionsphasen bleiben bis zur erfolgreichen vollständigen Abnahme und erneutem Entwicklungsauftrag ausgesetzt.

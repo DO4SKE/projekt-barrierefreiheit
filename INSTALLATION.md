@@ -14,7 +14,7 @@ Ausschließlich eine neue, isolierte Home-Assistant-OS-Test-VM auf AMD64 verwend
 6. Die Seite muss Version 0.1.0 und eine zunächst leere Kartenfläche anzeigen. „OSM-Karte laden“ aktiviert die Kacheln. Attribution muss sichtbar bleiben.
 7. Zoom +/−, Ziehen, Richtungsschaltflächen und Pfeiltasten in der fokussierten Karte prüfen. System/Hell/Dunkel auswählen. Danach die Abnahmecheckliste in docs/ABNAHME.md ausfüllen.
 
-Repository: https://github.com/DO4SKE/projekt-barrierefreiheit. Nach vollständiger Veröffentlichung lässt sich diese HTTPS-URL im Test-App-Store unter Repositories hinzufügen. repository.yaml liegt bei. Der bisher tatsächlich getestete Installationsweg ist die lokale Übertragung über File Explorer; eine Neuinstallation aus GitHub muss gesondert geprüft werden.
+Repository: https://github.com/DO4SKE/projekt-barrierefreiheit. Diese HTTPS-URL lässt sich im Test-App-Store unter Repositories hinzufügen. repository.yaml liegt bei. Der bisher tatsächlich getestete Installationsweg ist die lokale Übertragung über File Explorer; eine Neuinstallation aus GitHub muss gesondert geprüft werden.
 
 ## Fehlerdiagnose
 
@@ -59,3 +59,12 @@ Am 10.12.2026 mit Home Assistant OS 18.4 / AMD64, Core 2026.12.1 und Supervisor 
 Nur das im aktuellen ZIP enthaltene korrigierte Dockerfile verwenden: Sein CMD beginnt mit **/command/with-contenv**. Ohne diesen Eintrag können S6-Umgebungsvariablen fehlen und Ingress 502 melden. Nach einer Quellkorrektur im App-Ordner über die Projekt-App → Steuerung → Menü → **Neu aufbauen** gehen; ein einfacher Neustart übernimmt keine Änderungen am Image. Die anfängliche S6-Warnung zu einem leeren s6-rc.d-Verzeichnis ist im Testbericht dokumentiert.
 
 Dateiübertragung über eine Windows-Ordnerauswahl kann eine manuelle Uploadbestätigung erfordern. Es wird weder ein neuer Home-Assistant-Benutzer noch ein Langzeittoken benötigt, wenn eine bereits angemeldete lokale Browsersitzung verwendet wird.
+
+## Alternative: Installation aus dem veröffentlichten GitHub-Repository
+
+1. In einer separaten AMD64-Testinstanz Einstellungen → Apps → App-Store öffnen.
+2. Menü → Repositories öffnen und https://github.com/DO4SKE/projekt-barrierefreiheit hinzufügen.
+3. Store aktualisieren, unter Projekt Barrierefreiheit die App Version 0.1.0 öffnen und installieren. Der Supervisor baut das Image aus dem veröffentlichten Quelltext.
+4. Starten, Seitenleisteneintrag aktivieren und über Ingress öffnen. Danach dieselben Prüfungen wie oben durchführen; keine Ports oder zusätzlichen Rechte einrichten.
+
+Dieser alternative Store-Installationsweg ist dokumentiert, aber auf der bestehenden Testinstanz nicht zusätzlich ausgeführt. Die dort bereits installierte lokale App wurde unverändert weitergeprüft. Ein Repository-Wechsel erzeugt eine andere Supervisor-App-Identität; lokale und Repository-Installation sind getrennte Installationen.
