@@ -53,3 +53,7 @@ Browser-/Hilfsmittelkombinationen mit Strg, Alt oder Meta werden nicht vom Karte
 Der Basisimage-Build und der erfolgreiche Start wurden inzwischen auf der isolierten AMD64-HA-Instanz bestätigt. Digest, Node-/Alpine-Version und tatsächliche Prozess-UID des unabhängigen CI-Builds sind jetzt im TESTBERICHT.md erfasst. Die Werte des separat erzeugten HA-Images wurden nicht ausgelesen. Die ursprüngliche Einschränkung fehlender Buildvalidierung ist überholt.
 
 CI-Abhängigkeiten am 10.12.2026 gegen offizielle GitHub-Releases geprüft: https://github.com/actions/checkout/releases/tag/v7.0.1 und https://github.com/actions/setup-node/releases/tag/v7.2.0. Die zuvor verwendeten v4-Actions erzeugten eine Node-20-Abkündigungswarnung des Runners.
+
+## Sicherheitsprüfung nach Erstabnahme
+
+Der Docker-Build aktualisiert den vorhandenen Alpine-3.24-Zweig vor Installation von Node. Das ungenutzte Go-Hilfsprogramm tempio wird aus dem finalen Dateisystem entfernt. URL-Parserfehler führen zu HTTP 400. Ein gepinnter Grype-Scanner läuft nur in CI, nicht in der App; neue hohe/kritische Befunde blockieren nach genauer versionsgebundener Bewertung. Rohzählung und Ausnahmen bleiben sichtbar. Scanner, Prüfsummen, DB-Zeitpunkt, Artefakt-Upload und offene Befunde sind in SICHERHEITSPRUEFUNG.md dokumentiert. GitHub upload-artifact v7.0.2 ist auf cf430e030ddbb5b0abf93d22962f4752f3646cd9 gepinnt. Keine zusätzlichen App-Rechte. Die laufende HA-Testinstallation enthält diese Korrekturen noch nicht.

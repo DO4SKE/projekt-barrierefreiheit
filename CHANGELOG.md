@@ -11,3 +11,8 @@
 
 - In der HA-Abnahme korrigiert: S6 startet den CMD nun mit with-contenv, damit HA_INGRESS und interne Bind-Adresse erhalten bleiben.
 - In der Browserabnahme korrigiert: Kartensteuerung fängt Strg-/Alt-/Meta-Shortcuts nicht mehr ab; Browserzoom bleibt bei Kartenfokus bedienbar.
+
+- Sicherheitsprüfung: Ungültige HTTP-Anfrageziele liefern 400 statt den Prozess zu beenden.
+- Build aktualisiert vorhandene Alpine-Pakete; ungenutztes tempio entfernt.
+- CI ergänzt separaten Container-Peertest und gepinnten Grype-Scan mit nachvollziehbarer Einzelbewertung.
+- Die Sicherheitskorrekturen wurden noch nicht auf das bereits installierte HA-Testimage ausgerollt.

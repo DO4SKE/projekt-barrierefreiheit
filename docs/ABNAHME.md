@@ -15,7 +15,7 @@ Umgebung: separate bereitgestellte Testinstanz, Home Assistant OS 18.4 (amd64/qe
 - [x] Browserzoom bleibt auch bei Kartenfokus verfügbar; Regression behoben und geprüft.
 - [x] Keine Projekt-App-Hostports oder Zusatzrechte konfiguriert.
 - [x] Dateimanager nach Übertragung gestoppt und dessen Autostart deaktiviert.
-- [x] Zehn lokale automatisierte Tests bestanden; kein OSM-Schreiben implementiert.
+- [x] Elf lokale automatisierte Tests bestanden; kein OSM-Schreiben implementiert.
 
 ## Noch offen
 
@@ -26,10 +26,15 @@ Umgebung: separate bereitgestellte Testinstanz, Home Assistant OS 18.4 (amd64/qe
 - [x] Netzwerkprüfung: keine externen Requests vor Aktivierung; nur benötigte Kacheln; Referer-Origin und Cache; keine neuen Kachelanfragen nach Deaktivierung.
 - [x] Simulierter Kachelausfall mit Wiederherstellung; gesperrtes localStorage im VM-Test.
 - [ ] Vollständiger Offline-Neustart und reale Browserspeichersperre.
-- [ ] Abweisenden Zugriff aus einem anderen internen Container praktisch prüfen, ohne Hostportfreigabe. Lokal ist die Peer-Sperre automatisiert geprüft.
+- [x] Zugriff aus separatem CI-Container mit gefälschten Proxy-Headern abgewiesen, ohne Hostports.
+- [ ] Entsprechenden Nachweis aus einem anderen HA-Container ohne neue Rechte erbringen.
 - [x] Digest, Node-/Alpine-Version und tatsächliche Prozess-UID im unabhängigen CI-Build erfasst.
-- [ ] Entsprechende Werte direkt aus dem HA-Build erfassen; Image-Schwachstellenscan durchführen.
+- [x] Image-Schwachstellenscan des korrigierten CI-Images, Nachweise und versionsgebundene Einzelbewertungen dokumentiert.
+- [ ] Werte direkt aus dem HA-Build erfassen; bewusste Übernahme der Sicherheitskorrekturen und Nachtest.
+- [ ] Verbleibenden mittleren BusyBox-CVE bewerten beziehungsweise bei verfügbarem Fix korrigieren.
 - [x] CI im tatsächlichen öffentlichen Repository erfolgreich ausgeführt.
 - [ ] Offene Punkte nachtragen und vollständige Abnahme dokumentieren.
 
 Weitere Funktionsphasen bleiben bis zur erfolgreichen vollständigen Abnahme und erneutem Entwicklungsauftrag ausgesetzt.
+
+Details: [Sicherheitsprüfung](SICHERHEITSPRUEFUNG.md) und [Nichtadmin-Test](NICHTADMIN-TEST.md).

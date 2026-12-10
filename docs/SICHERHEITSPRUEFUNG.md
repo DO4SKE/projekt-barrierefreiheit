@@ -1,0 +1,67 @@
+# Sicherheitsprüfung – Projekt Barrierefreiheit 0.1.0
+
+Prüfdatum: 10.12.2026. **Prüfungen durchgeführt, keine uneingeschränkte Sicherheitsfreigabe.** Der korrigierte Quellstand und sein unabhängiger AMD64-CI-Build bestehen die unten beschriebenen Prüfungen. Die bereits laufende HA-Testinstallation wurde in diesem Prüfschritt nicht aktualisiert. Der konkrete Image-Stand dieser Installation wurde nicht über Host-/Dockerzugriff ausgelesen.
+
+## Ergebnisse
+
+| Prüfung | Ergebnis und Grenze |
+| --- | --- |
+| Echte HA-Instanz ohne Anmeldung | Frische Inkognito-Sitzung: Ingress-Startseite und app.mjs jeweils 401 Unauthorized; Seitenleistenroute fordert Anmeldung. Anschließend Prüffenster geschlossen, Eigentümersitzung erhalten. |
+| App-Konfiguration auf HA | Version 0.1.0 läuft, keine Konfigurations-/Hostportfelder. Sichtbare HA-Sicherheitsbewertung 7/8; keine eigenständige Sicherheitszertifizierung. |
+| Direkter Zugriff aus zweitem Container | HTTP 403 trotz gefälschtem X-Forwarded-For und X-Ingress-Path. Getrennte Container auf einem temporären CI-Docker-Netz, keine Hostports. |
+| Laufender Prozess | Tatsächliche Node-App-UID 65534 im CI-Container; S6-Init davon getrennt als root. |
+| HTTP- und Dateischutz | Schreibmethoden, nicht freigegebene Dateien und Traversalversuche abgewiesen; gefälschte Proxy-Header umgehen den Peerfilter nicht. |
+| Ungültige Anfrageziele | Neuer Fehler lokal reproduziert, anschließend behoben. Elf automatisierte Tests einschließlich HTTP-400-Antwort und weiterhin erreichbarem Healthpfad bestanden. |
+| Image-Schwachstellenscan | Grype 0.122.1, gültige Datenbank vom 10.12.2026; vollständige Befunde und genaue Ausnahmen dokumentiert. Ein mittlerer BusyBox-CVE bleibt in drei Paketen offen. |
+| Source-Musterprüfung | Keine privaten Instanzadressen, Ingress-Sitzungs-URLs, üblichen GitHub-Tokenpräfixe oder privaten Schlüsselmarker gefunden. Das ersetzt keinen vollständigen Secret-Scanner. |
+| Nichtadmin | Noch nicht durchgeführt; Vorbereitung in [NICHTADMIN-TEST.md](NICHTADMIN-TEST.md). |
+
+Erfolgreicher Sicherheitslauf: https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48616686462, Code-Commit 2b1d493e13a761a002f20e1aa2fe0255fe6c07d6. Die Rohberichte verbleiben zusätzlich 30 Tage als GitHub-Actions-Artefakt security-evidence. Dauerhaft dokumentierte Auszüge: [vor Korrektur](security/scan-before.json), [nach Korrektur](security/scan-after.json), [Einzelbewertungen](security/REVIEW.json).
+
+## Gefundener Fehler im eigenen Webserver
+
+Ein rohes HTTP-Anfrageziel wie `//[` löste bei der URL-Auswertung einen nicht abgefangenen Fehler aus. Ein eigens dafür gestarteter lokaler Testprozess brach mit Exitcode 1 ab. Auf der HA-Instanz wurde kein Absturzversuch ausgeführt. Im Ingress-Modus werden fremde Socket-Peers bereits vorher abgewiesen; aus einer autorisierten Ingress-Sitzung wäre der betreffende Codepfad grundsätzlich erreichbar.
+
+Die URL-Auswertung fängt ungültige Ziele nun ab und antwortet HTTP 400. Ein Regressionstest sendet drei ungültige rohe Ziele und prüft nach jeder Antwort die weitere Erreichbarkeit. Kein Umgehen des Ingress-Schutzes, keine zusätzlichen Rechte oder Ports.
+
+## Scanner, Lieferkette und Paketkorrekturen
+
+Der Scanner läuft ausschließlich auf einem flüchtigen GitHub-Runner. Das offizielle Linux-AMD64-Releasearchiv von Anchore Grype 0.122.1 wird vor Ausführung gegen SHA-256 `f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538` geprüft. Diese Prüfsumme wurde gegen die GitHub-Release-Asset-Metadaten verifiziert; das ist keine unabhängige Hersteller-Signaturprüfung. Quellen: https://github.com/anchore/grype/releases/tag/v0.122.1 und https://oss.anchore.com/docs/reference/grype/cli/.
+
+Keine Image- oder HA-Daten werden an einen kostenpflichtigen Scandienst hochgeladen. Die Schwachstellendatenbank wird heruntergeladen und lokal auf dem Runner angewendet. Checkout, Node-Setup und Artefakt-Upload sind auf Release-Commits gepinnt. Workflow-Rechte bleiben contents:read; Checkout speichert keine Git-Zugangsdaten. Die App selbst erhält keine Scanner-Abhängigkeit.
+
+Der erste Scan meldete 39 Paketbefunde zu 26 verschiedenen Advisory-IDs: 0 kritisch, 21 hoch, 15 mittel, 3 niedrig. Im Docker-Build werden nun die bestehenden Alpine-3.24-Pakete vor Installation von Node aktualisiert. Dadurch verschwinden unter anderem bekannte Befunde zu OpenSSL, libxml2 und BusyBox. Es erfolgt kein Wechsel auf einen anderen Alpine-Zweig.
+
+Ein hoher Go-Standardbibliotheksbefund lag im ungenutzten Basisimage-Hilfsprogramm `/usr/bin/tempio` (GO-2026-5972). Die Node-Anwendung benötigt keine Templateverarbeitung. Das Programm wird deshalb aus dem endgültigen Dateisystem entfernt. Start, Ingress-Peersperre und Prozess-UID sind danach erneut geprüft. Der Containercheck bestätigt die Abwesenheit von tempio und einer SQLite-CLI im gesamten PATH. Quelle zum Go-Befund: https://go.dev/issue/80405.
+
+## Abschließende Scanbefunde
+
+| Advisory | Scannerbewertung | Betroffene Pakete | Bewertung dieses Images |
+| --- | --- | --- | --- |
+| CVE-2026-119586 | Hoch | sqlite-libs 3.54.1-r0 | Nicht betroffen: CVE betrifft .recover im SQLite-Kommandozeilenprogramm und das Weiterleiten seiner Ausgabe an sqlite3. CLI fehlt; Anwendung verwendet weder SQLite noch .recover. Abwesenheit wird in CI geprüft. |
+| CVE-2024-9410 | Mittel | ada-libs 4.0.0-r0 | Falsche Produktzuordnung: CVE betrifft Ada.cx Sentry von Ada Support; Alpine ada-libs ist der C++-URL-Parser ada-url. |
+| CVE-2025-60876 | Mittel | busybox, busybox-binsh, ssl_client, jeweils 1.37.0-r32 | Offen: Scanner meldet Request-/Header-Injection in BusyBox wget. In der offiziellen Alpine-Sicherheitsdatenbank für diesen Zweig ist keine Zuordnung dieses CVE zu einer korrigierten Revision gefunden. Die App ruft weder wget noch Shellkommandos auf; daraus wird keine pauschale Nichtbetroffenheit des Images abgeleitet. |
+
+Die Rohzählung bleibt sichtbar: **0 kritisch, 1 hoch, 4 mittel, 0 niedrig**. Nach den zwei genauen, versionsgebundenen Nichtbetroffenheitsbewertungen bleiben **0 unbewertete kritische/hohe und 3 mittlere Paketbefunde zu einem CVE**. Keine generelle CVE-Unterdrückung und kein „nur behobene Schwachstellen anzeigen“-Filter. Neue oder andere hohe/kritische Befunde lassen CI fehlschlagen. Ausnahmen müssen bei Änderungen an Paketversionen oder Image-Inhalt erneut geprüft werden.
+
+Primärquellen der Einzelbewertungen (am 10.12.2026 über die CVE-API abgerufen):
+
+- https://cveawg.mitre.org/api/cve/CVE-2026-119586
+- https://cveawg.mitre.org/api/cve/CVE-2024-9410
+- https://cveawg.mitre.org/api/cve/CVE-2025-60876
+- https://pkgs.alpinelinux.org/package/v3.24/main/x86_64/ada-libs
+- https://secdb.alpinelinux.org/v3.24/main.json
+
+## Nachweis des geprüften Images
+
+Grype 0.122.1; Datenbankschema v6.1.10, gebaut 2026-12-10T06:26:23Z, valid=true. Scanzeit 2026-12-10T18:30:28Z. Alpine 3.24.4, amd64, Node-Paket 24.22.3-r0. Image-Config-ID laut Scanner: sha256:ea29ef4f7694fe4bfefbed6a72be81a81764c0ad7b2d01474809eb6aecebb5bd. Manifest-Digest laut Scanner: sha256:2fd9a5d44a37babfaba6a406cb931ad1715734ef087a3481e7a4023160d0bbeb. Docker meldete für den lokalen Imageindex sha256:11246334b226fdeedeceee035cf693108acc93c6608a7ed5595ef89d2a0fdadd. Diese unterschiedlichen Objektarten nicht miteinander oder mit dem HA-Build verwechseln.
+
+## Grenzen und Übernahme in die Testinstanz
+
+Der Scan erfasst bekannte Paket-/Binärbefunde im endgültigen Image-Dateisystem, keinen vollständigen Penetrationstest, keine Garantie der Schwachstellenfreiheit und keinen Scan des HA-Hosts oder des separat installierten File Explorers. Das entfernte Programm kann weiterhin in einer unteren Image-Schicht enthalten sein; der Scan verwendet das endgültige zusammengesetzte Dateisystem. Basisimage und Alpine-Paketquellen bleiben veränderlich, spätere Builds können andere Ergebnisse liefern.
+
+Die HA-Testinstanz ist über HTTP erreichbar; ihr LAN-Verkehr ist nicht transportverschlüsselt. Diese Prüfung richtet weder TLS noch externe Zugänge ein. Nur im vorgesehenen isolierten Testnetz verwenden.
+
+Die tatsächliche HA-Container-UID, sein Image-Digest/Paketinventar und ein fremder interner HA-Container als Anfragequelle sind über die vorhandene Oberfläche nicht nachgewiesen. Dafür wären zusätzlicher Host-/Dockerzugriff oder zusätzliche Berechtigungen nötig. Es wurden weder neue privilegierte Werkzeuge noch Ports dafür eingerichtet. Der unabhängige CI-Test ergänzt diese Nachweise, ersetzt sie auf HA nicht.
+
+Die Sicherheitskorrekturen sind im Repository und ZIP enthalten, **noch nicht im bereits laufenden HA-Image**. AGENTS.md verlangt: „Sicherheitsupdates prüfen; Updates nicht automatisch auf Test- oder Produktivinstanzen ausrollen.“ Für eine bewusst freigegebene Übernahme die korrigierten Dateien Dockerfile und server.mjs im lokalen App-Quellordner ersetzen, ausschließlich die Projekt-App neu aufbauen und Start/Ingress erneut prüfen. Ein einfacher Neustart übernimmt keine Image-Änderungen. File Explorer ist weiterhin gestoppt; keine Installations- oder Rechteänderungen an HA während dieser Sicherheitsprüfung.

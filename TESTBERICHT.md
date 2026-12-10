@@ -1,6 +1,6 @@
 # Testbericht – Projekt Barrierefreiheit 0.1.0
 
-Prüfdatum: 10.12.2026. **Ergebnis: 10 automatisierte Tests bestanden. Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
+Prüfdatum: 10.12.2026. **Ergebnis: 11 automatisierte Tests bestanden. Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
 
 ## Prüfumgebung
 
@@ -16,7 +16,7 @@ Reproduktion im Projektverzeichnis:
 
     node --test tests/*.test.mjs
 
-Letzter Code-Testlauf: **10 Tests, 10 bestanden, 0 fehlgeschlagen, 0 übersprungen**, ca. 0,34 Sekunden lokal, 0,29 Sekunden im ersten CI-Lauf. Laufzeiten sind systemabhängig. Echte lokale HTTP-Verbindungen auf dynamischen Loopback-Ports; keine öffentlichen Kartenanfragen aus der automatisierten Testsuite.
+Letzter Code-Testlauf: **11 Tests, 11 bestanden, 0 fehlgeschlagen, 0 übersprungen**, ca. 0,35 Sekunden lokal. Historische CI-Läufe vor der Sicherheitskorrektur enthielten zehn Tests. Laufzeiten sind systemabhängig. Echte lokale HTTP-Verbindungen auf dynamischen Loopback-Ports; keine öffentlichen Kartenanfragen aus der automatisierten Testsuite.
 
 | Prüfung | Umfang | Ergebnis |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Letzter Code-Testlauf: **10 Tests, 10 bestanden, 0 fehlgeschlagen, 0 übersprung
 | S6-Regression | Startbefehl lädt Containerumgebung vor dem Wechsel zu nobody | Bestanden |
 | Shortcut-Regression | Strg-/Alt-/Meta-Tastenkombinationen verändern die Karte nicht und werden nicht abgefangen | Bestanden |
 
-Die Tabelle beschreibt Teilprüfungen in zehn Testfällen. Strukturtests sind keine WCAG-Zertifizierung; Ereignistests mit Testersatz ersetzen keine echte Touchhardware.
+Die Tabelle beschreibt die bisherigen zehn Testfälle; hinzu kommt der unten verlinkte Regressionstest für ungültige rohe HTTP-Ziele. Strukturtests sind keine WCAG-Zertifizierung; Ereignistests mit Testersatz ersetzen keine echte Touchhardware.
 
 ## Home-Assistant-Installation und Ingress
 
@@ -91,7 +91,7 @@ Beide Korrekturen gehören zur laufenden Erstabnahme von 0.1.0; keine neue Funkt
 - Negativer Ingress-Peer-Test ist lokal automatisiert bestanden; ein zusätzlicher Request aus einem anderen Container auf der HA-Instanz wurde nicht durchgeführt. Keine Ports für diese Prüfung geöffnet.
 - Vollständiger Offline-Neustart von Home Assistant und des Browsers bleibt ungeprüft. Ein gezielter Kachelausfall wurde dagegen geprüft, siehe unten.
 - Gesperrter Browserspeicher wurde mit einem isolierten JavaScript-Testersatz geprüft, nicht durch Änderung realer Browser-Datenschutzeinstellungen.
-- Image-Digest, Node-/Alpine-Version und Prozess-UID wurden im unabhängigen CI-Build erhoben (siehe unten). Diese Werte wurden nicht direkt aus dem bereits installierten HA-Image ausgelesen. Ein Image-Vulnerabilitätsscan bleibt offen. S6-Init läuft regulär als root.
+- Image-Digest, Node-/Alpine-Version und Prozess-UID wurden im unabhängigen CI-Build erhoben (siehe unten). Diese Werte wurden nicht direkt aus dem bereits installierten HA-Image ausgelesen. Ein Image-Vulnerabilitätsscan des korrigierten CI-Images wurde inzwischen durchgeführt; siehe docs/SICHERHEITSPRUEFUNG.md. S6-Init läuft regulär als root.
 - S6 meldet beim Start eine Warnung zum leeren s6-rc.d-Verzeichnis. Die Anwendung wird als einzelner CMD-Prozess betrieben; keine eigenen S6-Dienste definiert. Start/Neustart und Ingress funktionieren trotzdem. Warnung für späteren Packaging-Review dokumentiert.
 - CI wurde auf GitHub erfolgreich ausgeführt. AMD64-Build sowohl durch den Supervisor als auch unabhängig in GitHub CI erfolgreich; auf dem Windows-Entwicklungsrechner ist kein Docker verfügbar.
 - Nur Hintergrundkarte; keine semantisch abfragbaren OSM-Objekte, Profile, GPS, Suche, OAuth, Bearbeitung, Offline-Erfassung, Routing, Historie, Statistiken oder Sensoren. Fehlende Barrierefreiheitsinformationen bleiben unbekannt.
@@ -147,3 +147,11 @@ Der Digest bezeichnet den konkreten CI-Build, kein veröffentlichtes App-Registr
 Der erste CI-Lauf scheiterte ausschließlich im neu ergänzten UID-Prüfschritt: Dieser suchte nach der Prozesskennung node; Node 24 meldet MainThread. Die Prüfung identifiziert die Anwendung nun anhand der tatsächlichen Argumente node und server.mjs und liest ihre UID aus /proc. Der anschließende Lauf bestätigt die Korrektur. Alte v4-Actions erzeugten zusätzlich eine Runner-Abkündigungswarnung; aktuelle offizielle Releases sind nun mit unveränderlichen Commit-Pins hinterlegt. Laufzeitdateien der bereits geprüften HA-App wurden dabei nicht verändert.
 
 Die konkrete ausstehende menschliche Abnahme ist in [docs/SELBSTTEST.md](docs/SELBSTTEST.md) beschrieben. Smartphone-/Tablet- und Screenreader-Ergebnisse dürfen erst nach Durchführung als bestanden eingetragen werden. Die Weiterentwicklung bleibt bis zur erfolgreichen Abnahme ausgesetzt.
+
+## Ergänzende Sicherheitsprüfung
+
+Elf lokale Tests bestanden. Unangemeldeter Zugriff auf der echten HA-Testinstanz wurde mit einer frischen Inkognito-Sitzung geprüft: Ingress-Seite und Modul 401, Seitenleistenroute verlangt Anmeldung. Unabhängiger CI-Sicherheitslauf einschließlich fremdem Container und gefälschten Proxy-Headern: HTTP 403, tatsächliche UID 65534, AMD64-Build und Scan abgeschlossen.
+
+Der Quellstand behebt einen reproduzierten Absturz bei ungültigen HTTP-Anfragezielen und aktualisiert verfügbare Alpine-Sicherheitspakete; ein ungenutztes verwundbares Hilfsprogramm wird entfernt. Der Scanner meldet nach Korrektur noch fünf Paketbefunde, davon zwei begründet nicht betroffen und drei mittlere zum selben BusyBox-CVE offen. Kein vollständiger Sicherheitsfreigabestatus. Die bereits installierte HA-App wurde bei dieser Prüfung nicht aktualisiert.
+
+Vollständige Nachweise, Quellen, Image-Identität, genaue Ausnahmen und Grenzen: [Sicherheitsprüfung](docs/SICHERHEITSPRUEFUNG.md). Vorbereitung des separaten Testkontos: [Nichtadmin-Test](docs/NICHTADMIN-TEST.md).

@@ -39,8 +39,10 @@ Theme-Auswahl wird ausschließlich lokal im Browser gespeichert. Kartenmittelpun
 
 ## Stand der HA-Abnahme
 
-0.1.0 wurde auf einer separaten AMD64-Testinstanz installiert und über Ingress/Seitenleiste geprüft. Zwei dabei gefundene Fehler (S6-Umgebung und Browserzoom bei Kartenfokus) sind im aktuellen Quellstand korrigiert. Zehn automatisierte Tests bestehen. Die vollständige Geräte-/Screenreader- und Sicherheitsabnahme ist noch offen; Einzelheiten im TESTBERICHT.md.
+0.1.0 wurde auf einer separaten AMD64-Testinstanz installiert und über Ingress/Seitenleiste geprüft. Zwei dabei gefundene Fehler (S6-Umgebung und Browserzoom bei Kartenfokus) sind im aktuellen Quellstand korrigiert. Elf automatisierte Tests bestehen. Die vollständige Geräte-/Screenreader- und Sicherheitsabnahme ist noch offen; Einzelheiten im TESTBERICHT.md.
 
 Repository: https://github.com/DO4SKE/projekt-barrierefreiheit
 
 Konkrete verbleibende Geräte- und Screenreaderprüfungen: [Selbsttest](docs/SELBSTTEST.md).
+
+Sicherheitsprüfung und verbleibende Befunde: [Sicherheitsbericht](docs/SICHERHEITSPRUEFUNG.md). Die dort beschriebenen Korrekturen sind noch nicht in das bereits installierte lokale HA-Image übernommen. Vorbereitung des [Nichtadmin-Tests](docs/NICHTADMIN-TEST.md).

@@ -1,0 +1,290 @@
+{
+  "scanner": {
+    "name": "grype",
+    "version": "0.122.1",
+    "db": {
+      "schemaVersion": "v6.1.10",
+      "from": "https://grype.anchore.io/databases/v6/vulnerability-db_v6.1.10_2026-12-10T00:23:01Z_1796883983.tar.zst?checksum=sha256%3A802da4e27959be6148a6a74a39e21c20661cc05d83be2547617027b7164377ac",
+      "built": "2026-12-10T06:26:23Z",
+      "path": "/home/runner/.cache/grype/db/6/vulnerability.db",
+      "valid": true
+    },
+    "timestamp": "2026-12-10T18:30:28.998184625Z"
+  },
+  "distro": {
+    "name": "alpine",
+    "version": "3.24.4",
+    "idLike": []
+  },
+  "source": {
+    "type": "image",
+    "imageID": "sha256:ea29ef4f7694fe4bfefbed6a72be81a81764c0ad7b2d01474809eb6aecebb5bd",
+    "manifestDigest": "sha256:2fd9a5d44a37babfaba6a406cb931ad1715734ef087a3481e7a4023160d0bbeb",
+    "architecture": "amd64"
+  },
+  "counts": {
+    "Critical": 0,
+    "High": 1,
+    "Medium": 4,
+    "Low": 0,
+    "Negligible": 0,
+    "Unknown": 0
+  },
+  "actionable": {
+    "Critical": 0,
+    "High": 0,
+    "Medium": 3,
+    "Low": 0,
+    "Negligible": 0,
+    "Unknown": 0
+  },
+  "findings": [
+    {
+      "id": "CVE-2026-119586",
+      "severity": "High",
+      "package": "sqlite-libs",
+      "installed": "3.54.1-r0",
+      "fix": {
+        "versions": [],
+        "state": ""
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119586",
+      "type": "apk",
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "layerID": "sha256:e83835d6b461e8e3533311af1a0752745ffb20b943a85f1109cb80ddd10789a8",
+          "accessPath": "/lib/apk/db/installed",
+          "annotations": {
+            "evidence": "primary"
+          }
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "matcher": "apk-matcher",
+          "searchedBy": {
+            "namespace": "nvd:cpe",
+            "cpes": [
+              "cpe:2.3:a:sqlite:sqlite:3.54.1:*:*:*:*:*:*:*"
+            ],
+            "package": {
+              "name": "sqlite",
+              "version": "3.54.1-r0"
+            }
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2026-119586",
+            "versionConstraint": "<= 3.54.1 (unknown)",
+            "cpes": [
+              "cpe:2.3:a:sqlite:sqlite:*:*:*:*:*:*:*:*"
+            ]
+          }
+        }
+      ],
+      "review": {
+        "id": "CVE-2026-119586",
+        "package": "sqlite-libs",
+        "installed": "3.54.1-r0",
+        "status": "not_affected",
+        "reason": "Der CVE betrifft .recover im SQLite-Kommandozeilenprogramm und das Weiterleiten seiner Ausgabe an sqlite3. Das Image enthält nur die Bibliothek, keine SQLite-CLI; die Anwendung verwendet weder SQLite noch .recover. Der Containercheck prüft die Abwesenheit der CLI im gesamten PATH.",
+        "reference": "https://cveawg.mitre.org/api/cve/CVE-2026-119586"
+      }
+    },
+    {
+      "id": "CVE-2025-60876",
+      "severity": "Medium",
+      "package": "busybox",
+      "installed": "1.37.0-r32",
+      "fix": {
+        "versions": [],
+        "state": ""
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876",
+      "type": "apk",
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "layerID": "sha256:e83835d6b461e8e3533311af1a0752745ffb20b943a85f1109cb80ddd10789a8",
+          "accessPath": "/lib/apk/db/installed",
+          "annotations": {
+            "evidence": "primary"
+          }
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "matcher": "apk-matcher",
+          "searchedBy": {
+            "namespace": "nvd:cpe",
+            "cpes": [
+              "cpe:2.3:a:busybox:busybox:1.37.0:*:*:*:*:*:*:*"
+            ],
+            "package": {
+              "name": "busybox",
+              "version": "1.37.0-r32"
+            }
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2025-60876",
+            "versionConstraint": "<= 1.37.0 (unknown)",
+            "cpes": [
+              "cpe:2.3:a:busybox:busybox:*:*:*:*:*:*:*:*"
+            ]
+          }
+        }
+      ],
+      "review": null
+    },
+    {
+      "id": "CVE-2025-60876",
+      "severity": "Medium",
+      "package": "busybox-binsh",
+      "installed": "1.37.0-r32",
+      "fix": {
+        "versions": [],
+        "state": ""
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876",
+      "type": "apk",
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "layerID": "sha256:e83835d6b461e8e3533311af1a0752745ffb20b943a85f1109cb80ddd10789a8",
+          "accessPath": "/lib/apk/db/installed",
+          "annotations": {
+            "evidence": "primary"
+          }
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "matcher": "apk-matcher",
+          "searchedBy": {
+            "namespace": "nvd:cpe",
+            "cpes": [
+              "cpe:2.3:a:busybox:busybox:1.37.0:*:*:*:*:*:*:*"
+            ],
+            "package": {
+              "name": "busybox",
+              "version": "1.37.0-r32"
+            }
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2025-60876",
+            "versionConstraint": "<= 1.37.0 (unknown)",
+            "cpes": [
+              "cpe:2.3:a:busybox:busybox:*:*:*:*:*:*:*:*"
+            ]
+          }
+        }
+      ],
+      "review": null
+    },
+    {
+      "id": "CVE-2025-60876",
+      "severity": "Medium",
+      "package": "ssl_client",
+      "installed": "1.37.0-r32",
+      "fix": {
+        "versions": [],
+        "state": ""
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876",
+      "type": "apk",
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "layerID": "sha256:e83835d6b461e8e3533311af1a0752745ffb20b943a85f1109cb80ddd10789a8",
+          "accessPath": "/lib/apk/db/installed",
+          "annotations": {
+            "evidence": "primary"
+          }
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "matcher": "apk-matcher",
+          "searchedBy": {
+            "namespace": "nvd:cpe",
+            "cpes": [
+              "cpe:2.3:a:busybox:busybox:1.37.0:*:*:*:*:*:*:*"
+            ],
+            "package": {
+              "name": "busybox",
+              "version": "1.37.0-r32"
+            }
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2025-60876",
+            "versionConstraint": "<= 1.37.0 (unknown)",
+            "cpes": [
+              "cpe:2.3:a:busybox:busybox:*:*:*:*:*:*:*:*"
+            ]
+          }
+        }
+      ],
+      "review": null
+    },
+    {
+      "id": "CVE-2024-9410",
+      "severity": "Medium",
+      "package": "ada-libs",
+      "installed": "4.0.0-r0",
+      "fix": {
+        "versions": [],
+        "state": "unknown"
+      },
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-9410",
+      "type": "apk",
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "layerID": "sha256:e83835d6b461e8e3533311af1a0752745ffb20b943a85f1109cb80ddd10789a8",
+          "accessPath": "/lib/apk/db/installed",
+          "annotations": {
+            "evidence": "primary"
+          }
+        }
+      ],
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "matcher": "apk-matcher",
+          "searchedBy": {
+            "namespace": "nvd:cpe",
+            "cpes": [
+              "cpe:2.3:a:ada:ada:4.0.0:*:*:*:*:*:*:*"
+            ],
+            "package": {
+              "name": "ada",
+              "version": "4.0.0-r0"
+            }
+          },
+          "found": {
+            "vulnerabilityID": "CVE-2024-9410",
+            "versionConstraint": "< 2024-10-01 (unknown)",
+            "cpes": [
+              "cpe:2.3:a:ada:ada:*:*:*:*:*:*:*:*"
+            ]
+          }
+        }
+      ],
+      "review": {
+        "id": "CVE-2024-9410",
+        "package": "ada-libs",
+        "installed": "4.0.0-r0",
+        "status": "not_affected",
+        "reason": "Produktverwechslung im CPE-Matching: Der CVE betrifft Ada.cx Sentry von Ada Support. ada-libs ist der C++-URL-Parser ada-url, eine Node-Abhängigkeit, und enthält dieses Produkt nicht.",
+        "reference": "https://cveawg.mitre.org/api/cve/CVE-2024-9410"
+      }
+    }
+  ],
+  "ignoredMatches": 0,
+  "run": "https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48616686462",
+  "commit": "2b1d493e13a761a002f20e1aa2fe0255fe6c07d6"
+}
