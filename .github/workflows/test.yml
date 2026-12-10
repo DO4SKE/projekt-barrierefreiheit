@@ -21,6 +21,7 @@ jobs:
       - name: AMD64-Image bauen
         run: docker build --platform linux/amd64 -t barrierefreiheit:test app
       - name: Gepatchte BusyBox-Binärdatei prüfen
+        shell: bash
         run: |
           mkdir -p security-evidence
           docker run --rm -i --network none --user 65534:65534 --entrypoint node barrierefreiheit:test --input-type=module < tests/busybox-wget.mjs | tee security-evidence/busybox-regression.log

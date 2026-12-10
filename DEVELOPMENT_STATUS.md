@@ -68,3 +68,5 @@ Prüfung abgeschlossen, keine Laufzeit-/HA-Änderungen. Details: docs/BEFUNDBEWE
 
 Vom Benutzer ausdrücklich beauftragt: Backport innerhalb 0.1.0 implementieren, vollständig prüfen und nur bei Erfolg auf der isolierten Testinstanz installieren. Keine neuen Ports oder Berechtigungen. Noch kein kompilierter Fix und keine neue Installation. Nächster Schritt: fest gepinntes Alpine-Rezept mit geprüftem Sicherheits-Patch bauen; verwundbare Referenz und gepatchte Binärdatei vergleichen; Image/Scanner/HA-Nachtest dokumentieren. Frühere Bedienungstests nicht erneut entwickeln. Ingress-Logout-Befund bleibt separat offen.
 
+
+- Backport CI #9: elf Tests und verwundbare AMD64-Referenz bestanden; tatsächliche CRLF-Header-Injektion reproduziert. Paketbau vor Quellabruf an Versionsguard gescheitert (apk-info-Ausgabe nicht als stabile Schnittstelle geeignet). Guard auf exakte installierte APK-Datenbank umgestellt; kein HA-Rollout. Neuer CI-Lauf erforderlich.

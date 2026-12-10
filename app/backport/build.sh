@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 # Build-only stage. No signing key or compiler is copied into the runtime.
-test "$(apk info -v busybox | head -n 1)" = 'busybox-1.37.0-r32'
+node -e 'const fs=require("fs");const records=fs.readFileSync("/lib/apk/db/installed","utf8").split("\n\n");const p=records.find(r=>/^P:busybox$/m.test(r));if(!p||!/^V:1\.37\.0-r32$/m.test(p))throw Error("Unexpected upstream BusyBox; review backport");'
 apk add --no-cache alpine-sdk linux-headers openssl-dev utmps-dev utmps-static perl zip
 commit=897ad9c7f39b3089bedb983517bec25993a59b8b
 mkdir -p /build/aports/main /output/keys /output/doc /source
