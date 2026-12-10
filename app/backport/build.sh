@@ -21,7 +21,20 @@ abuild-keygen -a -n
 cp /root/.abuild/*.pub /output/keys/
 cp /root/.abuild/*.pub /etc/apk/keys/
 export REPODEST=/output/packages SRCDEST=/source JOBS=2
-abuild -F -r
+if ! abuild -F -r > /build/abuild.log 2>&1; then
+  cat /build/abuild.log
+  exit 1
+fi
+cat /build/abuild.log
+# The upstream shell test harness can mask an earlier old-style FAIL.
+# Permit only its observed date-timezone case, and separately require exact
+# original/backport behavior equality for every command in that test (installer).
+grep '^FAIL:' /build/abuild.log > /build/failures.txt || true
+if [ -s /build/failures.txt ]; then
+  printf 'FAIL: date-timezone\n' > /build/expected-failures.txt
+  cmp /build/expected-failures.txt /build/failures.txt
+fi
+cp /build/failures.txt /output/doc/upstream-test-failures.txt
 # GPL complete corresponding source: original tarball, full recipe/config/patches,
 # and our build/install scripts. Never include ephemeral private signing keys.
 mkdir -p /source/recipe /source/project-backport

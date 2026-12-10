@@ -32,3 +32,7 @@ Zusätzliche reine Bauabhängigkeiten: alpine-sdk/abuild, C-Toolchain, linux-hea
 6. Nur bei Erfolg auf HA übertragen, neu bauen und Start/Ingress/Health/Fehlerbehandlung/Bedienung nachtesten. File Explorer anschließend stoppen.
 
 Ein CPE-Scanner kann trotz tatsächlicher Korrektur weiterhin BusyBox 1.37.0 melden. Rohbefunde bleiben erhalten; ausschließlich die konkrete eigene APK-Revision darf nach erfolgreichem Binärnachweis als `fixed` bewertet werden. Keine pauschale CVE-Unterdrückung. Die Ingress-Sitzung nach HA-Logout wird durch diesen Backport nicht korrigiert.
+
+## Einschränkung der originalen Testsuite
+
+Bei der vollständigen Logauswertung von CI #10: 912 PASS-, 29 SKIPPED- und eine FAIL-Zeile (`date-timezone`). Die Original-Testsuite kann den Fehlerstatus alter Einzeltests durch spätere Tests überschreiben; ein grüner Gesamtprozess genügt deshalb nicht. Der Backport kontrolliert nun zusätzlich jede FAIL-Zeile und bricht bei jeder anderen oder mehrfachen Abweichung ab. Der einzige zulässige vorbestehende Fall wird durch sieben direkte Datumsaufrufe geprüft: Ergebnisse, Fehlertexte und Exitstatus müssen im offiziellen Original und im Backport exakt übereinstimmen, auch im HA-Build. Dieser Datumstest wird nicht als bestanden umgedeutet; es wird ausschließlich nachgewiesen, dass der Backport hier keine Regression einführt. Weitere von Alpine bereits konfigurierte bekannte Fehler/ausgelassene Applets bleiben als SKIPPED sichtbar.
