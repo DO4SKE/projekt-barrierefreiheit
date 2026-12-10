@@ -9,11 +9,11 @@ export function createServer({ingress=false}={}) {
  return http.createServer(async(req,res)=>{
   const headers={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; img-src 'self' https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"};
   const send=(status,body,type='text/plain; charset=utf-8')=>{res.writeHead(status,{...headers,'Content-Type':type});res.end(req.method==='HEAD'?undefined:body);};
-  if(ingress && !allowedPeer(req.socket.remoteAddress)) return send(403,'Zugriff nur über Home Assistant Ingress.');
+  if(ingress && !allowedPeer(req.socket.remoteAddress)) return send(403,'Zugriff nur via Home Assistant Ingress.');
   if(!['GET','HEAD'].includes(req.method)) return send(405,'Nur lesender Zugriff.');
   let pathname;
   try {pathname=new URL(req.url,'http://localhost').pathname;}
-  catch {return send(400,'Ungültiges Anfrageziel.');}
+  catch {return send(400,'Fehlerhaftes Anfrageziel.');}
   if(pathname==='/health') return send(200,'ok');
   const file=files[pathname];
   if(!file) return send(404,'Nicht gefunden.');
