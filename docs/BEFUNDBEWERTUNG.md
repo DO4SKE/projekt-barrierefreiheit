@@ -2,7 +2,11 @@
 
 Prüfdatum: 11.12.2026. Auftrag: prüfen, ob Ingress-Abmeldung und BusyBox-Befund ohne zusätzliche Ports oder Berechtigungen noch innerhalb von Version 0.1.0 behebbar sind. Keine neue Funktionsphase, keine Änderungen an der HA-Instanz und keine vorgetäuschte Behebung.
 
-## Ergebnis
+## Nachtrag zum implementierten Backport
+
+BusyBox-Backport inzwischen implementiert und mit CI #12 binär geprüft. Der folgende ursprüngliche Machbarkeitsbefund ist für BusyBox überholt; aktuelle Quellen, Lizenz, Tests und Wartungsregeln in [BUSYBOX-BACKPORT.md](BUSYBOX-BACKPORT.md), Installationsstand in ../DEVELOPMENT_STATUS.md. Die Ingress-Sitzungsgrenze bleibt bestehen.
+
+## Ursprüngliches Untersuchungsergebnis
 
 | Befund | Innerhalb der Grenzen behebbar? | Tatsächlicher Nachweis |
 | --- | --- | --- |

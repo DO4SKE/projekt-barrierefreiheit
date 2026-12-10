@@ -1,6 +1,6 @@
 # Projekt Barrierefreiheit
 
-Version **0.1.0**, experimentelles quelloffenes Kartengrundgerüst (MIT).
+Version **0.1.0**, experimentelles quelloffenes Kartengrundgerüst (eigener Anwendungscode: MIT; BusyBox-Abhängigkeit und Backport: GPL-2.0-only).
 
 Für alle Menschen: körperliche, visuelle, auditive und kognitive Bedürfnisse sowie relevante Informationen für neurodivergente Menschen gehören zum Projektziel. Diese erste Version zeigt ausschließlich eine OSM-Hintergrundkarte. Sie enthält noch keine auswertbaren Barrierefreiheitsinformationen. Fehlende Angaben bleiben unbekannt.
 
@@ -51,4 +51,4 @@ Nichtadmin-Nachtest: App-Nutzung und sichtbare Verwaltungsgrenzen bestanden. Ein
 
 Wiederaufnahmestand und abgeschlossenes Rolloutprotokoll: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Es wurde ausschließlich Version 0.1.0 bearbeitet.
 
-Zusätzliche Machbarkeitsprüfung am 11.12.2026: [Bewertung beider Restbefunde](docs/BEFUNDBEWERTUNG.md). BusyBox-Backport quellseitig möglich, noch nicht gebaut/installiert; sofortiger HA-Logout-Entzug nicht zuverlässig als reine App-Änderung im bestehenden Modell lösbar. Beide Befunde bleiben offen.
+BusyBox-Sicherheitsbackport innerhalb 0.1.0 implementiert und binär geprüft: [Backport, Quellen und Wartung](docs/BUSYBOX-BACKPORT.md). Rohbefunde bleiben sichtbar; kein handlungsrelevanter bekannter Scanbefund nach exakter Einzelbewertung. Originaler Datumstest zeigt eine vorbestehende, nachgewiesen unveränderte Einschränkung. Sofortiger HA-Logout-Entzug bleibt offen: [Befundbewertung](docs/BEFUNDBEWERTUNG.md). Aktueller Installationsstand in DEVELOPMENT_STATUS.md.

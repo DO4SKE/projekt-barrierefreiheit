@@ -1,0 +1,186 @@
+{
+  "commit": "523b311c952028e365c244d3c14bc895fdb9b776",
+  "run": "https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48674205236",
+  "installed": {
+    "version": "1.37.0-r32001",
+    "packages": [
+      "busybox",
+      "busybox-binsh",
+      "ssl_client"
+    ],
+    "hashes": {
+      "/bin/busybox": "5447d085db680066f4b0e774f849d4578df239e77fb366675c99263d899dceb7",
+      "/usr/bin/ssl_client": "8b23a9dbfea3da8c6da65b93c0fc6d979a82245c17c40d8fbf94d531263b98b4"
+    },
+    "appletCount": 304,
+    "dateCompatibility": {
+      "identical": true,
+      "originalDate": [
+        {
+          "TZ": "UTC",
+          "input": "1999-1-2 3:4:5Z",
+          "status": 1,
+          "stdout": "",
+          "stderr": "date: invalid date '1999-1-2 3:4:5Z'\n"
+        },
+        {
+          "TZ": "UTC",
+          "input": "1999-1-2 3:4:5 +0600",
+          "status": 0,
+          "stdout": "Fri Jan  1 21:04:05 UTC 1999\n",
+          "stderr": ""
+        },
+        {
+          "TZ": "UTC",
+          "input": "1999-1-2 3:4:5 -0600",
+          "status": 0,
+          "stdout": "Sat Jan  2 09:04:05 UTC 1999\n",
+          "stderr": ""
+        },
+        {
+          "TZ": "GMT0BST,M3.5.0/1,M10.5.0/2",
+          "input": "2021-03-28 00:59:59 +0000",
+          "status": 0,
+          "stdout": "Sun Mar 28 00:59:59 GMT 2021\n",
+          "stderr": ""
+        },
+        {
+          "TZ": "GMT0BST,M3.5.0/1,M10.5.0/2",
+          "input": "2021-03-28 01:00:01 +0000",
+          "status": 0,
+          "stdout": "Sun Mar 28 02:00:01 BST 2021\n",
+          "stderr": ""
+        },
+        {
+          "TZ": "GMT0BST,M3.5.0/1,M10.5.0/2",
+          "input": "2021-10-31 00:00:01 +0000",
+          "status": 0,
+          "stdout": "Sun Oct 31 01:00:01 BST 2021\n",
+          "stderr": ""
+        },
+        {
+          "TZ": "GMT0BST,M3.5.0/1,M10.5.0/2",
+          "input": "2021-10-31 01:00:01 +0000",
+          "status": 0,
+          "stdout": "Sun Oct 31 01:00:01 GMT 2021\n",
+          "stderr": ""
+        }
+      ]
+    }
+  },
+  "regression": [
+    {
+      "baseline": true,
+      "uid": 65534,
+      "results": [
+        {
+          "case": "/normal?x=1",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "/encoded%20space",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "/encoded%0D%0AX-Test%3Avalue",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "CRLF",
+          "result": "injection reproduced in unpatched reference"
+        }
+      ]
+    },
+    {
+      "baseline": false,
+      "uid": 65534,
+      "results": [
+        {
+          "case": "/normal?x=1",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "/encoded%20space",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "/encoded%0D%0AX-Test%3Avalue",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "CRLF",
+          "result": "rejected before request"
+        },
+        {
+          "case": "CR",
+          "result": "rejected before request"
+        },
+        {
+          "case": "LF",
+          "result": "rejected before request"
+        },
+        {
+          "case": "TAB",
+          "result": "rejected before request"
+        },
+        {
+          "case": "C0",
+          "result": "rejected before request"
+        },
+        {
+          "case": "SPACE",
+          "result": "rejected before request"
+        }
+      ]
+    },
+    {
+      "baseline": false,
+      "uid": 65534,
+      "results": [
+        {
+          "case": "/normal?x=1",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "/encoded%20space",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "/encoded%0D%0AX-Test%3Avalue",
+          "result": "valid URL preserved"
+        },
+        {
+          "case": "CRLF",
+          "result": "rejected before request"
+        },
+        {
+          "case": "CR",
+          "result": "rejected before request"
+        },
+        {
+          "case": "LF",
+          "result": "rejected before request"
+        },
+        {
+          "case": "TAB",
+          "result": "rejected before request"
+        },
+        {
+          "case": "C0",
+          "result": "rejected before request"
+        },
+        {
+          "case": "SPACE",
+          "result": "rejected before request"
+        }
+      ]
+    }
+  ],
+  "upstream": {
+    "pass": 912,
+    "skipped": 29,
+    "failures": [
+      "FAIL: date-timezone"
+    ]
+  }
+}

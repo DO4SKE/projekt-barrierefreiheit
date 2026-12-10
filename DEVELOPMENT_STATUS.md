@@ -1,10 +1,10 @@
 # Entwicklungsstatus – Projekt Barrierefreiheit 0.1.0
 
-Stand: 11.12.2026, nach abgeschlossenem ausdrücklich autorisiertem Sicherheitsrollout auf die isolierte HA-Testinstanz. Diese Datei bei Unterbrechungen zuerst lesen und nach jedem wesentlichen Arbeitsschritt aktualisieren. Kein Beginn von 0.2.0.
+Stand: 11.12.2026, BusyBox-Backport 0.1.0 in CI erfolgreich geprüft; autorisierter HA-Neubau läuft. Diese Datei bei Unterbrechungen zuerst lesen und nach jedem wesentlichen Arbeitsschritt aktualisieren. Kein Beginn von 0.2.0.
 
 ## Aktueller Stand und nächster Schritt
 
-**Aktiver Folgeauftrag: BusyBox-Backport 0.1.0.** Quelländerungen und Regression implementiert; elf lokale/CI-App-Tests bestanden. CI #9 reproduziert den alten Fehler, stoppt am inzwischen korrigierten Versionsguard. CI #10 (https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48672828087) baut derzeit das vollständige Paket. Noch keine Behebung oder HA-Installation behaupten. Nächster Schritt: vollständiges CI-Ergebnis auswerten, Fehler beheben, erst danach autorisierten HA-Rollout. Chrome ist minimiert und über die verfügbare Schnittstelle nicht wiederherstellbar; Betreiber um Wiederherstellung gebeten. Kein neuer Zugang/Port nötig.
+**Aktiver Folgeauftrag: BusyBox-Backport 0.1.0.** Code 523b311c952028e365c244d3c14bc895fdb9b776; CI #12 erfolgreich, Nachweise in docs/security/busybox-backport.json und scan-backport.json. Vollständiger Quellstand auf HA übertragen. Supervisor bestätigt Buildstart 11.12.2026 00:42:09 Europe/Berlin; Abschluss/Nachtest noch ausstehend. Keinen weiteren Neubau auslösen. File Explorer inzwischen bestätigt gestoppt, Autostart aus. Nächster Schritt: laufenden Supervisor-Build abwarten, dann Start/Ingress/Health/Fehlerantwort/Karte/Themes und unveränderte Konfiguration prüfen; Abschlussdokumentation, GitHub und ZIP/SHA256SUMS synchronisieren. Keine neue Berechtigung und kein Port.
 
 Die folgenden Abschnitte beschreiben den abgeschlossenen vorherigen Sicherheitsrollout und bleiben als Historie erhalten.
 
@@ -81,3 +81,11 @@ Vom Benutzer ausdrücklich beauftragt: Backport innerhalb 0.1.0 implementieren, 
 
 
 - Vertiefte CI-Logprüfung: Original-BusyBox-Testsuite meldet einmal FAIL date-timezone trotz erfolgreichem Gesamtstatus (Statusüberschreibung im alten Testharness). Installation zurückgehalten. Build prüft jetzt alle FAIL-Zeilen explizit; nur dieser eine Fall ist zulässig, und Installer muss für alle sieben originalen Datums-Testeingaben identische Ausgaben/Fehler/Exitcodes zwischen offizieller und gepatchter Binärdatei nachweisen. Kein tatsächlicher HA-Neubau bisher. Abschließender neuer CI nötig.
+
+- CI #12 für 523b311c952028e365c244d3c14bc895fdb9b776: vollständiger Paket-/Imagebau einschließlich expliziter FAIL-Kontrolle und siebenfachem Datumsvergleich sowie gepatchte Binärregression bestanden. Keine Datumsregression. S6-/Scannerabschluss noch abzuwarten. Letzter App-Quelltransfer auf HA enthält alle vier Backportdateien inklusive dieser zusätzlichen Kontrollen; alle 15 Upload-Dateien Completed. HA-Neubau noch nicht ausgelöst.
+
+- Abschließender CI #12 erfolgreich: https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48674205236 für 523b311c952028e365c244d3c14bc895fdb9b776. Elf App-Tests, verwundbare Referenz, gepatchte Binärtests im Build und separatem Container, 304 Applets, sieben Datumsvergleiche identisch, S6/UID65534/403/Scan bestanden. Upstream-Log 912 PASS / 29 SKIPPED / 1 vorbestehender FAIL date-timezone. Nachweise in docs/security/busybox-backport.json und scan-backport.json.
+- Autorisierten HA-Neubau ausgelöst; Supervisor bestätigt Buildstart am 11.12.2026 00:42:09 Europe/Berlin. Noch auf Abschluss warten; App während Neubau gestoppt. Kein zweiter Neubau auslösen. File Explorer läuft vorübergehend weiter; nach erfolgreichem Nachtest stoppen. Keine neuen Ports/Rechte.
+
+
+- Während HA-Neubau: Übertragung abgeschlossen, File-Explorer-Stopp ausgelöst; Autostart sichtbar aus. HA-Neubau nicht erneut auslösen. Abschlussstatus und App-Nachtest noch ausstehend.

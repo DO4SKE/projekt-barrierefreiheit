@@ -187,4 +187,24 @@ Aktueller CI-Lauf für denselben Code-Stand: https://github.com/DO4SKE/projekt-b
 
 Die frühere Aussage „noch nicht auf HA installiert“ ist durch diesen ausdrücklich autorisierten Rollout überholt. Die Nichtadmin-/Logout-Beobachtung aus dem vorherigen Test bleibt als Sicherheitsgrenze dokumentiert; die Backend-Korrekturen ändern die Supervisor-Sitzungsverwaltung nicht. Echte Geräte-/Screenreaderabnahme und direktes HA-Imageinventar bleiben offen. Keine vollständige Sicherheits- oder WCAG-Freigabe behauptet; keine weitere Funktionsphase begonnen.
 
-Zusätzliche Machbarkeitsprüfung am 11.12.2026: [Bewertung beider Restbefunde](docs/BEFUNDBEWERTUNG.md). BusyBox-Backport quellseitig möglich, noch nicht gebaut/installiert; sofortiger HA-Logout-Entzug nicht zuverlässig als reine App-Änderung im bestehenden Modell lösbar. Beide Befunde bleiben offen.
+Die frühere Machbarkeitsprüfung ist hinsichtlich BusyBox durch den nachstehenden implementierten Backport überholt. Die Ingress-Abmeldegrenze bleibt offen.
+
+## BusyBox-Backport: ergänzender Testbericht vom 11.12.2026
+
+Geprüfter Code: `523b311c952028e365c244d3c14bc895fdb9b776`; [CI #12 erfolgreich](https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48674205236). Der Backport bleibt Teil von 0.1.0.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| Elf App-Tests | Lokal und CI bestanden |
+| Verwundbare Referenz | CRLF-Header-Injektion tatsächlich reproduziert; drei gültige/kodierte URLs erfolgreich |
+| Gepatchtes wget | Drei gültige/kodierte URLs erhalten; CRLF, CR, LF, Tab, C0 und Leerzeichen vor Verbindungsaufbau abgelehnt |
+| Finaler Image-Build | Derselbe gepatchte Binärtest zwingend als nobody ausgeführt, auch für spätere HA-Builds |
+| Alpine-Paketbau | Vollständiges Originalrezept und Konfigurationen, zusätzliche Patch-/Archivprüfsummen, alle Unterpakete gebaut |
+| Originale Testsuite | 912 PASS, 29 SKIPPED; ein vorbestehender FAIL date-timezone, ausdrücklich kein fehlerfreier Vollsuite-Nachweis |
+| Zusätzliche Regression gegen verdeckte Fehler | Jede FAIL-Zeile kontrolliert; nur einzelner Datumstest zulässig, alle sieben Testeingaben liefern exakt gleiche Ausgaben/Fehler/Exitcodes wie offizielles Original |
+| Paket-/Appletinventar | Nur busybox, busybox-binsh, ssl_client auf 1.37.0-r32001; 304 Applets und alle anderen Pakete/Versionen unverändert |
+| Containergrenzen | S6 startet, App-UID 65534; fremder Container mit gefälschten Proxy-Headern → 403, keine Hostports |
+| Scan | Grype 0.122.1 gültige DB, roh 0 kritisch / 1 hoch / 4 mittel. Zwei Nichtbetroffenheitsbewertungen und drei konkrete Backport-Fixbewertungen; 0 handlungsrelevante bekannte Scannerbefunde |
+| GPL/Provenienz | Vollständiges korrespondierendes Quellarchiv, Lizenz, Paket-/Binärnachweis im Image; CI-Artefakt 30 Tage |
+
+Nachweise: [Binär-/Paketprüfung](docs/security/busybox-backport.json), [aktueller Scan](docs/security/scan-backport.json), [Bau-/Wartungsdokumentation](docs/BUSYBOX-BACKPORT.md). Der erste Backport-CI #9 scheiterte am Versionsguard; #10 und #11 bauten erfolgreich, die vertiefte Logprüfung führte zur expliziten Kontrolle des maskierten Datumsfehlers. Erst #12 bildet den abschließend freigegebenen Code einschließlich dieser Kontrolle ab.

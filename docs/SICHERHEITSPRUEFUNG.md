@@ -12,7 +12,7 @@ Prüfzeitraum: 10.–11.12.2026. **Prüfungen durchgeführt, keine uneingeschrä
 | Laufender Prozess | Tatsächliche Node-App-UID 65534 im CI-Container; S6-Init davon getrennt als root. |
 | HTTP- und Dateischutz | Schreibmethoden, nicht freigegebene Dateien und Traversalversuche abgewiesen; gefälschte Proxy-Header umgehen den Peerfilter nicht. |
 | Ungültige Anfrageziele | Neuer Fehler lokal reproduziert, anschließend behoben. Elf automatisierte Tests einschließlich HTTP-400-Antwort und weiterhin erreichbarem Healthpfad bestanden. |
-| Image-Schwachstellenscan | Grype 0.122.1, gültige Datenbank vom 10.12.2026; vollständige Befunde und genaue Ausnahmen dokumentiert. Ein mittlerer BusyBox-CVE bleibt in drei Paketen offen. |
+| Image-Schwachstellenscan | Grype 0.122.1, gültige Datenbank vom 10.12.2026; vollständige Befunde und genaue Ausnahmen dokumentiert. BusyBox-CVE durch geprüften Quellbackport korrigiert; Rohbefunde bleiben sichtbar. Aktueller Nachweis: security/scan-backport.json. |
 | Source-Musterprüfung | Keine privaten Instanzadressen, Ingress-Sitzungs-URLs, üblichen GitHub-Tokenpräfixe oder privaten Schlüsselmarker gefunden. Das ersetzt keinen vollständigen Secret-Scanner. |
 | Nichtadmin | App-Nutzung und sichtbare Verwaltungsroutensperren bestanden; sofortiger Ingress-Entzug nach HA-Abmeldung nicht bestanden. Ergebnis in [NICHTADMIN-TEST.md](NICHTADMIN-TEST.md). |
 
@@ -34,15 +34,15 @@ Der erste Scan meldete 39 Paketbefunde zu 26 verschiedenen Advisory-IDs: 0 kriti
 
 Ein hoher Go-Standardbibliotheksbefund lag im ungenutzten Basisimage-Hilfsprogramm `/usr/bin/tempio` (GO-2026-5972). Die Node-Anwendung benötigt keine Templateverarbeitung. Das Programm wird deshalb aus dem endgültigen Dateisystem entfernt. Start, Ingress-Peersperre und Prozess-UID sind danach erneut geprüft. Der Containercheck bestätigt die Abwesenheit von tempio und einer SQLite-CLI im gesamten PATH. Quelle zum Go-Befund: https://go.dev/issue/80405.
 
-## Abschließende Scanbefunde
+## Aktuelle Scanbefunde nach BusyBox-Backport
 
 | Advisory | Scannerbewertung | Betroffene Pakete | Bewertung dieses Images |
 | --- | --- | --- | --- |
 | CVE-2026-119586 | Hoch | sqlite-libs 3.54.1-r0 | Nicht betroffen: CVE betrifft .recover im SQLite-Kommandozeilenprogramm und das Weiterleiten seiner Ausgabe an sqlite3. CLI fehlt; Anwendung verwendet weder SQLite noch .recover. Abwesenheit wird in CI geprüft. |
 | CVE-2024-9410 | Mittel | ada-libs 4.0.0-r0 | Falsche Produktzuordnung: CVE betrifft Ada.cx Sentry von Ada Support; Alpine ada-libs ist der C++-URL-Parser ada-url. |
-| CVE-2025-60876 | Mittel | busybox, busybox-binsh, ssl_client, jeweils 1.37.0-r32 | Offen: Scanner meldet Request-/Header-Injection in BusyBox wget. In der offiziellen Alpine-Sicherheitsdatenbank für diesen Zweig ist keine Zuordnung dieses CVE zu einer korrigierten Revision gefunden. Die App ruft weder wget noch Shellkommandos auf; daraus wird keine pauschale Nichtbetroffenheit des Images abgeleitet. |
+| CVE-2025-60876 | Mittel | busybox, busybox-binsh, ssl_client, jeweils 1.37.0-r32001 | Behoben durch eigenen, binär geprüften Backport des SUSE/Debian-Patches. CPE-Matching ignoriert die Paketrevision und meldet weiterhin 1.37.0; nur exakt diese eigene Revision ist als fixed bewertet. Referenz reproduziert Header-Injektion; gepatchte Binärdatei blockiert vor Verbindungsaufbau. |
 
-Die Rohzählung bleibt sichtbar: **0 kritisch, 1 hoch, 4 mittel, 0 niedrig**. Nach den zwei genauen, versionsgebundenen Nichtbetroffenheitsbewertungen bleiben **0 unbewertete kritische/hohe und 3 mittlere Paketbefunde zu einem CVE**. Keine generelle CVE-Unterdrückung und kein „nur behobene Schwachstellen anzeigen“-Filter. Neue oder andere hohe/kritische Befunde lassen CI fehlschlagen. Ausnahmen müssen bei Änderungen an Paketversionen oder Image-Inhalt erneut geprüft werden.
+Die Rohzählung bleibt sichtbar: **0 kritisch, 1 hoch, 4 mittel, 0 niedrig**. Nach zwei genauen, versionsgebundenen Nichtbetroffenheitsbewertungen und drei versionsgebundenen Backport-Fixbewertungen bleiben **0 handlungsrelevante bekannte Scannerbefunde**. Das ist keine Garantie der Schwachstellenfreiheit. Keine generelle CVE-Unterdrückung und kein „nur behobene Schwachstellen anzeigen“-Filter. Neue oder andere hohe/kritische Befunde lassen CI fehlschlagen. Ausnahmen müssen bei Änderungen an Paketversionen oder Image-Inhalt erneut geprüft werden.
 
 Primärquellen der Einzelbewertungen (am 10.12.2026 über die CVE-API abgerufen):
 
@@ -52,7 +52,7 @@ Primärquellen der Einzelbewertungen (am 10.12.2026 über die CVE-API abgerufen)
 - https://pkgs.alpinelinux.org/package/v3.24/main/x86_64/ada-libs
 - https://secdb.alpinelinux.org/v3.24/main.json
 
-## Nachweis des geprüften Images
+## Historischer Imagenachweis vor BusyBox-Backport
 
 Grype 0.122.1; Datenbankschema v6.1.10, gebaut 2026-12-10T06:26:23Z, valid=true. Scanzeit 2026-12-10T18:30:28Z. Alpine 3.24.4, amd64, Node-Paket 24.22.3-r0. Image-Config-ID laut Scanner: sha256:ea29ef4f7694fe4bfefbed6a72be81a81764c0ad7b2d01474809eb6aecebb5bd. Manifest-Digest laut Scanner: sha256:2fd9a5d44a37babfaba6a406cb931ad1715734ef087a3481e7a4023160d0bbeb. Docker meldete für den lokalen Imageindex sha256:11246334b226fdeedeceee035cf693108acc93c6608a7ed5595ef89d2a0fdadd. Diese unterschiedlichen Objektarten nicht miteinander oder mit dem HA-Build verwechseln.
 
@@ -83,3 +83,9 @@ Der eigenständig gebaute HA-Container wurde weiterhin nicht über Host-/Dockerz
 ## Prüfung der Behebbarkeit innerhalb von 0.1.0
 
 Die [vertiefte Befundbewertung](BEFUNDBEWERTUNG.md) vom 11.12.2026 enthält den Quellen-/Prüfsummennachweis für einen konfliktfrei anwendbaren BusyBox-Sicherheits-Backport sowie die Analyse der Ingress-Sitzungsgrenze. Kein Laufzeitfix oder HA-Update aus dieser Untersuchung; keine zusätzlichen Ports oder Berechtigungen. Der Backport braucht einen eigenen Binär-/Paketnachweis, und die Ingress-Abmeldekopplung liegt außerhalb einer verlässlichen reinen App-Korrektur im bisherigen Modell.
+
+## BusyBox-Backport: abschließender CI-Nachweis
+
+Code `523b311c952028e365c244d3c14bc895fdb9b776`, [erfolgreicher Lauf #12](https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48674205236). Elf App-Tests; originaler Fehler im Referenzimage reproduziert; gepatchte Binärdatei im Image-Build sowie separat als UID 65534 geprüft. Drei gültige/kodierte URLs funktionieren, sechs rohe Steuerzeichen-/Leerzeichenfälle werden vor jeder Anfrage abgewiesen. Nur drei bereits vorhandene Pakete ersetzt; 304 Applets unverändert, alle übrigen Pakete/Versionen identisch. S6-Start, fremder Container trotz gefälschter Header → 403, App-UID 65534 und Abwesenheit tempio/SQLite-CLI bestätigt.
+
+Originale Alpine-Testsuite: 912 PASS, 29 SKIPPED, ein vorbestehender FAIL date-timezone. Dieser wird ausdrücklich nicht als bestanden dargestellt. Zusätzliche FAIL-Kontrolle verhindert weitere maskierte Fehler; alle sieben Datums-Testeingaben im Original und Backport ergeben identische Ausgaben/Fehler/Exitcodes. Details: [Backport und Wartung](BUSYBOX-BACKPORT.md). Binär-/Paketnachweis: [busybox-backport.json](security/busybox-backport.json). Aktueller Scan mit Image-Identität: [scan-backport.json](security/scan-backport.json). Vorherige Berichte bleiben historische Nachweise.
