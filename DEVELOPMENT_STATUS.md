@@ -6,6 +6,18 @@ Stand: 11.12.2026, BusyBox-Backport 0.1.0 erfolgreich geprüft, auf HA installie
 
 **BusyBox-Backport abgeschlossen.** Geprüfter Code 523b311c952028e365c244d3c14bc895fdb9b776; CI #12 erfolgreich, Nachweise in docs/security/busybox-backport.json und scan-backport.json. Auf HA vollständiger Quellstand erfolgreich neu gebaut am 11.12.2026 00:47:11 Europe/Berlin und gestartet. Ingress/Version, echte OSM-Karte, Zoom/Verschieben, Hell/Dunkel und Fehler-/Healthantworten nachgetestet; Konfiguration ohne Hostportfelder. File Explorer bestätigt gestoppt, Autostart aus. Keine neuen Ports/Rechte, kein 0.2.0. Technische Arbeiten und Dokumentationsabschluss fertig. Abschlussdateien werden byteweise gegen GitHub und ZIP geprüft. Bei späterer Wiederaufnahme nur vorhandene Nachweise/Artefakte abgleichen; keine erneute Entwicklung oder Installation nötig. Ingress-Abmeldung, reale Geräte/Screenreader und direktes HA-Imageinventar bleiben Abnahmegrenzen.
 
+## Offene Selbsttests – nächste Benutzerprüfung
+
+Am 11.12.2026 die konkrete Checkliste und eine ausfüllbare Ergebnisvorlage in [docs/SELBSTTEST.md](docs/SELBSTTEST.md) ergänzt. **Noch keine neuen Geräte-/Screenreaderergebnisse vorhanden; alle 23 Prüfschritte bleiben nicht geprüft.**
+
+- Smartphone/Tablet ohne Screenreader: M1–M9 (Start, Ausrichtungen, Scrollen, Karte, Touch, große Schrift, Themes, Abruf beenden, Verbindungsunterbrechung/Wiederherstellung).
+- PC-Screenreader: P1–P8 (Inhalte, Namen/Zustände, Tab-Reihenfolge, Sprunglink, Kartenmodus, Browserzoom, Ansagen, sichtbarer Fokus).
+- Mobiler Screenreader: S1–S5 (Wischreihenfolge, Doppeltipp/Zustand, alternative Schaltflächenbedienung, Karte verlassen, Ausrichtungen/große Schrift/Ansagen).
+- Echtes Betriebssystem-Kontrastdesign: K1.
+- Pro tatsächlich geprüfter Geräte-/Browser-/Hilfsmittelkombination eigenen Durchlauf ausfüllen; fehlende Kombinationen bleiben ausdrücklich nicht geprüft. Fehler mit reproduzierbarer Bedienfolge und Nachtest erfassen. Mindestens echtes Smartphone, für Tabletfreigabe zusätzlich echtes Tablet; weitere verfügbare Plattformen getrennt protokollieren.
+
+Nächster Schritt: Benutzerergebnisse anhand der IDs auswerten, tatsächliche Resultate in Testbericht/Abnahme übernehmen und festgestellte Fehler gezielt bearbeiten. Bereits bestandene technische Prüfungen und den BusyBox-Rollout nicht wiederholen. Ingress-Abmeldegrenze und weitere technische Nachweisgrenzen bleiben separat offen; vollständige Abnahme nicht allein aus dieser Checkliste ableiten. Keine neue Installation, Ports oder Berechtigungen; weiterhin ausschließlich 0.1.0.
+
 Die folgenden Abschnitte beschreiben den abgeschlossenen vorherigen Sicherheitsrollout und bleiben als Historie erhalten.
 
 Der ausdrücklich autorisierte Sicherheitsrollout ist auf der isolierten HA-Testinstanz abgeschlossen. Abschließender AMD64-Neubau laut Supervisor am 11.12.2026 00:01:46 Europe/Berlin erfolgreich; neues Image gestartet. Ingress zeigt Version 0.1.0. Fehlerantwort „Fehlerhaftes Anfrageziel.“ ist lesbar; anschließend Health-Endpunkt weiter erreichbar. Karte, Zoom, Ostverschiebung und Hell/Dunkel nachgetestet. Keine Projekt-App-Konfigurations-/Hostportfelder. File Explorer ist wieder gestoppt, sein Autostart bleibt aus. Projekt-App läuft. Kein 0.2.0 begonnen.
@@ -93,3 +105,5 @@ Vom Benutzer ausdrücklich beauftragt: Backport innerhalb 0.1.0 implementieren, 
 - 11.12.2026 00:47:11 Europe/Berlin: Supervisor bestätigt erfolgreichen BusyBox-Backport-Neubau, um 00:47:12 neues Image gestartet. Ingress/Version, Karte, Zoom 6→7, Osten, Hell/Dunkel, Fehlerantwort und anschließend Health erfolgreich. Keine Konfigurations-/Hostportfelder. File Explorer bestätigt gestoppt; Projekt-App betriebsbereit hinterlassen. Abschließende Dokumentations-/Paketübertragung folgt.
 
 - Abschluss: Backport-Code, Provenienz, GPL-Hinweise, Sicherheitsbewertung, Installationsanleitung und Testbericht aktualisiert. GitHub- und ZIP-Abgleich umfasst alle 45 Repository-Dateien; zugehörige SHA256SUMS liegt neben dem ZIP. Technischer Backport-Auftrag abgeschlossen; keine pauschale Sicherheits-/WCAG-Freigabe.
+
+- 11.12.2026: Benutzerauftrag Dokumentation umgesetzt: konkrete Selbsttest-Checkliste mit stabilen IDs M1–M9, P1–P8, S1–S5 und K1 sowie ausfüllbarem Umgebungs-, Ergebnis-, Fehler- und Nachtestprotokoll. Kein neuer Test als bestanden eingetragen. Nur Dokumentation geändert; HA-Installation und Sicherheitsrahmen unverändert.

@@ -1,43 +1,134 @@
 # Selbsttests für Smartphone, Tablet und Screenreader – 0.1.0
 
-Bitte ausschließlich die vorhandene Testinstanz und Version 0.1.0 verwenden. Keine OSM-Anmeldung oder Bearbeitung erforderlich. Ergebnisse mit Datum, Gerät, Betriebssystem, Browser, Hilfsmittelversion, Schritten, Erwartung und tatsächlicher Beobachtung dokumentieren. Private Netzwerkadressen, Ingress-URLs und Standortdaten nicht öffentlich veröffentlichen.
+Stand: 11.12.2026. Ausschließlich die vorhandene Testinstanz mit **Projekt Barrierefreiheit 0.1.0** verwenden. Keine OSM-Anmeldung oder Bearbeitung erforderlich. Build-, BusyBox- und Desktop-Prüfungen sind abgeschlossen; diese Checkliste erfasst die noch offenen praktischen Geräte- und Hilfsmitteltests. Es liegen hierfür noch keine neuen Benutzerergebnisse vor.
 
-## Smartphone und Tablet
+## Vorbereitung
 
-1. Über Home Assistant → Seitenleiste → Projekt Barrierefreiheit öffnen. Name, Version, Hinweise und Schaltfläche „OSM-Karte laden“ müssen erreichbar sein. Vor Aktivierung bleibt die Karte leer.
-2. Hoch- und Querformat prüfen. Texte, Theme-Auswahl, Kartenschaltflächen, Quellenangabe und Versionsfooter müssen ohne Abschneiden erreichbar sein. Außerhalb der Karte muss die Seite mit einem Finger scrollbar bleiben.
-3. Karte einmal aktivieren. Mit einem Finger verschieben; anschließend mit Norden/Süden/Westen/Osten und +/− denselben Bedienumfang prüfen. Bedienflächen müssen zuverlässig antippbar sein. Pinch-Zoom ist in 0.1.0 nicht implementiert und deshalb kein erwartetes Ergebnis.
-4. Größere Systemschrift und Browservergrößerung prüfen. Bedienelemente dürfen sich nicht überdecken; Texte müssen lesbar und Quellenlinks erreichbar bleiben.
-5. System/Hell/Dunkel auswählen, Seite neu öffnen und gespeicherte Auswahl prüfen. OSM-Kacheln behalten ihren eigenen hellen Kartenstil.
-6. „Kartenabruf beenden“ betätigen. Karte wird leer; eine erneute bewusste Aktivierung muss funktionieren.
-7. Optional nach vollständigem Laden kurz Flugmodus einschalten: fehlende neue Kacheln müssen verständlich gemeldet werden. Danach Verbindung wiederherstellen und Abruf aus-/einschalten. Eine neue Offline-Sitzung, Offline-Karten und Offline-Erfassung gehören nicht zu 0.1.0.
+- [ ] Datum, Gerät, Betriebssystem, Browser und gegebenenfalls Screenreader samt Version in der Ergebnisvorlage notieren.
+- [ ] Die Anwendung über Home Assistant → Seitenleiste → Projekt Barrierefreiheit öffnen.
+- [ ] Mindestens ein echtes Smartphone testen. Ein Tablet und ein zweites Betriebssystem zusätzlich prüfen, soweit verfügbar; fehlende Geräte als **nicht geprüft** festhalten. Eine Gerätefreigabe gilt nur für die tatsächlich geprüften Kombinationen.
+- [ ] Für jede Kombination eine eigene Ergebnisvorlage verwenden. Android/Chrome sowie iPhone/iPad mit Safari getrennt protokollieren.
 
-Mindestens ein echtes Smartphone testen; für eine Gerätefreigabe zusätzlich ein Tablet. Android/Chrome sowie iPhone/iPad mit Safari getrennt protokollieren, soweit verfügbar.
+Private Netzwerkadressen, Ingress-URLs, Cookies, Zugangsdaten und Standortdaten nicht öffentlich veröffentlichen. Keine neuen Konten, Rechte oder Ports nur für diese Tests einrichten. Ein Häkchen bedeutet **bestanden**, nicht lediglich ausprobiert; Fehler und ausgelassene Prüfungen in der Ergebnistabelle kennzeichnen.
 
-## Screenreader am PC
+## 1. Smartphone und Tablet ohne Screenreader
 
-Mit NVDA und Firefox oder Chrome testen; genaue Kombination angeben. Zuerst durch Überschriften, Bedienelemente und Links navigieren. Name, Version, Datenschutzhinweis und „unbekannt“-Hinweis müssen verständlich vorgelesen werden. Theme-Auswahl, Aktivierungsschaltfläche und alle Zoom-/Richtungsaktionen müssen eindeutige Namen haben; der gedrückte Zustand des Kartenabrufs muss erkennbar sein.
+- [ ] **M1 – Start:** Name, Version 0.1.0 und Hinweise sind lesbar. Vor „OSM-Karte laden“ bleibt die Karte leer.
+- [ ] **M2 – Hoch- und Querformat:** Texte, Schaltflächen, Erscheinungsbild-Auswahl, Versionsfooter und Quellenlinks bleiben erreichbar; nichts überlappt oder wird abgeschnitten.
+- [ ] **M3 – Scrollen:** Außerhalb der Karte lässt sich die Seite mit einem Finger scrollen.
+- [ ] **M4 – Karte laden:** Nach Antippen erscheinen Kartenkacheln.
+- [ ] **M5 – Touchbedienung:** Die Karte lässt sich mit einem Finger verschieben. Norden, Süden, Westen, Osten und +/− funktionieren zuverlässig und sind gut antippbar. Pinch-Zoom ist in 0.1.0 noch nicht vorgesehen.
+- [ ] **M6 – Große Schrift:** Systemschrift beziehungsweise Browserdarstellung deutlich vergrößern. Texte bleiben lesbar und sämtliche Bedienelemente erreichbar. Verwendete Einstellung notieren.
+- [ ] **M7 – Erscheinungsbild:** System, Hell und Dunkel ausprobieren. Eine ausdrücklich gewählte Einstellung bleibt nach erneutem Öffnen erhalten. Die OSM-Kacheln dürfen weiterhin hell aussehen.
+- [ ] **M8 – Abruf beenden:** „Kartenabruf beenden“ leert die Karte; erneutes Aktivieren funktioniert.
+- [ ] **M9 – Verbindungsunterbrechung:** Nach dem Laden WLAN und Mobilfunk kurz ausschalten und die Karte verschieben, bis neue Kacheln benötigt werden. Fehlende Kacheln werden verständlich gemeldet. Verbindung wiederherstellen und Kartenabruf aus-/einschalten: Die Karte funktioniert wieder. Anschließend die ursprünglichen Verbindungseinstellungen wiederherstellen.
 
-Danach nur mit Tastatur: Skip-Link erreichen und auslösen; anschließend Theme, Zoom, Richtungen, Karte und Quellenlinks erreichen. Fokus muss sichtbar und jederzeit aus der Karte herausführbar sein. Prüfen, ob Pfeiltasten im passenden Fokus-/Formularmodus die Karte bedienen; im Lesemodus darf der Screenreader seine eigenen Befehle behalten. Strg+Plus/Minus muss weiter den Browser vergrößern. Änderungen der Kartenposition und ein provozierter Kachelausfall sollen verständlich, ohne dauernde störende Ansagen gemeldet werden.
+M9 setzt eine bereits geladene Anwendung voraus. Eine neue Offline-Sitzung, Offline-Karten und Offline-Erfassung gehören nicht zum Funktionsumfang von 0.1.0. Nur sichtbare Ausschnitte prüfen; keine Kachelarchive, Vorabrufe oder Massendownloads erstellen.
 
-Die Rasterkarte enthält in 0.1.0 noch keine semantische Ortsliste. Einzelne Straßen/Orte lassen sich deshalb nicht als zugängliche Objekte abfragen. Das ist eine dokumentierte Grenze, keine bestandene gleichwertige Kartennutzung für blinde Menschen.
+## 2. Screenreader am PC
 
-## Mobiler Screenreader
+Beispielsweise NVDA mit Firefox oder Chrome verwenden und die genaue Kombination protokollieren.
 
-Mit TalkBack unter Android bzw. VoiceOver unter iOS prüfen: Wischreihenfolge, Namen/Zustände, Aktivierung per Doppeltipp, Theme-Auswahl, Zoom- und Richtungsschaltflächen, Verlassen der Karte und Quellenlinks. Die Richtungsschaltflächen müssen auch funktionieren, wenn Ziehgesten vom Screenreader übernommen werden. Rotieren und größere Schrift erneut prüfen. Störende, fehlende oder doppelte Ansagen notieren.
+- [ ] **P1 – Inhalte:** Projektname, Version, Datenschutzhinweis und der Hinweis auf unbekannte Barrierefreiheitsangaben werden verständlich vorgelesen. Überschriftennavigation funktioniert sinnvoll.
+- [ ] **P2 – Bedienelemente:** Kartenaktivierung, Erscheinungsbild, Zoom und Richtungen haben eindeutige Namen. Der aktive beziehungsweise inaktive Kartenabruf ist erkennbar.
+- [ ] **P3 – Tastatur:** Mit Tab alle Bedienelemente und Quellenlinks erreichen; mit Umschalt+Tab zurückgehen. Keine Fokusfalle, insbesondere beim Verlassen der Karte.
+- [ ] **P4 – Sprunglink:** „Zur Kartenbedienung“ erreichen und auslösen. Der Fokus springt sinnvoll zur Bedienung.
+- [ ] **P5 – Kartenfokus:** Im passenden Fokus-/Formularmodus funktionieren Pfeiltasten und +/−. Im Lesemodus bleiben die Screenreader-Befehle nutzbar.
+- [ ] **P6 – Browserzoom:** Strg+Plus/Minus funktioniert auch bei Kartenfokus.
+- [ ] **P7 – Ansagen:** Positions-/Zoomänderungen und ein Kachelausfall gemäß M9 werden verständlich gemeldet, ohne dauernde oder störende Wiederholungen. Fehlende oder doppelte Ansagen notieren.
+- [ ] **P8 – Sichtbarer Fokus:** Bei zusätzlicher Sichtkontrolle ist jederzeit erkennbar, welches Element fokussiert ist. Falls dafür keine Sichtkontrolle verfügbar ist, ausdrücklich „nicht geprüft“ eintragen.
 
-## Weitere offene technische Abnahme
+## 3. Mobiler Screenreader
 
-Nichtadmin-Zugriff mit einem vom Betreiber bereitgestellten Testkonto; echtes Betriebssystem-Kontrastdesign; weitere Browser; reale Browserspeichersperre; vollständiger Offline-Neustart. Containerpakete, Prozess-UID und Schwachstellenscan sind im Testbericht getrennt als erhoben oder offen zu kennzeichnen. Keine Konten, Rechte oder Ports nur für einen Test erweitern.
+TalkBack unter Android beziehungsweise VoiceOver unter iOS verwenden; jede verfügbare Kombination getrennt erfassen.
 
-## Ergebnisvorlage
+- [ ] **S1 – Reihenfolge:** Durch Wischen alle Inhalte und Bedienelemente in sinnvoller Reihenfolge erreichen.
+- [ ] **S2 – Aktivierung:** Karte per Doppeltipp aktivieren und deaktivieren; Name und Zustand sind verständlich.
+- [ ] **S3 – Bedienung:** Erscheinungsbild, Zoom und alle Richtungsschaltflächen bedienen. Die Richtungsbedienung funktioniert auch, wenn der Screenreader Ziehgesten übernimmt.
+- [ ] **S4 – Karte verlassen:** Die Karte wieder verlassen und nachfolgende Quellenlinks erreichen.
+- [ ] **S5 – Darstellung und Ansagen:** Hoch-/Querformat und große Schrift erneut prüfen. Keine unerreichbaren Elemente oder störenden Doppelansagen.
 
-- Datum / prüfende Person:
-- Gerät / Betriebssystem / Browser / Hilfsmittel mit Version:
-- Prüfschritt:
-- Erwartung:
-- Beobachtung / reproduzierbare Schritte:
-- Ergebnis: bestanden / Fehler / nicht geprüft:
-- Auswirkung und gegebenenfalls hilfreicher Alternativweg:
+## 4. Ergänzende Sichtprüfung
 
-Fehler vor einer vollständigen Abnahme bewerten und beheben. Weitere Funktionsphasen bleiben bis zur erfolgreichen Abnahme und erneutem Entwicklungsauftrag ausgesetzt.
+- [ ] **K1 – Betriebssystem-Kontrastdesign:** Mit einem echten Betriebssystem-Kontrastdesign prüfen, ob Texte, Auswahl, Schaltflächen und Tastaturfokus erkennbar bleiben. Design und Betriebssystem notieren. Die bereits erfolgte Browser-Simulation ersetzt diesen Test nicht.
+
+## Ausfüllbare Ergebnisvorlage
+
+Diesen Abschnitt je Geräte-/Browser-/Hilfsmittelkombination kopieren. Die Vorlage ist noch kein durchgeführter Test. Zulässige Ergebnisse: **bestanden / Fehler / nicht geprüft**. Nicht zutreffende Abschnitte als „nicht geprüft“ mit Begründung kennzeichnen, nicht als bestanden zählen.
+
+### Testdurchlauf
+
+| Angabe | Eintrag |
+| --- | --- |
+| Durchlauf-ID | … |
+| Datum / Uhrzeit | … |
+| Prüfende Person (optional Kürzel) | … |
+| Projektversion / geprüfter Quellstand, soweit bekannt | 0.1.0 / … |
+| Gerät / Modell | … |
+| Betriebssystem / Version | … |
+| Browser oder HA-App / Version | … |
+| Screenreader / Version / verwendeter Modus | … |
+| Schriftgröße / Browservergrößerung | … |
+| Kontrastdesign / Erscheinungsbild | … |
+| Getestete Ausrichtung | … |
+
+### Ergebnisse je Prüfschritt
+
+Die erwarteten Ergebnisse stehen bei den gleichnamigen IDs in der Checkliste oben. Für einen Fehler zusätzlich das Detailprotokoll ausfüllen.
+
+| ID | Ergebnis | Beobachtung / Fehler-ID / Grund für „nicht geprüft“ |
+| --- | --- | --- |
+| M1 | nicht geprüft | … |
+| M2 | nicht geprüft | … |
+| M3 | nicht geprüft | … |
+| M4 | nicht geprüft | … |
+| M5 | nicht geprüft | … |
+| M6 | nicht geprüft | … |
+| M7 | nicht geprüft | … |
+| M8 | nicht geprüft | … |
+| M9 | nicht geprüft | … |
+| P1 | nicht geprüft | … |
+| P2 | nicht geprüft | … |
+| P3 | nicht geprüft | … |
+| P4 | nicht geprüft | … |
+| P5 | nicht geprüft | … |
+| P6 | nicht geprüft | … |
+| P7 | nicht geprüft | … |
+| P8 | nicht geprüft | … |
+| S1 | nicht geprüft | … |
+| S2 | nicht geprüft | … |
+| S3 | nicht geprüft | … |
+| S4 | nicht geprüft | … |
+| S5 | nicht geprüft | … |
+| K1 | nicht geprüft | … |
+
+### Detailprotokoll für einen Fehler
+
+Für jeden Fehler separat kopieren:
+
+- **Fehler-ID / betroffene Prüfschritt-ID:** …
+- **Durchlauf-ID:** …
+- **Ausgangszustand:** …
+- **Genaue Bedienfolge einschließlich Tasten/Gesten und Screenreader-Modus:** …
+- **Erwartetes Ergebnis:** …
+- **Tatsächliche Beobachtung / möglichst genauer Ansagetext:** …
+- **Reproduzierbarkeit (z. B. 3 von 3 Versuchen):** …
+- **Auswirkung (z. B. Bedienung unmöglich, nur erschwert, Darstellung):** …
+- **Hilfreicher Alternativweg, falls vorhanden:** …
+- **Nachweis, optional und ohne private Daten:** …
+- **Nachtest nach Korrektur – Datum / Quellstand / Ergebnis:** …
+
+### Zusammenfassung des Durchlaufs
+
+- **Bestanden / Fehler / nicht geprüft (Anzahl):** … / … / …
+- **Nicht verfügbare Geräte oder Hilfsmittel:** …
+- **Offene Fehler-IDs und noch benötigte Nachtests:** …
+- **Ursprüngliche Verbindungs-/Darstellungseinstellungen wiederhergestellt:** …
+
+## Grenzen und weitere offene Abnahme
+
+Die Rasterkarte bietet in 0.1.0 noch keine per Screenreader abfragbare Ortsliste. Einzelne Straßen/Orte lassen sich deshalb nicht als zugängliche Objekte abfragen. Das ist eine dokumentierte Grenze, keine bestandene gleichwertige Kartennutzung für blinde Menschen.
+
+Das bekannte Ingress-Abmeldeverhalten bleibt ein separater offener Sicherheitsbefund: Eine bereits gültige direkte Ingress-Sitzung wurde durch HA-Abmeldung nicht sofort beendet. Nichtadmin-App-Nutzung und sichtbare Verwaltungsroutensperren sind bereits geprüft und müssen für diese Checkliste nicht wiederholt werden. Weitere technische Nachweisgrenzen sind der vollständige Offline-Neustart mit verständlichem Fehlerverhalten, eine reale Browserspeichersperre und direkt aus HA erhobene Image-/Paket-/Prozessnachweise. Daraus entsteht keine Verpflichtung zu Offline-Karten oder neuen Berechtigungen.
+
+Details: [Abnahmecheckliste](ABNAHME.md), [Nichtadmin-Test](NICHTADMIN-TEST.md), [Testbericht](../TESTBERICHT.md) und [aktueller Entwicklungsstatus](../DEVELOPMENT_STATUS.md). Fehler vor einer vollständigen Abnahme bewerten und beheben. Erfolgreiche Selbsttests allein bedeuten noch keine uneingeschränkte Sicherheits- oder Barrierefreiheitsfreigabe. Weitere Funktionsphasen bleiben bis zur erfolgreichen Abnahme und erneutem Entwicklungsauftrag ausgesetzt.
