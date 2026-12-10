@@ -1,0 +1,6 @@
+{
+  "name": "Projekt Barrierefreiheit",
+  "version": "0.1.0",
+  "locale": "de",
+  "tileUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+}

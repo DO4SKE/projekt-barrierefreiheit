@@ -1,0 +1,13 @@
+# Änderungen
+
+## 0.1.0 – 2026-12-10
+
+- Erstes lesendes Grundgerüst mit OSM-Karte, Zoom und Verschiebung.
+- AMD64-App-Konfiguration mit Ingress und optionaler Seitenleistenanzeige.
+- Responsive Oberfläche, Hell-/Dunkel-/Systemmodus, sichtbarer Tastaturfokus.
+- Getrennte Kartenlogik und HTTP-Server, ohne externe JavaScript-Pakete.
+- Automatisierte Tests, CI und deutsche Projektdokumentation.
+- Keine OSM-Schreibzugriffe oder Barrierefreiheitsbewertungen.
+
+- In der HA-Abnahme korrigiert: S6 startet den CMD nun mit with-contenv, damit HA_INGRESS und interne Bind-Adresse erhalten bleiben.
+- In der Browserabnahme korrigiert: Kartensteuerung fängt Strg-/Alt-/Meta-Shortcuts nicht mehr ab; Browserzoom bleibt bei Kartenfokus bedienbar.

@@ -1,0 +1,61 @@
+# Installation und Prüfung – Version 0.1.0
+
+## Voraussetzungen
+
+Ausschließlich eine neue, isolierte Home-Assistant-OS-Test-VM auf AMD64 verwenden. Keine vorhandene produktive Installation verändern. Benötigt werden Supervisor mit App-Store, Internet für Image-Build und optionale Kartenanzeige sowie Zugriff auf das lokale App-Verzeichnis der Testinstanz. Home Assistant Container allein hat keinen Supervisor/App-Store. Es wird keine Portfreigabe am Router benötigt.
+
+## Lokale Installation in Home Assistant
+
+1. Repository auf den Entwicklungsrechner entpacken. Keine Zugangsdaten eintragen.
+2. Auf der separaten Testinstanz über eine bereits für diese Testumgebung eingerichtete Dateiübertragung den Ordner **app** vollständig nach **/addons/projekt_barrierefreiheit/** kopieren. /addons ist der lokale App-Ordner des Supervisors; nicht /config/addons. Nur diesen neuen Ordner verwenden. Falls ein Dateiübertragungswerkzeug erst eingerichtet werden muss, ausschließlich in der Test-VM und ohne Router-Portfreigabe vorgehen.
+3. Unter Einstellungen → Apps (in älteren Oberflächen Add-ons) → App-Store nach Updates suchen/neu laden. Unter „Lokale Apps“ Projekt Barrierefreiheit öffnen.
+4. Installieren wählen. Supervisor baut das AMD64-Image lokal aus app/Dockerfile. Der erste Build benötigt Netzwerkzugriff auf ghcr.io und Alpine-Paketquellen. Build-Protokoll kontrollieren.
+5. Starten wählen. „Beim Booten starten“ ist absichtlich zunächst aus. „In Seitenleiste anzeigen“ aktivieren. „Weboberfläche öffnen“ wählen.
+6. Die Seite muss Version 0.1.0 und eine zunächst leere Kartenfläche anzeigen. „OSM-Karte laden“ aktiviert die Kacheln. Attribution muss sichtbar bleiben.
+7. Zoom +/−, Ziehen, Richtungsschaltflächen und Pfeiltasten in der fokussierten Karte prüfen. System/Hell/Dunkel auswählen. Danach die Abnahmecheckliste in docs/ABNAHME.md ausfüllen.
+
+Repository: https://github.com/DO4SKE/projekt-barrierefreiheit. Nach vollständiger Veröffentlichung lässt sich diese HTTPS-URL im Test-App-Store unter Repositories hinzufügen. repository.yaml liegt bei. Der bisher tatsächlich getestete Installationsweg ist die lokale Übertragung über File Explorer; eine Neuinstallation aus GitHub muss gesondert geprüft werden.
+
+## Fehlerdiagnose
+
+- App fehlt: Ordnerpfad, config.yaml und AMD64-Architektur prüfen; App-Store aktualisieren.
+- Buildfehler: GHCR-/Alpine-Erreichbarkeit und vollständige kopierte Dateien prüfen. Nicht Schutzmodus oder Rechte erweitern.
+- HTTP 403 bei direktem Zugriff ist beabsichtigt. Ausschließlich Ingress verwenden. Es gibt keinen freigegebenen App-Hostport.
+- Leere Karte: zuerst bewusst aktivieren; Internet und Browserstatus prüfen. OSM kann Anfragen begrenzen. Nicht wiederholt massenhaft neu laden.
+- Ingress-Fehler: App-Protokoll und Supervisor-Netz prüfen. Der Server erlaubt nur 172.30.32.2 als tatsächlichen Peer; keine Client-Header zur Umgehung hinzufügen.
+
+## Ohne Home Assistant lokal testen
+
+Node.js 22 oder neuer installieren, empfohlen 24. Im Projektordner:
+
+    node --test tests/*.test.mjs
+    node app/server.mjs
+
+http://127.0.0.1:8099 öffnen. Der Server bindet standardmäßig ausschließlich an Loopback. Beenden mit Strg+C. Keine npm-Pakete erforderlich. Nicht mit HOST=0.0.0.0 öffentlich betreiben; der lokale Modus hat keine eigene Anmeldung.
+
+## Optionaler Containercheck auf Entwicklungsrechner mit Docker
+
+    docker build --platform linux/amd64 -t projekt-barrierefreiheit:0.1.0 app
+    docker run --rm -p 127.0.0.1:8099:8099 -e HA_INGRESS=0 projekt-barrierefreiheit:0.1.0
+
+Die explizite Umgebungsvariable deaktiviert nur für diesen lokalen Container den Ingress-Filter. Keine solche Änderung in Home Assistant vornehmen. Bei belegtem Port vorher den lokalen Node-Server beenden. Containerbeendigung mit Strg+C.
+
+## Deinstallation
+
+Nur die neue Test-App stoppen und über den App-Store deinstallieren. Anschließend bei Bedarf ausschließlich den zuvor angelegten lokalen App-Ordner entfernen. Es werden keine bestehenden HA-Konfigurationen oder OSM-Daten verändert.
+
+## Im Test erfolgreich verwendeter Weg: File Explorer über Ingress
+
+Am 10.12.2026 mit Home Assistant OS 18.4 / AMD64, Core 2026.12.1 und Supervisor 2026.12.0 geprüft:
+
+1. Ausschließlich in der separaten Testinstanz **File Explorer** aus **Home Assistant Community Apps** installieren. In seiner Netzwerkkonfiguration direkte Ports deaktiviert lassen; keine Portnummer zuweisen. Anmeldung über Home Assistant eingeschaltet lassen.
+2. File Explorer starten und über „Benutzeroberfläche öffnen“ aufrufen. Quelle **local_apps** wählen.
+3. Datei-Aktionen → Hochladen → Ordner/Mappe. Aus diesem Projekt ausschließlich den vollständigen Ordner **app** wählen und den Browser-Ordnerupload bestätigen. Danach müssen unter local_apps/app das Dockerfile, config.yaml, server.mjs und public liegen. Keine Dateien nach config oder ssl kopieren.
+4. App-Store → Menü → Nach Updates suchen. Unter Local apps **Projekt Barrierefreiheit 0.1.0** installieren. Der Supervisor baut das Image lokal.
+5. App starten; „In Seitenleiste anzeigen“ einschalten. Nach Abschluss des Starts die Oberfläche über Ingress öffnen. Keine Hostportfreigabe nötig.
+6. Karte bewusst laden; Zoom, Verschieben, Theme und Versionsanzeige prüfen. Fehler und offene Prüfungen im TESTBERICHT.md nachlesen.
+7. File Explorer nach abgeschlossener Übertragung stoppen und dessen „Beim Systemstart starten“ deaktivieren. Die Projekt-App kann weiterlaufen; ihr Autostart und automatische Updates sind zunächst aus.
+
+Nur das im aktuellen ZIP enthaltene korrigierte Dockerfile verwenden: Sein CMD beginnt mit **/command/with-contenv**. Ohne diesen Eintrag können S6-Umgebungsvariablen fehlen und Ingress 502 melden. Nach einer Quellkorrektur im App-Ordner über die Projekt-App → Steuerung → Menü → **Neu aufbauen** gehen; ein einfacher Neustart übernimmt keine Änderungen am Image. Die anfängliche S6-Warnung zu einem leeren s6-rc.d-Verzeichnis ist im Testbericht dokumentiert.
+
+Dateiübertragung über eine Windows-Ordnerauswahl kann eine manuelle Uploadbestätigung erfordern. Es wird weder ein neuer Home-Assistant-Benutzer noch ein Langzeittoken benötigt, wenn eine bereits angemeldete lokale Browsersitzung verwendet wird.

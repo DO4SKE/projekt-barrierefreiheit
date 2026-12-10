@@ -1,0 +1,33 @@
+name: Tests und AMD64-Container
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/*.test.mjs
+      - name: AMD64-Image bauen
+        run: docker build --platform linux/amd64 -t barrierefreiheit:test app
+      - name: Container ohne Hostports prüfen
+        run: |
+          docker run -d --name test-app barrierefreiheit:test
+          trap 'docker logs test-app; docker rm -f test-app' EXIT
+          ready=false
+          for i in $(seq 1 30); do
+            if docker exec test-app node -e "fetch('http://127.0.0.1:8099/').then(r=>process.exit(r.status===403?0:1)).catch(()=>process.exit(1))"; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = true
+          docker exec test-app node -e 'const fs=require("fs");const ids=fs.readdirSync("/proc").filter(x=>/^\d+$/.test(x)&&+x!==process.pid);const nodes=ids.filter(id=>{try{return fs.readFileSync(`/proc/${id}/comm`,"utf8").trim()==="node"&&fs.readFileSync(`/proc/${id}/cmdline`,"utf8").includes("server.mjs");}catch{return false;}});if(nodes.length!==1)throw Error("Expected one app process");const s=fs.readFileSync(`/proc/${nodes[0]}/status`,"utf8");const uid=+s.match(/^Uid:\s+(\d+)/m)[1];console.log("Application process UID:",uid);if(uid===0)throw Error("App runs as root");'
+          docker image inspect barrierefreiheit:test --format '{{.Id}} {{.Architecture}}'
+          docker exec test-app node --version
+          docker exec test-app cat /etc/alpine-release
+          docker exec test-app apk info -v nodejs

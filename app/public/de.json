@@ -1,0 +1,9 @@
+{
+  "intro": "Kartengrundgerüst für alle Menschen. Angaben zur Barrierefreiheit sind noch nicht erfasst und gelten als unbekannt.",
+  "enable": "OSM-Karte laden",
+  "disable": "Kartenabruf beenden",
+  "privacy": "Beim Laden erhält OpenStreetMap Ihre IP-Adresse und die aufgerufenen Kartenausschnitte. Ohne Aktivierung werden keine Kartenkacheln angefordert.",
+  "error": "Kartenkacheln konnten nicht vollständig geladen werden. Prüfen Sie Ihre Internetverbindung. Sie können den Kartenabruf beenden und erneut aktivieren.",
+  "ready": "Karte bereit.",
+  "help": "Karte mit Pfeiltasten verschieben, mit + und − zoomen. Alternativ die Schaltflächen verwenden oder mit einem Finger ziehen."
+}

@@ -1,0 +1,128 @@
+# Testbericht – Projekt Barrierefreiheit 0.1.0
+
+Prüfdatum: 10.12.2026. **Ergebnis: 10 automatisierte Tests bestanden. Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
+
+## Prüfumgebung
+
+- Automatisiert: Windows-Entwicklungsarbeitsverzeichnis, Node.js v24.22.3, keine npm-Zusatzpakete.
+- Home Assistant: separate, vom Benutzer bereitgestellte Testinstanz; Home Assistant OS 18.4, amd64 / qemux86-64, Core 2026.12.1, Supervisor 2026.12.0. Versionswerte aus dem Startprotokoll des File Explorers abgelesen.
+- Manuell über den Computer des Benutzers: Google Chrome unter Windows, vorhandene angemeldete Sitzung. Chrome 159.0.0.0 laut tatsächlich übermitteltem User-Agent. Keine weiteren Benutzer oder Zugangsschlüssel angelegt.
+- Dateiübertragung: File Explorer 0.1.0 aus dem Home Assistant Community App-Store, FileBrowser Quantum v1.5.6-stable; ausschließlich Ingress. Der Windows-Ordnerdialog wurde einmal vom Benutzer bestätigt. Alle Uploads wurden als abgeschlossen angezeigt.
+- App-Quellen auf der Testinstanz: File-Explorer-Quelle local_apps, darin app/config.yaml, Dockerfile, server.mjs, DOCS.md, CHANGELOG.md und public mit sechs Browserdateien. Der technische App-Identifier lautet local_projekt_barrierefreiheit. Private Netzwerkadresse und Ingress-Sitzungs-URLs werden nicht in die veröffentlichbare Dokumentation übernommen.
+
+## Automatisierte Tests
+
+Reproduktion im Projektverzeichnis:
+
+    node --test tests/*.test.mjs
+
+Letzter Code-Testlauf: **10 Tests, 10 bestanden, 0 fehlgeschlagen, 0 übersprungen**, ca. 1,12 Sekunden. Laufzeiten sind systemabhängig. Echte lokale HTTP-Verbindungen auf dynamischen Loopback-Ports; keine öffentlichen Kartenanfragen aus der automatisierten Testsuite.
+
+| Prüfung | Umfang | Ergebnis |
+| --- | --- | --- |
+| Projektion | Mercator-Rückrechnung mehrerer Koordinaten, Pole, Datumsgrenze, Zoomgrenzen 2–19 | Bestanden |
+| Sichtbare Kacheln | Gültige Indizes, Weltumbruch, Begrenzung auf den sichtbaren Ausschnitt | Bestanden |
+| Steuerungslogik | Start ohne Kartenabruf, Pfeiltaste, Plus, Zeigerbewegung und Abbruch mit Element-/ResizeObserver-Testersatz | Bestanden |
+| Ingress-Peers | Nur Supervisor-Adresse und IPv4-mapped IPv6 zulässig | Bestanden |
+| HTTP-Auslieferung | Startseite, Module, Styles, Sprach-/Einstellungsdateien, Healthpfad, MIME, Header, relative Pfade, HEAD | Bestanden |
+| Schreib-/Dateischutz | POST/PUT/PATCH/DELETE abgelehnt; Serverquelltext, Konfiguration, .env, unbekannte Pfade und Traversalversuch nicht ausgeliefert | Im HTTP-Test bestanden |
+| Gefälschte Proxy-Header | Loopback im Ingress-Modus trotz X-Forwarded-For und X-Ingress-Path abgewiesen | Bestanden |
+| Metadaten/UI-Verträge | Kernversionen konsistent, AMD64/Ingress, keine Hostports oder Zusatzrechte; Sprache, Viewport, Labels, Fokus-CSS, Mindestbediengröße und Theme-CSS vorhanden | Bestanden |
+| S6-Regression | Startbefehl lädt Containerumgebung vor dem Wechsel zu nobody | Bestanden |
+| Shortcut-Regression | Strg-/Alt-/Meta-Tastenkombinationen verändern die Karte nicht und werden nicht abgefangen | Bestanden |
+
+Die Tabelle beschreibt Teilprüfungen in zehn Testfällen. Strukturtests sind keine WCAG-Zertifizierung; Ereignistests mit Testersatz ersetzen keine echte Touchhardware.
+
+## Home-Assistant-Installation und Ingress
+
+1. File Explorer installiert und gestartet. In dessen Netzwerkkonfiguration deaktivierte Ports eingeblendet: direkte 80/tcp-Zuordnung deaktiviert, keine Hostport-Zuordnung gespeichert oder aktiviert.
+2. App-Ordner nach local_apps/app übertragen. Home-Assistant-Konfiguration, Automationen und andere vorhandene Dateien wurden nicht bearbeitet.
+3. App-Store über „Nach Updates suchen“ aktualisiert. Projekt Barrierefreiheit erschien unter Local apps als Version 0.1.0.
+4. Supervisor baute und installierte das AMD64-Image. Startprotokoll meldete einen gestarteten Webserver.
+5. Initialer Ingress-Test scheiterte mit 502; Ursache und Korrektur stehen unten. Nach Korrektur und Neubau funktionierten „Benutzeroberfläche öffnen“ und der separate Seitenleisteneintrag.
+6. „In Seitenleiste anzeigen“ aktiviert. Aufruf über das Karten-Symbol führte sichtbar zur Anwendung mit Version 0.1.0. Das bereits vorhandene Dashboard wurde nicht verändert.
+7. Nach zweiter Korrektur erneut gebaut, anschließend „Neu starten“ für ausschließlich die Projekt-App ausgeführt. Protokoll zeigte Stopp-/Startsequenz und erneut „Webserver gestartet“. Seitenleistenaufruf und echte Kartendarstellung danach erfolgreich.
+8. App-Konfigurationsseite: keine Konfigurationsoptionen und keine Netzwerk-Portfelder. Keine neuen Hostports, Hostnetzwerke, Geräte oder API-Berechtigungen für die Projekt-App hinzugefügt.
+9. Projekt-App läuft am Ende; ihr Autostart, Watchdog und automatische Updates bleiben aus. File Explorer bleibt installiert, ist aber gestoppt; sein standardmäßig aktiver Autostart wurde nach der Übertragung deaktiviert. Auch dort keine zusätzlichen Ports freigegeben.
+
+Der erste Installationsauftrag war bereits im Hintergrund erfolgreich, während die Oberfläche vorübergehend noch „Installieren“ zeigte. Ein erneuter Versuch meldete „already installed“; der Hinweis wurde geschlossen. Es wurde keine zweite Installation erzeugt.
+
+## Browser-, Karten- und Bedienungsprüfung
+
+| Prüfung | Beobachtung | Ergebnis |
+| --- | --- | --- |
+| Anfangszustand | Name, Version 0.1.0, Datenschutzhinweis, Hinweis „unbekannt“, leere Karte und Schaltfläche „OSM-Karte laden“ | Bestanden |
+| Kartenaktivierung | Nach bewusster Aktivierung echte OSM-Rasterkarte sichtbar; nach Neustart erneut geprüft | Bestanden |
+| Zoomschaltflächen | 6 → 7 und zurück; nach letzter Korrektur erneut 6 → 5 geprüft | Bestanden |
+| Richtungsschaltfläche | Osten änderte bei Zoom 7 die Länge 10,4515° → 11,5501° | Bestanden |
+| Pfeiltaste | Fokussierte Karte verschiebt Mittelpunkt bei Rechtspfeil; nach letzter Korrektur erneut geprüft | Bestanden |
+| Tastaturzoom | Minus reduzierte Zoom, Gleichheits-/Plus-Taste erhöhte ihn; nach letzter Korrektur erneut geprüft | Bestanden |
+| Ziehen | Horizontales Ziehen änderte bei deaktiviertem Kachelabruf die Kartenkoordinaten korrekt | Bestanden |
+| Tab-Navigation | Tab verließ die fokussierte Karte zum OSM-Attributionslink; sichtbarer Fokus vorhanden | Bestanden, keine vollständige Screenreaderprüfung |
+| Hell/Dunkel | Beide Modi über native Auswahl sichtbar umgeschaltet | Bestanden |
+| Theme-Speicherung | Dunkel blieb nach Neuladen und Neustart erhalten | Bestanden |
+| Abruf beenden | Schaltfläche änderte sich zurück zu „OSM-Karte laden“, Karte wurde leer | Bestanden auf UI-Ebene |
+| Browserzoom 200/400 Prozent | Chrome-Zoomanzeige geprüft; Texte, Richtungsschaltflächen, Theme-Auswahl, Attribution und Footer bleiben durch Scrollen erreichbar; Bedienelemente brechen um | Sichtprüfung bestanden |
+| Quellenangabe | © OpenStreetMap-Mitwirkende, ODbL und Kartenfehler-Link unter der Karte sichtbar, auch bei 400 Prozent | Bestanden |
+| Browserzoom mit Kartenfokus | Nach Korrektur Strg+Gleichheitszeichen: Browser 100 → 110 Prozent, Kartenzoom blieb 5; normaler Kartenzoom und Pfeiltaste anschließend weiter funktionsfähig | Bestanden |
+
+Die Vergrößerungsprüfung fand im vorhandenen Desktop-Browser statt und ist kein Test auf einem echten Smartphone oder Tablet. Nach den Prüfungen Browserzoom auf 100 Prozent zurückgesetzt. Nach den erweiterten Prüfungen zeigt die Karte Mittelpunkt 51,1657° / 14,8460°, Zoom 5.
+
+## Gefundene und behobene Fehler
+
+### S6-Umgebung und Ingress
+
+Symptom: Webserver meldete Start, Supervisor konnte aber die interne App-Adresse auf Port 8099 nicht erreichen. Ursache: S6 startet auch CMD mit minimaler Umgebung; ohne with-contenv fehlten HOST und HA_INGRESS. Dadurch griff der Standalone-Standard mit Loopback-Bindung.
+
+Korrektur: Docker-CMD beginnt nun mit /command/with-contenv, danach /usr/bin/s6-setuidgid nobody und Node. Die interne Bind-Adresse ist wieder 0.0.0.0:8099, die Prüfung auf den tatsächlichen Supervisor-Peer ist aktiviert. Keine Ausweitung zulässiger Peers, kein Hostport und keine Deaktivierung des Zugriffsschutzes. Offizielle Erklärung: https://contributors.home-assistant.io/apps/guides/s6-overlay/.
+
+### Browserzoom bei Kartenfokus
+
+Symptom: Strg+Gleichheitszeichen veränderte bei Kartenfokus die Kartenstufe statt des Browserzooms. Ursache: Der Keydown-Handler prüfte keine Modifikatortasten.
+
+Korrektur: Bei Strg, Alt oder Meta kehrt der Kartenhandler zurück, ohne preventDefault aufzurufen. Regression automatisch für Modifikatoren und mehrere Tasten geprüft sowie im realen Chrome nach Neubau bestätigt.
+
+Beide Korrekturen gehören zur laufenden Erstabnahme von 0.1.0; keine neue Funktionsphase wurde eröffnet. Repository und ZIP enthalten die korrigierten Laufzeitdateien.
+
+## Offene Prüfungen und bekannte Grenzen
+
+- Echte Smartphones/Tablets, weitere Browser und Screenreader sind noch nicht geprüft. Erzwungene Farben wurden in Chromium emuliert; ein echtes Windows-Kontrastdesign bleibt separat zu prüfen. Keine Aussage vollständiger WCAG-Konformität.
+- Nichtadmin-Aufruf ist konfiguriert, aber ohne separaten Nichtadmin-Benutzer nicht praktisch geprüft. Kein Konto dafür angelegt.
+- Negativer Ingress-Peer-Test ist lokal automatisiert bestanden; ein zusätzlicher Request aus einem anderen Container auf der HA-Instanz wurde nicht durchgeführt. Keine Ports für diese Prüfung geöffnet.
+- Vollständiger Offline-Neustart von Home Assistant und des Browsers bleibt ungeprüft. Ein gezielter Kachelausfall wurde dagegen geprüft, siehe unten.
+- Gesperrter Browserspeicher wurde mit einem isolierten JavaScript-Testersatz geprüft, nicht durch Änderung realer Browser-Datenschutzeinstellungen.
+- Image-Digest, genaue Container-Node-/Alpine-Paketversionen, unabhängige Prozess-UID-Prüfung und Image-Vulnerabilitätsscan nicht erhoben. nobody ist im erfolgreich ausgeführten Startbefehl konfiguriert. S6-Init läuft regulär als root.
+- S6 meldet beim Start eine Warnung zum leeren s6-rc.d-Verzeichnis. Die Anwendung wird als einzelner CMD-Prozess betrieben; keine eigenen S6-Dienste definiert. Start/Neustart und Ingress funktionieren trotzdem. Warnung für späteren Packaging-Review dokumentiert.
+- CI-Workflow liegt bei, wurde aber nicht auf GitHub ausgeführt. Der AMD64-Build wurde tatsächlich vom Supervisor durchgeführt, nicht von lokalem Docker.
+- Nur Hintergrundkarte; keine semantisch abfragbaren OSM-Objekte, Profile, GPS, Suche, OAuth, Bearbeitung, Offline-Erfassung, Routing, Historie, Statistiken oder Sensoren. Fehlende Barrierefreiheitsinformationen bleiben unbekannt.
+- Kein Pinch-/Mausradzoom; Dunkelmodus ändert die Bedienoberfläche, nicht den OSM-Kartenstil. Weitere Sprachen noch nicht implementiert; einige statische Labels verbleiben im HTML/Controller.
+- Öffentliche OSM-Kacheln benötigen Internet, sind best-effort und erlauben kein Offline-Prefetch. Es wurden ausschließlich normale sichtbare Ansichten geprüft, keine Massenabrufe oder OSM-Schreibzugriffe.
+
+## Abnahmestatus und nächste Schritte
+
+Das technische Grundgerüst ist auf der isolierten AMD64-Testinstanz lauffähig und für weitere manuelle Prüfung bereit. Die komplette Abnahme bleibt bis zur dokumentierten Prüfung der offenen Punkte in docs/ABNAHME.md ausstehend. Keine weitere Entwicklungsphase gestartet. Installationsweg einschließlich File Explorer ist in INSTALLATION.md beschrieben.
+
+## Fortgesetzte Prüfungen am 10.12.2026
+
+### Netzwerk und Kachelausfall
+
+Chrome DevTools zeichnete nach Neuladen vor Kartenaktivierung 127 ausschließlich lokale Requests auf (externer Filter: 0/127). Nach Aktivierung wurden zwölf sichtbare Kacheln aus dem Diskcache angezeigt. Ein normaler Zoomschritt lud zwölf weitere Kacheln, teilweise über das Netzwerk. Beispiel: /5/18/11.png lieferte HTTP 200; Referer war ausschließlich der private Herkunfts-Origin, ohne Ingress-Pfad oder Sitzungstoken. Kein Cache-Control:no-cache oder Pragma im Request. Antwort: max-age=94332, stale-while-revalidate=604800, stale-if-error=604800. Browseroption „Cache deaktivieren“ blieb aus.
+
+Nach Deaktivierung wurde die Aufzeichnung geleert und die Karte verschoben: keine neuen externen Anfragen. Anschließend vorübergehend nur https://tile.openstreetmap.org/* blockiert: zehn blockierte Requests und verständliche Fehleranzeige. Nach Entfernen der eigens angelegten Regel und erneuter Aktivierung Karte wieder sichtbar. Keine bleibende Drosselung/Blockierung, kein HAR mit Sitzungsdaten gespeichert. Das ist ein gezielter Kachelausfalltest, kein vollständiger Offlinebetrieb.
+
+### Tastatur und erzwungene Farben
+
+Chromium-Emulation forced-colors:active: Texte, Links, Kartenrahmen, Schaltflächen und Fokus sichtbar. Skip-Link „Zur Kartenbedienung“ per Tastatur erreicht und ausgelöst. Tab-Reihenfolge: Theme, Plus, Minus, Norden, Süden, Westen, Osten, Karte, Attribution, Kartenfehler-Link. Karte per Tab verlassbar. Anschließend forced-colors auf „Keine Emulation“ zurückgestellt. Keine Betriebssystemeinstellungen verändert.
+
+### Gesperrter Browserspeicher
+
+Zusätzlicher automatisierter VM-Test lässt sowohl localStorage.getItem als auch setItem werfen. Initialisierung, Bereitschaftsmeldung, Kartensteuerung-Freigabe und Theme-Wechsel funktionieren weiter. Zehn Tests bestehen; dieses Ergebnis ersetzt keine reale Browser-Speichersperre.
+
+### Rechnerische CSS-Kontraste
+
+Aus den definierten CSS-Farben mit sRGB-Relativluminanz berechnet; keine Messung der Rasterkarte oder nativer Browser-Widgets.
+
+| Modus | Text/Hintergrund | Text/Bedienfläche | Link und Fokus/Hintergrund | Link und Fokus/Bedienfläche | Rahmen/Bedienfläche |
+| --- | --- | --- | --- | --- | --- |
+| Hell | 14.60:1 | 13.03:1 | 7.31:1 | 6.53:1 | 5.23:1 |
+| Dunkel | 15.10:1 | 11.08:1 | 10.42:1 | 7.65:1 | 5.94:1 |
