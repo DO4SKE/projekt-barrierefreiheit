@@ -79,3 +79,7 @@ Die Sicherheitskorrekturen wurden nach ausdrücklichem Benutzerauftrag über den
 Für Code 5808fe28656956c99eeb1091a918e660c0ad5156 besteht CI https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48668449194. Elf Tests, AMD64-Build, fremder Container/gefälschte Proxy-Header → 403, UID 65534, tempio-/SQLite-CLI-Abwesenheit und Scan bestanden. Alpine 3.24.4, Node-Paket 24.24.0-r0 im CI-Build. Aktuelle Image-Identität und Scanner-/DB-Daten: [scan-final.json](security/scan-final.json). Frühere Scans bleiben als historische Nachweise erhalten. Die Befundzählung und offenen BusyBox-Meldungen sind unverändert.
 
 Der eigenständig gebaute HA-Container wurde weiterhin nicht über Host-/Dockerzugriff inventarisiert oder gescannt. Die erfolgreiche Übernahme und Funktionsprüfung darf nicht mit einem identischen Image-Digest zu CI gleichgesetzt werden. Der bekannte Logout-/Ingress-Sitzungsbefund ist durch diesen Rollout nicht behoben.
+
+## Prüfung der Behebbarkeit innerhalb von 0.1.0
+
+Die [vertiefte Befundbewertung](BEFUNDBEWERTUNG.md) vom 11.12.2026 enthält den Quellen-/Prüfsummennachweis für einen konfliktfrei anwendbaren BusyBox-Sicherheits-Backport sowie die Analyse der Ingress-Sitzungsgrenze. Kein Laufzeitfix oder HA-Update aus dieser Untersuchung; keine zusätzlichen Ports oder Berechtigungen. Der Backport braucht einen eigenen Binär-/Paketnachweis, und die Ingress-Abmeldekopplung liegt außerhalb einer verlässlichen reinen App-Korrektur im bisherigen Modell.

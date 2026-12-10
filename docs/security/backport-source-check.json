@@ -1,0 +1,56 @@
+{
+  "checkedOn": "2026-12-11",
+  "scope": "source-applicability-only",
+  "cve": "CVE-2025-60876",
+  "busyboxVersion": "1.37.0",
+  "alpineBranch": "3.24-stable",
+  "alpinePackageRelease": 32,
+  "busyboxSource": {
+    "url": "https://busybox.net/downloads/busybox-1.37.0.tar.bz2",
+    "sha512": "ad8fd06f082699774f990a53d7a73b189ed404fe0a2166aff13eae4d9d8ee5c9239493befe949c98801fe7897520dbff3ed0224faa7205854ce4fa975e18467e",
+    "verifiedAgainst": "Alpine APKBUILD SHA-512 entry"
+  },
+  "debianSource": {
+    "url": "https://snapshot.debian.org/file/b74b47cdc1f0dbefee61637e8d2a92c5d1b003f8",
+    "sha256": "cc38cddf57e659b1c22263e6b0420060562c33174a94b4ff5d3ea83fc332b0df",
+    "verifiedAgainst": "Debian bug 1120795 signed upload record"
+  },
+  "securityPatch": {
+    "pathInSourceArchive": "debian/patches/wget-disallow-control-chars-in-URLs-CVE-2025-60876.patch",
+    "sha256": "92bc4c959b2f76977f9fa86a1c4f120e7ef13cd6298228b5eb6aa3ca61f462ce"
+  },
+  "alpineWgetPatches": [
+    {
+      "name": "0001-wget-add-header-Accept.patch",
+      "sha512": "b148e37fc23d65ac011fa85142fcd645a55171593e889a86743b1557d9be05b6c39e8d0a798a536dfa29d17f71d6fb0b422f031128415b07ddec3c209ce93814",
+      "verifiedAgainst": "Alpine APKBUILD SHA-512 entry"
+    },
+    {
+      "name": "0009-properly-fix-wget-https-support.patch",
+      "sha512": "b4697696c2c44f5c2c2be167774784b87f45d7d1433db8ed040ae37a99d01275a2a0b79db7e6314636f76db0f7b69288f1f7d2fb96c097929524d49832ea0913",
+      "verifiedAgainst": "Alpine APKBUILD SHA-512 entry"
+    }
+  ],
+  "patchChecks": {
+    "vanillaSource": "passed",
+    "afterBothAlpineWgetPatches": "passed",
+    "tool": "git apply --check"
+  },
+  "notPerformed": [
+    "compile",
+    "package-build",
+    "binary-regression",
+    "patched-image-scan",
+    "deployment"
+  ],
+  "homeAssistantReleaseCheck": {
+    "installedCore": "2026.12.1",
+    "latestStableCore": "2026.12.2",
+    "installedSupervisor": "2026.12.0",
+    "latestStableSupervisor": "2026.12.3",
+    "latestFrontendRelease": "20261125.5",
+    "relevantFilesInReleaseComparisons": [],
+    "supervisorIngressSessionSourceUnchanged": true,
+    "updatesInstalled": false
+  }
+}

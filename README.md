@@ -50,3 +50,5 @@ Sicherheitsprüfung und verbleibende Befunde: [Sicherheitsbericht](docs/SICHERHE
 Nichtadmin-Nachtest: App-Nutzung und sichtbare Verwaltungsgrenzen bestanden. Eine bereits gültige direkte Ingress-Sitzung blieb jedoch nach HA-Abmeldung bis zum Ende der privaten Browsersitzung erreichbar. Deshalb bleibt die vollständige Sicherheitsabnahme offen; [Ergebnis und Sitzungsgrenze](docs/NICHTADMIN-TEST.md).
 
 Wiederaufnahmestand und abgeschlossenes Rolloutprotokoll: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Es wurde ausschließlich Version 0.1.0 bearbeitet.
+
+Zusätzliche Machbarkeitsprüfung am 11.12.2026: [Bewertung beider Restbefunde](docs/BEFUNDBEWERTUNG.md). BusyBox-Backport quellseitig möglich, noch nicht gebaut/installiert; sofortiger HA-Logout-Entzug nicht zuverlässig als reine App-Änderung im bestehenden Modell lösbar. Beide Befunde bleiben offen.

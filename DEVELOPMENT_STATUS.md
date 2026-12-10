@@ -30,7 +30,7 @@ Technischer Lieferstand 0.1.0 einschließlich autorisiertem Rollout und möglich
 - Erster autorisierter Neubau: Supervisor meldet am 10.12.2026 19:52:12 Europe/Berlin erfolgreiches AMD64-Build/Rebuild und anschließenden Start des neuen Images. App-Protokoll: Webserver gestartet. Ingress zeigt 0.1.0.
 - Praktisch im Chrome-Netzwerkpanel geprüft: gezielt ungültiges Anfrageziel → HTTP 400 Bad Request; anschließend Health-Endpunkt → HTTP 200 OK. Kein Absturz.
 - Dabei erkannt: HA-Ingress liefert Klartext ohne charset weiter; die Umlaut-Fehlermeldung wurde falsch dargestellt. Lokal beide relevanten Meldungen durch korrektes Deutsch ohne Umlaute ersetzt; elf Tests danach bestanden. Diese letzte Textkorrektur wurde am 11.12.2026 auf HA gespeichert, erfolgreich neu gebaut und nachgetestet.
-- DevTools inzwischen geschlossen. Browser maximiert. Normaler Eigentümer-Chrome vorhanden; File-Explorer-Editor lädt gerade. Im Editor niemals Strg+L für URLs verwenden (Ace kann es abfangen); Alt+D verwenden. Bei UI-Eingaben aktuelle Ansicht prüfen.
+- DevTools inzwischen geschlossen. Normaler Eigentümer-Chrome vorhanden; nach dem Rollout wurde die betriebsbereite Projekt-App hinterlassen. File Explorer ist gestoppt. Im Editor niemals Strg+L für URLs verwenden (Ace kann es abfangen); Alt+D verwenden. Bei UI-Eingaben aktuelle Ansicht prüfen.
 - Keine privaten Instanzadressen, Ingress-URLs, Cookies, Tokens oder Zugangsdaten in diese Datei oder andere veröffentlichte Dateien übernehmen. Keine HAR-Datei speichern. Keine Terminal-/Hostzugänge oder neuen Berechtigungen für zusätzliche Nachweise einrichten.
 
 ## Verbleibende Abnahmegrenzen
@@ -52,3 +52,14 @@ Nur Projekt Barrierefreiheit 0.1.0; keine zusätzlichen Ports, Rechte, Produktio
 - 11.12.2026: App-Konfiguration ohne Portfelder bestätigt. File Explorer gestoppt, Projekt-App läuft. Browser auf betriebsbereiter App mit Version 0.1.0 hinterlassen.
 
 - 11.12.2026: Abschließender Code-CI-Lauf 48668449194 erfolgreich geprüft. Sicherheitsbericht, Testbericht, Installation, Abnahmecheckliste, README, Changelogs, Architektur und Entwicklungsregeln auf den neuen Stand gebracht. Nur Dokumentationsabschluss folgt auf den geprüften Code-Stand; deshalb kein erneuter vollständiger Scan für reine Textänderungen nötig.
+
+## Zusatzauftrag: Behebbarkeit beider Restbefunde – 11.12.2026
+
+Prüfung abgeschlossen, keine Laufzeit-/HA-Änderungen. Details: docs/BEFUNDBEWERTUNG.md.
+
+- BusyBox: offizieller Alpine-3.24-Stand weiterhin 1.37.0-r32 ohne ausgewiesenen CVE-2025-60876-Fix. Debian-Sicherheits-Quellarchiv und BusyBox-Archiv gegen veröffentlichte Prüfsummen geprüft. Sicherheits-Patch ist konfliktfrei anwendbar, auch nach beiden Alpine-wget-Patches. Das ist ein Quellnachweis, kein kompilierter oder installierter Fix. Ein eigener wartbarer Alpine-Backport wäre noch in 0.1.0 möglich; dafür sind Paket-/Regressions-/Image- und HA-Nachtests erforderlich. Befund nicht ausblenden.
+- Ingress: Quell- und API-Prüfung bestätigen eigenständige gleitende Supervisor-Sitzung. Kein verlässliches HA-Logout-Widerrufssignal an unsere App. Keine sichere reine App-Korrektur unter den jetzigen Grenzen; keine globalen HA-/Cookie-/Authentisierungsänderungen vorgenommen.
+- Keine bereits bestandenen Bedienungs-/CI-Tests wiederholt. Produktcode, installierte App, Ports und Berechtigungen unverändert. Kein 0.2.0.
+- Nächste technische Entscheidung: gezielter BusyBox-Backport als gesonderter Korrekturschritt innerhalb 0.1.0; bis zu erfolgreichem Binärnachweis nicht als behoben deklarieren. Ingress-Sitzungskopplung bleibt HA-seitig zu klären.
+
+- Ergänzend aktuelle stabile HA-Releases geprüft: Core 2026.12.2 / Supervisor 2026.12.3. Relevante Vergleichsdateien unverändert; Supervisor-Sitzungsdatei identisch. Kein belegter Update-Fix und kein HA-Update vorgenommen. Quell-Prüfnachweis: docs/security/backport-source-check.json.
