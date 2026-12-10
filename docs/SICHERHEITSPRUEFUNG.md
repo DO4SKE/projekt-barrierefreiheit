@@ -1,6 +1,6 @@
 # Sicherheitsprüfung – Projekt Barrierefreiheit 0.1.0
 
-Prüfdatum: 10.12.2026. **Prüfungen durchgeführt, keine uneingeschränkte Sicherheitsfreigabe.** Der korrigierte Quellstand und sein unabhängiger AMD64-CI-Build bestehen die unten beschriebenen Prüfungen. Die bereits laufende HA-Testinstallation wurde in diesem Prüfschritt nicht aktualisiert. Der konkrete Image-Stand dieser Installation wurde nicht über Host-/Dockerzugriff ausgelesen.
+Prüfzeitraum: 10.–11.12.2026. **Prüfungen durchgeführt, keine uneingeschränkte Sicherheitsfreigabe.** Der korrigierte Quellstand und sein unabhängiger AMD64-CI-Build bestehen die unten beschriebenen Prüfungen. Im ursprünglichen Scan-Schritt blieb die HA-Testinstallation unverändert. Am 11.12.2026 wurden die Sicherheitskorrekturen auf ausdrücklichen Auftrag installiert und nachgetestet; siehe Nachtrag unten. Der konkrete Image-Stand dieser Installation wurde nicht über Host-/Dockerzugriff ausgelesen.
 
 ## Ergebnisse
 
@@ -64,10 +64,18 @@ Die HA-Testinstanz ist über HTTP erreichbar; ihr LAN-Verkehr ist nicht transpor
 
 Die tatsächliche HA-Container-UID, sein Image-Digest/Paketinventar und ein fremder interner HA-Container als Anfragequelle sind über die vorhandene Oberfläche nicht nachgewiesen. Dafür wären zusätzlicher Host-/Dockerzugriff oder zusätzliche Berechtigungen nötig. Es wurden weder neue privilegierte Werkzeuge noch Ports dafür eingerichtet. Der unabhängige CI-Test ergänzt diese Nachweise, ersetzt sie auf HA nicht.
 
-Die Sicherheitskorrekturen sind im Repository und ZIP enthalten, **noch nicht im bereits laufenden HA-Image**. AGENTS.md verlangt: „Sicherheitsupdates prüfen; Updates nicht automatisch auf Test- oder Produktivinstanzen ausrollen.“ Für eine bewusst freigegebene Übernahme die korrigierten Dateien Dockerfile und server.mjs im lokalen App-Quellordner ersetzen, ausschließlich die Projekt-App neu aufbauen und Start/Ingress erneut prüfen. Ein einfacher Neustart übernimmt keine Image-Änderungen. File Explorer ist weiterhin gestoppt; keine Installations- oder Rechteänderungen an HA während dieser Sicherheitsprüfung.
+Historischer Stand vor dem Rollout: Die Sicherheitskorrekturen waren im Repository und ZIP enthalten, noch nicht im laufenden HA-Image. Dieser Stand ist durch den ausdrücklich autorisierten Rollout am 11.12.2026 überholt. AGENTS.md verlangt: „Sicherheitsupdates prüfen; Updates nicht automatisch auf Test- oder Produktivinstanzen ausrollen.“ Für eine bewusst freigegebene Übernahme die korrigierten Dateien Dockerfile und server.mjs im lokalen App-Quellordner ersetzen, ausschließlich die Projekt-App neu aufbauen und Start/Ingress erneut prüfen. Ein einfacher Neustart übernimmt keine Image-Änderungen. File Explorer ist weiterhin gestoppt; keine Installations- oder Rechteänderungen an HA während dieser Sicherheitsprüfung.
 
 ## Ergänzung: Nichtadmin- und Abmeldetest
 
 Am 10.12.2026 mit einem vom Betreiber angelegten regulären Benutzer im separaten Inkognito-Fenster geprüft. App, Karte, Zoom, Verschieben, Theme und Neuladen funktionieren. Die vier direkten Verwaltungsrouten werden zum vorhandenen Dashboard umgeleitet; keine schreibenden Backend-API-Aufrufe getestet. Die Eigentümersitzung bleibt funktionsfähig.
 
 **Abweichung:** HA-Abmeldung sperrt den normalen App-Pfad, beendet aber den bereits gültigen direkten Ingress-Zugriff im selben Browserkontext nicht sofort. Auch erzwungenes Neuladen zeigte weiterhin die App. Nach Schließen aller privaten Fenster und Öffnen einer neuen privaten Sitzung lieferte dieselbe Ingress-Adresse 401. Das ist eine dokumentierte Grenze des geprüften Sitzungsmodells und verhindert die vollständige Abnahme des sofortigen Sitzungsentzugs. Kein Umgehen des Socket-Peerfilters und kein Zugriff aus einer frischen Sitzung ohne Cookie beobachtet. Details, Quellen und Grenzen in NICHTADMIN-TEST.md.
+
+## Installierter Sicherheitsstand und aktueller CI-Nachweis – 11.12.2026
+
+Die Sicherheitskorrekturen wurden nach ausdrücklichem Benutzerauftrag über den bestehenden File Explorer in den lokalen Projekt-App-Quellordner übertragen. Supervisor bestätigte den abschließenden AMD64-Neubau und Start am 11.12.2026 um 00:01:46 Europe/Berlin. Ungültiges Ziel und anschließender Health-Aufruf sowie Oberfläche, Karte, Zoom/Verschieben und Hell/Dunkel nachgetestet. Die beim ersten Rollout aufgezeichnete HTTP-Kette zeigte 400 und danach 200; die abschließende feste Fehlermeldung ist auch ohne durchgereichtes charset korrekt lesbar. Keine neuen Ports, Rechte oder HA-Konfigurationsänderungen. File Explorer abschließend gestoppt; Projekt-App läuft.
+
+Für Code 5808fe28656956c99eeb1091a918e660c0ad5156 besteht CI https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48668449194. Elf Tests, AMD64-Build, fremder Container/gefälschte Proxy-Header → 403, UID 65534, tempio-/SQLite-CLI-Abwesenheit und Scan bestanden. Alpine 3.24.4, Node-Paket 24.24.0-r0 im CI-Build. Aktuelle Image-Identität und Scanner-/DB-Daten: [scan-final.json](security/scan-final.json). Frühere Scans bleiben als historische Nachweise erhalten. Die Befundzählung und offenen BusyBox-Meldungen sind unverändert.
+
+Der eigenständig gebaute HA-Container wurde weiterhin nicht über Host-/Dockerzugriff inventarisiert oder gescannt. Die erfolgreiche Übernahme und Funktionsprüfung darf nicht mit einem identischen Image-Digest zu CI gleichgesetzt werden. Der bekannte Logout-/Ingress-Sitzungsbefund ist durch diesen Rollout nicht behoben.

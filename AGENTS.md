@@ -14,3 +14,5 @@
 - Jede funktionale Änderung mit geeigneten Tests prüfen. Keine bestandenen Container-, Browser- oder HA-Tests behaupten, die nicht durchgeführt wurden.
 - Abhängigkeiten, Risiken, Einschränkungen und Entscheidungen dokumentieren. Sicherheitsupdates prüfen; Updates nicht automatisch auf Test- oder Produktivinstanzen ausrollen.
 - Weitere Entwicklungsphasen erst nach erfolgreichem dokumentiertem Test von 0.1.0 und erneutem Entwicklungsauftrag.
+
+- Vor Wiederaufnahme DEVELOPMENT_STATUS.md lesen. Nach wesentlichen Arbeitsschritten dort tatsächlichen Stand, bestätigte Nachweise, noch offene Schritte und Grenzen aktualisieren; keine privaten Instanzadressen, Ingress-URLs oder Zugangsdaten aufnehmen.

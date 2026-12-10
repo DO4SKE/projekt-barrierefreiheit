@@ -1,6 +1,6 @@
 # Testbericht – Projekt Barrierefreiheit 0.1.0
 
-Prüfdatum: 10.12.2026. **Ergebnis: 11 automatisierte Tests bestanden. Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
+Prüfzeitraum: 10.–11.12.2026. **Ergebnis: 11 automatisierte Tests bestanden. Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
 
 ## Prüfumgebung
 
@@ -161,3 +161,28 @@ Vollständige Nachweise, Quellen, Image-Identität, genaue Ausnahmen und Grenzen
 Auf der vorhandenen HA-Testinstallation durchgeführt: reguläre Benutzerrolle in der Eigentümersitzung bestätigt; separate Inkognito-Sitzung; Seitenleiste, Version 0.1.0, Kartendarstellung, Zoom/Verschieben und gespeichertes Theme erfolgreich. Direkte Aufrufe der Benutzerverwaltung, Projekt-App-Verwaltung, des App-Stores und der File-Explorer-Verwaltung führen zurück zum Dashboard. Keine schreibenden Verwaltungs-API-Aufrufe oder Kontorechteänderungen.
 
 Abmeldung zeigt eine offene Abweichung: normaler App-Pfad verlangt wieder Anmeldung, die direkte Ingress-Seite blieb in derselben privaten Sitzung auch nach erzwungenem Neuladen erreichbar. Nach vollständigem Schließen der privaten Fenster liefert eine neue private Sitzung 401. Eigentümersitzung nach Neuladen weiterhin funktionsfähig. Deshalb keine pauschale Nichtadmin-/Sicherheitsfreigabe. [Vollständiges Protokoll](docs/NICHTADMIN-TEST.md).
+
+## Autorisierter Sicherheitsrollout und abschließender HA-Nachtest am 11.12.2026
+
+Der Benutzer beauftragte ausdrücklich die Installation der Sicherheitskorrekturen ohne zusätzliche Ports. Über den vorhandenen File Explorer und ausschließlich Ingress wurden im lokalen Projekt-App-Ordner Dockerfile und server.mjs ersetzt. Keine HA-Konfigurationsdateien, anderen Apps oder Kontorechte verändert.
+
+Supervisor bestätigte zunächst am 10.12.2026 um 19:52:12 Europe/Berlin den erfolgreichen AMD64-Neubau und Start. Ein gezielt ungültiges Anfrageziel lieferte in Chrome DevTools HTTP 400 Bad Request; der unmittelbar danach geprüfte Health-Endpunkt HTTP 200 OK. Der Server blieb erreichbar.
+
+Dabei fehlte bei der durchgereichten Klartextantwort die charset-Angabe; Umlaute in der technischen Fehlermeldung waren falsch dargestellt. Die beiden betroffenen festen Fehlertexte verwenden jetzt korrektes Deutsch ohne Umlaute: „Fehlerhaftes Anfrageziel.“ und „Zugriff nur via Home Assistant Ingress.“ Die elf lokalen Tests bestanden anschließend erneut. Während der Unterbrechung abgelaufene Ingress-Anmeldung wurde regulär über die bestehende HA-Sitzung erneuert; danach bestätigte File Explorer die Speicherung. Keine neuen Zugangsdaten.
+
+**Abschließender AMD64-Neubau:** Supervisor meldet am 11.12.2026 um 00:01:46 Europe/Berlin Build/Rebuild erfolgreich und Start des neuen Images. Getesteter Code-Stand: 5808fe28656956c99eeb1091a918e660c0ad5156.
+
+| Nachtest auf HA | Ergebnis |
+| --- | --- |
+| Ingress und Seitenleistenroute | Oberfläche lädt mit Version 0.1.0 und zunächst deaktiviertem Kartenabruf |
+| URL-Fehlerbehandlung | Erneuter Aufruf des ungültigen Ziels zeigt lesbar „Fehlerhaftes Anfrageziel.“; anschließender Health-Aufruf liefert ok |
+| Kartendarstellung | Echte OSM-Kacheln nach bewusster Aktivierung sichtbar |
+| Zoom/Verschieben | Zoom 6 auf 7; Ostverschiebung von 10,4515 auf 11,5501 Grad |
+| Erscheinungsbild | Hell und Dunkel sichtbar umgeschaltet; abschließend Dunkel wiederhergestellt |
+| Attribution und Version | OSM-Quellenangabe und Versionsanzeige vorhanden |
+| Projekt-App-Konfiguration | Keine Konfigurations-/Hostportfelder; keine neuen Ports oder Rechte |
+| Abschlusszustand | Projekt-App läuft; File Explorer wieder gestoppt, Autostart aus; unnötiger Übertragungstab geschlossen |
+
+Aktueller CI-Lauf für denselben Code-Stand: https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48668449194. Elf Tests, AMD64-Build, fremder Container mit gefälschten Headern → 403, tatsächliche UID 65534 und Grype-Scan bestanden. Der neue CI-Build enthält Alpine 3.24.4 und nodejs 24.24.0-r0; dies ist kein direkt aus HA ausgelesenes Paketinventar. Rohzählung weiterhin 0 kritisch, 1 hoch, 4 mittel. Zwei begründete Nichtbetroffenheitsbewertungen; drei mittlere Paketbefunde zum selben BusyBox-CVE offen. [Aktueller Scannachweis](docs/security/scan-final.json).
+
+Die frühere Aussage „noch nicht auf HA installiert“ ist durch diesen ausdrücklich autorisierten Rollout überholt. Die Nichtadmin-/Logout-Beobachtung aus dem vorherigen Test bleibt als Sicherheitsgrenze dokumentiert; die Backend-Korrekturen ändern die Supervisor-Sitzungsverwaltung nicht. Echte Geräte-/Screenreaderabnahme und direktes HA-Imageinventar bleiben offen. Keine vollständige Sicherheits- oder WCAG-Freigabe behauptet; keine weitere Funktionsphase begonnen.

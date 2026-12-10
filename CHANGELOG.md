@@ -15,4 +15,5 @@
 - Sicherheitsprüfung: Ungültige HTTP-Anfrageziele liefern 400 statt den Prozess zu beenden.
 - Build aktualisiert vorhandene Alpine-Pakete; ungenutztes tempio entfernt.
 - CI ergänzt separaten Container-Peertest und gepinnten Grype-Scan mit nachvollziehbarer Einzelbewertung.
-- Die Sicherheitskorrekturen wurden noch nicht auf das bereits installierte HA-Testimage ausgerollt.
+- Am 11.12.2026 nach ausdrücklichem Auftrag auf der isolierten HA-Testinstanz neu gebaut und nachgetestet, ohne zusätzliche Ports.
+- Technische Klartext-Fehlermeldungen bleiben auch bei durch Ingress entfernter charset-Angabe lesbar.

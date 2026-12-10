@@ -68,3 +68,7 @@ Dateiübertragung über eine Windows-Ordnerauswahl kann eine manuelle Uploadbest
 4. Starten, Seitenleisteneintrag aktivieren und über Ingress öffnen. Danach dieselben Prüfungen wie oben durchführen; keine Ports oder zusätzlichen Rechte einrichten.
 
 Dieser alternative Store-Installationsweg ist dokumentiert, aber auf der bestehenden Testinstanz nicht zusätzlich ausgeführt. Die dort bereits installierte lokale App wurde unverändert weitergeprüft. Ein Repository-Wechsel erzeugt eine andere Supervisor-App-Identität; lokale und Repository-Installation sind getrennte Installationen.
+
+## Bestätigter Sicherheitsneubau – 11.12.2026
+
+Die lokale Testinstallation wurde mit den Sicherheitskorrekturen erfolgreich neu gebaut und nachgetestet. Dockerfile aktualisiert die Pakete innerhalb von Alpine 3.24 und entfernt ungenutztes tempio; server.mjs fängt ungültige Anfrageziele ab. Die endgültigen technischen Klartextfehler verwenden keine Umlaute, damit sie auch bei entfernten charset-Angaben korrekt erscheinen. Keine zusätzlichen Ports erforderlich. Ablauf und verbleibende Grenzen stehen im TESTBERICHT.md; Wiederaufnahmepunkt in DEVELOPMENT_STATUS.md.
