@@ -22,7 +22,8 @@ Umgebung: separate bereitgestellte Testinstanz, Home Assistant OS 18.4 (amd64/qe
 - [ ] Echte Smartphones/Tablets, Touchhardware, weitere Browser; Geräte und Versionen protokollieren.
 - [x] Vollständige Tab-Reihenfolge, Skip-Link, Chromium forced-colors und rechnerische CSS-Kontraste.
 - [ ] Echte Screenreader und Betriebssystem-Kontrastdesigns gemäß SELBSTTEST.md.
-- [ ] Nichtadmin-Benutzer im isolierten HA testen, ohne unnötige Berechtigungen anzulegen.
+- [x] Nichtadmin-App-Nutzung, Kontorolle, getrennte Sitzung und sichtbare Verwaltungsroutensperren auf HA geprüft.
+- [ ] Sofortigen Entzug der Ingress-Sitzung bei HA-Abmeldung klären: direkter Ingress blieb bis zum Ende der privaten Sitzung erreichbar. Siehe NICHTADMIN-TEST.md.
 - [x] Netzwerkprüfung: keine externen Requests vor Aktivierung; nur benötigte Kacheln; Referer-Origin und Cache; keine neuen Kachelanfragen nach Deaktivierung.
 - [x] Simulierter Kachelausfall mit Wiederherstellung; gesperrtes localStorage im VM-Test.
 - [ ] Vollständiger Offline-Neustart und reale Browserspeichersperre.

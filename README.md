@@ -46,3 +46,5 @@ Repository: https://github.com/DO4SKE/projekt-barrierefreiheit
 Konkrete verbleibende Geräte- und Screenreaderprüfungen: [Selbsttest](docs/SELBSTTEST.md).
 
 Sicherheitsprüfung und verbleibende Befunde: [Sicherheitsbericht](docs/SICHERHEITSPRUEFUNG.md). Die dort beschriebenen Korrekturen sind noch nicht in das bereits installierte lokale HA-Image übernommen. Vorbereitung des [Nichtadmin-Tests](docs/NICHTADMIN-TEST.md).
+
+Nichtadmin-Nachtest: App-Nutzung und sichtbare Verwaltungsgrenzen bestanden. Eine bereits gültige direkte Ingress-Sitzung blieb jedoch nach HA-Abmeldung bis zum Ende der privaten Browsersitzung erreichbar. Deshalb bleibt die vollständige Sicherheitsabnahme offen; [Ergebnis und Sitzungsgrenze](docs/NICHTADMIN-TEST.md).

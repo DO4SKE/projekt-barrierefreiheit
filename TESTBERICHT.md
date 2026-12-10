@@ -87,7 +87,7 @@ Beide Korrekturen gehören zur laufenden Erstabnahme von 0.1.0; keine neue Funkt
 ## Offene Prüfungen und bekannte Grenzen
 
 - Echte Smartphones/Tablets, weitere Browser und Screenreader sind noch nicht geprüft. Erzwungene Farben wurden in Chromium emuliert; ein echtes Windows-Kontrastdesign bleibt separat zu prüfen. Keine Aussage vollständiger WCAG-Konformität.
-- Nichtadmin-Aufruf ist konfiguriert, aber ohne separaten Nichtadmin-Benutzer nicht praktisch geprüft. Kein Konto dafür angelegt.
+- Nichtadmin-Aufruf, Kartenbedienung und sichtbare Verwaltungsroutensperren sind inzwischen praktisch geprüft. Der Betreiber legte das separate Konto an. Der sofortige Ingress-Entzug nach HA-Abmeldung ist nicht bestanden; siehe docs/NICHTADMIN-TEST.md.
 - Negativer Ingress-Peer-Test ist lokal automatisiert bestanden; ein zusätzlicher Request aus einem anderen Container auf der HA-Instanz wurde nicht durchgeführt. Keine Ports für diese Prüfung geöffnet.
 - Vollständiger Offline-Neustart von Home Assistant und des Browsers bleibt ungeprüft. Ein gezielter Kachelausfall wurde dagegen geprüft, siehe unten.
 - Gesperrter Browserspeicher wurde mit einem isolierten JavaScript-Testersatz geprüft, nicht durch Änderung realer Browser-Datenschutzeinstellungen.
@@ -155,3 +155,9 @@ Elf lokale Tests bestanden. Unangemeldeter Zugriff auf der echten HA-Testinstanz
 Der Quellstand behebt einen reproduzierten Absturz bei ungültigen HTTP-Anfragezielen und aktualisiert verfügbare Alpine-Sicherheitspakete; ein ungenutztes verwundbares Hilfsprogramm wird entfernt. Der Scanner meldet nach Korrektur noch fünf Paketbefunde, davon zwei begründet nicht betroffen und drei mittlere zum selben BusyBox-CVE offen. Kein vollständiger Sicherheitsfreigabestatus. Die bereits installierte HA-App wurde bei dieser Prüfung nicht aktualisiert.
 
 Vollständige Nachweise, Quellen, Image-Identität, genaue Ausnahmen und Grenzen: [Sicherheitsprüfung](docs/SICHERHEITSPRUEFUNG.md). Vorbereitung des separaten Testkontos: [Nichtadmin-Test](docs/NICHTADMIN-TEST.md).
+
+## Nichtadmin-Nachtest
+
+Auf der vorhandenen HA-Testinstallation durchgeführt: reguläre Benutzerrolle in der Eigentümersitzung bestätigt; separate Inkognito-Sitzung; Seitenleiste, Version 0.1.0, Kartendarstellung, Zoom/Verschieben und gespeichertes Theme erfolgreich. Direkte Aufrufe der Benutzerverwaltung, Projekt-App-Verwaltung, des App-Stores und der File-Explorer-Verwaltung führen zurück zum Dashboard. Keine schreibenden Verwaltungs-API-Aufrufe oder Kontorechteänderungen.
+
+Abmeldung zeigt eine offene Abweichung: normaler App-Pfad verlangt wieder Anmeldung, die direkte Ingress-Seite blieb in derselben privaten Sitzung auch nach erzwungenem Neuladen erreichbar. Nach vollständigem Schließen der privaten Fenster liefert eine neue private Sitzung 401. Eigentümersitzung nach Neuladen weiterhin funktionsfähig. Deshalb keine pauschale Nichtadmin-/Sicherheitsfreigabe. [Vollständiges Protokoll](docs/NICHTADMIN-TEST.md).

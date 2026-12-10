@@ -14,7 +14,7 @@ Prüfdatum: 10.12.2026. **Prüfungen durchgeführt, keine uneingeschränkte Sich
 | Ungültige Anfrageziele | Neuer Fehler lokal reproduziert, anschließend behoben. Elf automatisierte Tests einschließlich HTTP-400-Antwort und weiterhin erreichbarem Healthpfad bestanden. |
 | Image-Schwachstellenscan | Grype 0.122.1, gültige Datenbank vom 10.12.2026; vollständige Befunde und genaue Ausnahmen dokumentiert. Ein mittlerer BusyBox-CVE bleibt in drei Paketen offen. |
 | Source-Musterprüfung | Keine privaten Instanzadressen, Ingress-Sitzungs-URLs, üblichen GitHub-Tokenpräfixe oder privaten Schlüsselmarker gefunden. Das ersetzt keinen vollständigen Secret-Scanner. |
-| Nichtadmin | Noch nicht durchgeführt; Vorbereitung in [NICHTADMIN-TEST.md](NICHTADMIN-TEST.md). |
+| Nichtadmin | App-Nutzung und sichtbare Verwaltungsroutensperren bestanden; sofortiger Ingress-Entzug nach HA-Abmeldung nicht bestanden. Ergebnis in [NICHTADMIN-TEST.md](NICHTADMIN-TEST.md). |
 
 Erfolgreicher Sicherheitslauf: https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48616686462, Code-Commit 2b1d493e13a761a002f20e1aa2fe0255fe6c07d6. Die Rohberichte verbleiben zusätzlich 30 Tage als GitHub-Actions-Artefakt security-evidence. Dauerhaft dokumentierte Auszüge: [vor Korrektur](security/scan-before.json), [nach Korrektur](security/scan-after.json), [Einzelbewertungen](security/REVIEW.json).
 
@@ -65,3 +65,9 @@ Die HA-Testinstanz ist über HTTP erreichbar; ihr LAN-Verkehr ist nicht transpor
 Die tatsächliche HA-Container-UID, sein Image-Digest/Paketinventar und ein fremder interner HA-Container als Anfragequelle sind über die vorhandene Oberfläche nicht nachgewiesen. Dafür wären zusätzlicher Host-/Dockerzugriff oder zusätzliche Berechtigungen nötig. Es wurden weder neue privilegierte Werkzeuge noch Ports dafür eingerichtet. Der unabhängige CI-Test ergänzt diese Nachweise, ersetzt sie auf HA nicht.
 
 Die Sicherheitskorrekturen sind im Repository und ZIP enthalten, **noch nicht im bereits laufenden HA-Image**. AGENTS.md verlangt: „Sicherheitsupdates prüfen; Updates nicht automatisch auf Test- oder Produktivinstanzen ausrollen.“ Für eine bewusst freigegebene Übernahme die korrigierten Dateien Dockerfile und server.mjs im lokalen App-Quellordner ersetzen, ausschließlich die Projekt-App neu aufbauen und Start/Ingress erneut prüfen. Ein einfacher Neustart übernimmt keine Image-Änderungen. File Explorer ist weiterhin gestoppt; keine Installations- oder Rechteänderungen an HA während dieser Sicherheitsprüfung.
+
+## Ergänzung: Nichtadmin- und Abmeldetest
+
+Am 10.12.2026 mit einem vom Betreiber angelegten regulären Benutzer im separaten Inkognito-Fenster geprüft. App, Karte, Zoom, Verschieben, Theme und Neuladen funktionieren. Die vier direkten Verwaltungsrouten werden zum vorhandenen Dashboard umgeleitet; keine schreibenden Backend-API-Aufrufe getestet. Die Eigentümersitzung bleibt funktionsfähig.
+
+**Abweichung:** HA-Abmeldung sperrt den normalen App-Pfad, beendet aber den bereits gültigen direkten Ingress-Zugriff im selben Browserkontext nicht sofort. Auch erzwungenes Neuladen zeigte weiterhin die App. Nach Schließen aller privaten Fenster und Öffnen einer neuen privaten Sitzung lieferte dieselbe Ingress-Adresse 401. Das ist eine dokumentierte Grenze des geprüften Sitzungsmodells und verhindert die vollständige Abnahme des sofortigen Sitzungsentzugs. Kein Umgehen des Socket-Peerfilters und kein Zugriff aus einer frischen Sitzung ohne Cookie beobachtet. Details, Quellen und Grenzen in NICHTADMIN-TEST.md.
