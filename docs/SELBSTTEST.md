@@ -198,3 +198,44 @@ Geführter Smartphone-Test: M1 bis M8 laut Benutzerbericht bestanden. Testumgebu
 - **Nachweis:** Benutzerbericht und im Chat bereitgestellter Screenshot. Screenshot wegen enthaltener privater Instanzadresse nicht ins Repository übernommen.
 - **Reproduzierbarkeit / Ursache:** Ein Benutzerablauf dokumentiert; Ursache noch zu untersuchen.
 - **Korrektur / Nachtest:** offen.
+
+## Protokollierter Durchlauf TALKBACK-2026-12-11-01
+
+Eigener Durchlauf für die geänderte Hilfsmittelkombination; die vorherigen Smartphone-Ergebnisse ohne Screenreader bleiben im Durchlauf MOB-2026-12-11-01 erhalten. S1 bis S4 laut Benutzerbericht funktional bestanden. Zusätzlicher Bedienungsbefund TB-01: Wiederholung des bereits vorgelesenen Textes an der aktiven Kartenabruf-Schaltfläche. S5 durchgeführt: Darstellung/Bedienung bestanden, wegen bereits bekannter Wiederholungsansage TB-01 insgesamt mit Fehler bewertet.
+
+### Testumgebung
+
+| Angabe | Eintrag |
+| --- | --- |
+| Durchlauf-ID | TALKBACK-2026-12-11-01 |
+| Datum / Uhrzeit | 11.12.2026; genaue Testuhrzeit unbekannt |
+| Projektversion / Quellstand | 0.1.0; konkreter Quellstand nicht separat ermittelt |
+| Gerät / Betriebssystem | Google Pixel 9a / Android 17 (bisherige Benutzerangaben) |
+| Browser | Google Chrome; Version unbekannt |
+| Hilfsmittel / Modus | TalkBack eingeschaltet (Benutzerbestätigung); Version unbekannt |
+| Darstellung / Ausrichtung | Mit vergrößerter Anzeige im Hoch- und Querformat geprüft; alles erreichbar/bedienbar. Anzeigegröße laut Benutzer wiederhergestellt; genaue Stufe nicht angegeben. |
+
+### Ergebnisse
+
+| ID | Ergebnis | Beobachtung / Fehler-ID / Grund |
+| --- | --- | --- |
+| S1 | bestanden | Benutzer bestätigt: TalkBack erreicht alle genannten Inhalte in nachvollziehbarer Reihenfolge; kein Hängenbleiben im Kartenbereich. |
+| S2 | bestanden | Aktivieren und Beenden per Doppeltipp funktionieren; TalkBack sagt die jeweilige Aktion verständlich an. Zusätzlich TB-01: Bei aktivierter Karte und „Kartenabruf beenden“ wird laut Benutzer der ganze bereits vor Aktivierung vorgelesene Text erneut angesagt. |
+| S3 | bestanden | Benutzer bestätigt: Erscheinungsbild, +/− und alle Richtungsschaltflächen mit TalkBack erreichbar und per Doppeltipp bedienbar. |
+| S4 | bestanden | Benutzer bestätigt: Kartenbereich in beiden Richtungen verlassbar, Quellenlinks und Versionsangabe ohne Probleme erreichbar. |
+| S5 | Fehler | Benutzer bestätigt: Auch mit vergrößerter Anzeige im Hoch-/Querformat alles erreichbar und bedienbar, Anzeigegröße wiederhergestellt. Keine weiteren Ansageprobleme außer TB-01. Darstellungs-/Bedienungsteil bestanden; wegen bestätigter Wiederholungsansage TB-01 insgesamt nicht fehlerfrei. |
+
+### Zusammenfassung
+
+- TalkBack-Abschnitt: **4 bestanden / 1 Fehler / 0 nicht geprüft**. S5 enthält den bereits bekannten Befund TB-01; kein zusätzlicher neuer Fehler.
+- TalkBack-Testabschnitt vollständig durchgeführt; TB-01 vor Freigabe korrigieren und nachtesten. Nächster Abschnitt P1 am PC: Verfügbarkeit eines PC-Screenreaders noch zu klären.
+- M9-01 aus dem Smartphone-Durchlauf bleibt offen; kein weiterer M6-Nachtest nötig.
+
+### Bedienungsbefund TB-01 – Wiederholter Beschreibungstext
+
+- **Prüfschritt / Durchlauf:** Beobachtet bei S2 / TALKBACK-2026-12-11-01; für Ansagenprüfung S5 mitführen.
+- **Beobachtung:** Bei aktivierter Karte an „Kartenabruf beenden“ wird laut Benutzer der gesamte Text erneut vorgelesen, der schon vor Aktivierung angesagt wurde. Die Aktion selbst wird verständlich angesagt und funktioniert.
+- **Auswirkung:** Unnötig lange, wiederholte Ansage erschwert die Bedienung. S2 funktional bestanden, Befund trotzdem offen.
+- **Wortlaut / Reproduzierbarkeit:** Nicht separat wörtlich aufgezeichnet; ein Benutzerbericht. Keine erneute Wiedergabe durch den Benutzer nötig, um den Befund zu erfassen.
+- **Quellprüfung:** Die Aktivierungsschaltfläche verweist in beiden Zuständen mit aria-describedby auf den Datenschutzhinweis. Das ist ein möglicher Zusammenhang, noch kein durch einen TalkBack-Nachtest bestätigter Ursachenbeweis.
+- **Korrektur / Nachtest:** offen; Produktcode unverändert.

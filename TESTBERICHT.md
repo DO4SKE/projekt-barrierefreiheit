@@ -233,3 +233,15 @@ Keine neuen Ports oder Rechte, kein HA-/Supervisor-Update, keine OSM-Schreibzugr
 ## Smartphone-Benutzerprüfung – Durchlauf MOB-2026-12-11-01
 
 Google Pixel 9a / Android 17 / Google Chrome (Version unbekannt), Screenreader aus. Ergebnisse beruhen auf Benutzerberichten, keine fernbediente Smartphone-Prüfung. M1–M8 bestanden, einschließlich Anzeigegrößenprüfung nach Benutzerklarstellung; Systemdarstellung für den aktuell dunklen Systemzustand bestätigt. M9 nicht bestanden: Fehlende Kacheln zeigen Symbole nicht geladener Bilder, keine verständliche Karten-Textmeldung laut ausdrücklicher Benutzerklarstellung. Wiederherstellung nach erneuter Verbindung und Aktivierung funktioniert. Fehler-ID M9-01, Ursache/Korrektur/Nachtest offen. Screenshot im Chat bestätigt defekte Bildsymbole; wegen privater Instanzadresse nicht veröffentlicht. Detailprotokoll in [SELBSTTEST.md](docs/SELBSTTEST.md). Screenreader-/Tabletprüfungen bleiben offen; keine vollständige Abnahme.
+
+## Mobiler Screenreader – Durchlauf TALKBACK-2026-12-11-01
+
+Google Pixel 9a / Android 17 / Google Chrome / TalkBack eingeschaltet; Chrome- und TalkBack-Version unbekannt. Benutzerbericht S1: alle genannten Inhalte in nachvollziehbarer Reihenfolge erreichbar, keine Fokusfalle im Kartenbereich; S1 bestanden. Eigener Durchlauf wegen geändertem Hilfsmittelmodus in [SELBSTTEST.md](docs/SELBSTTEST.md). S2–S5 noch nicht geprüft, keine pauschale Screenreaderfreigabe.
+
+TalkBack-Ergänzung: S2 laut Benutzer funktional bestanden (Aktivieren/Beenden per Doppeltipp und verständliche Aktionsansagen). Zusätzlicher offener Bedienungsbefund TB-01: An der aktiven Schaltfläche „Kartenabruf beenden“ wird der gesamte schon vor Aktivierung angesagte Text wiederholt. Bei S5 berücksichtigen; keine fehlerfreie Ansagenfreigabe. Quellverweis auf Datenschutzhinweis vorhanden, genaue Ursache noch nicht praktisch nachgewiesen. S3–S5 ausstehend.
+
+TalkBack-Ergänzung S3: Erscheinungsbild, +/− und alle Richtungsschaltflächen laut Benutzer erreichbar und per Doppeltipp bedienbar; S3 bestanden. S4/S5 ausstehend; TB-01 bleibt offen.
+
+TalkBack-Ergänzung S4: Kartenbereich laut Benutzer in beiden Richtungen verlassbar, Quellenlinks und Versionsangabe problemlos erreichbar; S4 bestanden. S5 mit eingeschaltetem TalkBack noch ausstehend; M6 ohne Screenreader abgeschlossen, TB-01 bereits erfasst.
+
+TalkBack-Abschluss S5: Benutzer bestätigt mit vergrößerter Anzeige im Hoch-/Querformat vollständige Erreichbarkeit/Bedienbarkeit; ursprüngliche Anzeigegröße wiederhergestellt. Keine weiteren Ansageprobleme außer TB-01. Darstellung/Bedienung bestanden, S5 wegen TB-01 insgesamt mit Fehler. TalkBack-Abschnitt vollständig durchgeführt: S1–S4 bestanden, S5 Fehler TB-01. Zusammen mit Smartphone-Prüfung 12 bestanden / 2 fehlerhafte Prüfschritte / 9 nicht geprüft; offene Befunde M9-01 und TB-01, keine allgemeine Barrierefreiheitsfreigabe. P1–P8 und K1 weiter offen.

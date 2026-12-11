@@ -40,3 +40,14 @@ Umgebung: separate bereitgestellte Testinstanz, Home Assistant OS 18.4 (amd64/qe
 Weitere Funktionsphasen bleiben bis zur erfolgreichen vollständigen Abnahme und erneutem Entwicklungsauftrag ausgesetzt.
 
 Details: [Sicherheitsprüfung](SICHERHEITSPRUEFUNG.md) und [Nichtadmin-Test](NICHTADMIN-TEST.md).
+
+## Benutzerprüfungen auf Google Pixel 9a
+
+- [x] M1–M8 mit Android 17 / Chrome laut Benutzer geprüft und bestanden, einschließlich Anzeigegröße.
+- [ ] M9-01: verständliche Textmeldung beim Kachelausfall korrigieren und nachtesten; Wiederherstellung funktioniert.
+- [x] TalkBack S1–S4 laut Benutzer geprüft und funktional bestanden.
+- [ ] S5 / TB-01: Darstellung und Bedienung auch bei vergrößerter Anzeige bestanden; unnötige vollständige Wiederholungsansage korrigieren und nachtesten. Keine weiteren Ansageprobleme gemeldet.
+- [ ] P1–P8 mit PC-Screenreader; Verfügbarkeit noch abzustimmen.
+- [ ] K1 mit echtem Betriebssystem-Kontrastdesign. Tablet/weitere Plattformen bleiben separat ungeprüft.
+
+Benutzerprotokolle: [SELBSTTEST.md](SELBSTTEST.md). Diese Ergebnisse gelten für die dokumentierte Kombination; keine automatische Übertragung auf andere Geräte/Hilfsmittel.
