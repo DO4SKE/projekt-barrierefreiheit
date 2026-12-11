@@ -1,6 +1,6 @@
 # Testbericht – Projekt Barrierefreiheit 0.1.0
 
-Prüfzeitraum: 10.–11.12.2026. **Ergebnis: 11 automatisierte Tests bestanden. Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
+Prüfzeitraum: 10.–11.12.2026. **Aktueller Quellstand: 15 automatisierte Node-Tests und echter Chromium-Fixturetest in CI bestanden. Neue UI-Korrekturen M9-01/TB-01 noch nicht auf HA installiert. Historischer HA-Stand: Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
 
 Aktueller Zusatzstand: BusyBox-Backport 1.37.0-r32001 in CI und auf der HA-Testinstanz erfolgreich gebaut und nachgetestet (11.12.2026 00:47:11 Europe/Berlin). Einzelheiten und der ausdrücklich vorbestehende Datumstestfehler stehen in den abschließenden Backport-Abschnitten.
 
@@ -249,3 +249,22 @@ TalkBack-Abschluss S5: Benutzer bestätigt mit vergrößerter Anzeige im Hoch-/Q
 ## Automatisierte Korrekturprüfung M9-01 / TB-01
 
 Beide Quellkorrekturen innerhalb 0.1.0 umgesetzt. Vier neue integrierte DOM-/Timerregressionen gegen alten Quellstand: alle vier scheitern, einschließlich reproduzierter Verdrängung der Fehlermeldung durch Positionstimer. Mit Korrektur lokal 15 Node-Tests bestanden. Neuer echter Chromium-Test mit lokalem 404-/Erholungsfixture eingerichtet; lokaler Windows-Headless-Start endet ohne Testresultat mit Exit 2147483651, kein Sandbox-Bypass. CI-Browser-/Image-/Scan-Nachweis noch ausstehend. Die aktuelle HA-Installation enthält diese neuen UI-Korrekturen nicht. Smartphone-/TalkBack-Nachtests bleiben erforderlich; vorhandene Benutzerfehler nicht nachträglich als bestanden umdeuten. [Details](docs/UI-KORREKTUREN-0.1.0.md).
+
+## Abschließender automatisierter Nachweis – M9-01 / TB-01
+
+Code `505c4e460f1b4aded5a79910ab8324fab2ca5ebf`; [CI #14 erfolgreich](https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48691725244).
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Alte Quelle mit neuen Regressionen | Vier von vier Fällen scheitern erwartungsgemäß; Positionsupdate verdrängt alte Fehlermeldung reproduziert |
+| Node-Tests aktuell | 15 bestanden, 0 Fehler, 0 übersprungen; lokal und CI |
+| Echter Browser | HeadlessChrome 158 auf Linux, zwölf DOM-/CSS-/Netzwerk-/Semantikprüfungen bestanden; 16 lokale Fixture-Bildanfragen, keine öffentlichen OSM-Kacheln |
+| M9-01 | Fehler bleibt nach Positionstimer, Verschieben, Zoom und Resize sichtbar; defekte Bilder ausgeblendet; eine Fehlermeldungs-Mutation pro Abruf-Sitzung; alte Bildereignisse ignoriert; Neustart/Erholung erfolgreich |
+| TB-01 | Datenschutztext vorhanden; keine Beschreibungsverknüpfung am Umschalter; Aktionsname, initialer und geänderter Zustand sowie Kartenbezug geprüft |
+| AMD64/BusyBox | Imagebau, Referenz-Injektion und gepatchte Binärregression bestanden; bestehende BusyBox-Einschränkung date-timezone unverändert dokumentiert |
+| Containergrenzen | Fremder Container trotz gefälschter Header → 403; App-UID 65534; tempio/SQLite-CLI nicht vorhanden; keine Hostports |
+| Grype | Roh 0 kritisch / 1 hoch / 4 mittel. Zwei Nichtbetroffenheits- und drei exakte BusyBox-Fixbewertungen; 0 handlungsrelevante bekannte Scannerbefunde |
+
+[Maschinenlesbarer Testnachweis](docs/ui-fix-tests.json), [aktueller Image-Scan](docs/security/scan-ui-fixes.json), [technische Entscheidungen](docs/UI-KORREKTUREN-0.1.0.md). Der erste neue Browser-CI #13 scheiterte am zu weit gefassten DNS-Testfilter; #14 enthält die explizite Loopbackausnahme. Lokaler Windows-Headless-Start war durch die Ausführungsumgebung blockiert; der bestandene Browsernachweis stammt aus CI. Keine Sandbox-Abschaltung und keine neue Laufzeitabhängigkeit.
+
+Keine neuen UI-Dateien auf HA übertragen und kein Neubau auf der Testinstanz ausgelöst. Die ursprünglichen negativen Smartphone-/TalkBack-Ergebnisse bleiben gültige historische Befunde; M9/S5 erst nach späterer bewusster Übernahme und tatsächlichem Endgerätenachtest als abgenommen bewerten. Browser-DOM-Prüfung beweist keine tatsächliche Sprachausgabe einer bestimmten TalkBack-Version. P1 bleibt separat unterbrochen; NVDA nicht gestartet. Keine zusätzliche Port-/Rechtefreigabe und kein Beginn von 0.2.0.

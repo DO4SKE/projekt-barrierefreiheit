@@ -261,7 +261,7 @@ Benutzer bestätigt: NVDA läuft und spricht. Das bestätigt die Sprachausgabe, 
 
 | ID | Ergebnis | Beobachtung / Fehler-ID / Grund |
 | --- | --- | --- |
-| P1 | nicht geprüft | Prüfung unterbrochen, nicht bestanden bestätigt: Benutzer verneint auch nach direkt ausgelöstem fortlaufendem Vorlesen die vollständige Ausgabe. Letzte genaue Teilansage des Datenschutzhinweises endet nach „Ohne“. Tastaturansage jedes eingegebenen Buchstabens stört den Benutzer. NVDA über Beenden-Dialog geschlossen; kein erfolgreicher P1-Nachweis. Ursache der unvollständigen Ausgabe ungeklärt, kein gesicherter App-Fehler. |
+| P1 | nicht geprüft | Prüfung unterbrochen, kein vollständiger Nachweis: Benutzer verneint auch nach direkt ausgelöstem fortlaufendem Vorlesen die vollständige Ausgabe. Letzte genaue Teilansage des Datenschutzhinweises endet nach „Ohne“. Tastaturansage jedes eingegebenen Buchstabens stört den Benutzer. NVDA über Beenden-Dialog geschlossen; kein erfolgreicher P1-Nachweis. Ursache der unvollständigen Ausgabe ungeklärt, kein gesicherter App-Fehler. |
 | P2 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
 | P3 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
 | P4 | nicht geprüft | Noch nicht angeleitet oder geprüft. |

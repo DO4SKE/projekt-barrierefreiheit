@@ -39,7 +39,7 @@ Theme-Auswahl wird ausschließlich lokal im Browser gespeichert. Kartenmittelpun
 
 ## Stand der HA-Abnahme
 
-0.1.0 wurde auf einer separaten AMD64-Testinstanz installiert und über Ingress/Seitenleiste geprüft. Zwei dabei gefundene Fehler (S6-Umgebung und Browserzoom bei Kartenfokus) sind im aktuellen Quellstand korrigiert. Elf automatisierte Tests bestehen. Die vollständige Geräte-/Screenreader- und Sicherheitsabnahme ist noch offen; Einzelheiten im TESTBERICHT.md.
+0.1.0 wurde auf einer separaten AMD64-Testinstanz installiert und über Ingress/Seitenleiste geprüft. Zwei dabei gefundene Fehler (S6-Umgebung und Browserzoom bei Kartenfokus) sind im aktuellen Quellstand korrigiert. Im aktuellen Quellstand bestehen 15 automatisierte Node-Tests; zusätzlicher realer Chromium-Fixturetest in CI. Die vollständige Geräte-/Screenreader- und Sicherheitsabnahme ist noch offen; Einzelheiten im TESTBERICHT.md.
 
 Repository: https://github.com/DO4SKE/projekt-barrierefreiheit
 
@@ -52,3 +52,5 @@ Nichtadmin-Nachtest: App-Nutzung und sichtbare Verwaltungsgrenzen bestanden. Ein
 Wiederaufnahmestand und abgeschlossenes Rolloutprotokoll: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Es wurde ausschließlich Version 0.1.0 bearbeitet.
 
 BusyBox-Sicherheitsbackport innerhalb 0.1.0 implementiert und binär geprüft: [Backport, Quellen und Wartung](docs/BUSYBOX-BACKPORT.md). Rohbefunde bleiben sichtbar; kein handlungsrelevanter bekannter Scanbefund nach exakter Einzelbewertung. Originaler Datumstest zeigt eine vorbestehende, nachgewiesen unveränderte Einschränkung. Sofortiger HA-Logout-Entzug bleibt offen: [Befundbewertung](docs/BEFUNDBEWERTUNG.md). Aktueller Installationsstand in DEVELOPMENT_STATUS.md.
+
+Aktuelle UI-Korrekturen innerhalb 0.1.0: [M9-01 und TB-01](docs/UI-KORREKTUREN-0.1.0.md). Fehlerregion unabhängig von Positionsmeldungen, defekte Kachelbilder ausgeblendet und wiederholte Datenschutzbeschreibung der Umschalttaste entfernt. Dieser neuere UI-Stand ist noch nicht auf HA installiert; manuelle Pixel-/TalkBack-Nachtests stehen nach späterer Übernahme aus. Frühere erfolgreiche HA-Rollouts betreffen den zuvor dokumentierten Stand.

@@ -108,3 +108,7 @@ Der erfolgreiche Image-Build setzt den geprüften Installations-/Inventarverglei
 | Abschluss | Projekt-App betriebsbereit auf Seitenleistenroute, Kartenabruf nach Neuladen aus; File Explorer bestätigt gestoppt, Autostart aus |
 
 Keine neuen Ports oder Rechte, kein HA-/Supervisor-Update, keine OSM-Schreibzugriffe und keine Version 0.2.0. Ingress-Logout-Verhalten und Geräte-/Screenreaderabnahme bleiben separat offen.
+
+## CI-Nachweis nach UI-Korrekturen M9-01 / TB-01
+
+[CI #14](https://github.com/DO4SKE/projekt-barrierefreiheit/actions/runs/48691725244) erfolgreich für 505c4e460f1b4aded5a79910ab8324fab2ca5ebf. 15 Node-Tests, echter Chromium-Fixturetest, AMD64-Build, BusyBox-Regression und Containergrenzen (UID 65534, fremder Peer trotz Headern 403) bestanden. Keine Konfigurations-/Docker-/Server-/Backportänderung und keine neuen Laufzeitabhängigkeiten. [Aktueller Scan](security/scan-ui-fixes.json): roh 0 kritisch / 1 hoch / 4 mittel; genaue bisherige Einzelbewertungen greifen weiterhin, keine handlungsrelevanten bekannten Scannerbefunde. [UI-Testnachweis](ui-fix-tests.json). Das eigenständige HA-Image wurde nicht verändert oder neu gescannt; Nachtests stehen nach späterer Übernahme aus.

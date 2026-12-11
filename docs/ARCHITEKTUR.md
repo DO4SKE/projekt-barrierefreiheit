@@ -61,3 +61,7 @@ Der Docker-Build aktualisiert den vorhandenen Alpine-3.24-Zweig vor Installation
 ## BusyBox-Backport 0.1.0
 
 Eine zusätzliche Docker-Baustufe kompiliert das vollständige gepinnte Alpine-Paket samt Sicherheits-Patch. Nur zuvor vorhandene Unterpakete werden ersetzt, Paketnamen/Appletliste und fremde Versionen verglichen. Temporäre Signierschlüssel bleiben außerhalb des Laufzeitimages; zusätzliche APK-Vertrauensschlüssel werden nach Verifikation entfernt. Vollständiges GPL-Quellarchiv und Provenienz verbleiben im Image. Exakter Originalversionsguard erzwingt Neubewertung bei Alpine-Updates. Einzelheiten und Bauabhängigkeiten: [BUSYBOX-BACKPORT.md](BUSYBOX-BACKPORT.md).
+
+## UI-Korrekturen aus realer Smartphone-/TalkBack-Prüfung
+
+Kachelfehler haben eine eigenständige persistente Live-Region vor der Karte, getrennt von Koordinaten-/Positionsausgaben. Ein Fehlertext je aktiver Abruf-Sitzung, keine automatische Wiederholung fehlerhafter Downloads. Entfernte Bilder können keine spätere Fehlermeldung auslösen. Datenschutztext bleibt im Lesefluss, ohne dauernde Beschreibungsverknüpfung an der Umschalttaste. Gründe, Regressionen und Grenzen: [UI-KORREKTUREN-0.1.0.md](UI-KORREKTUREN-0.1.0.md). Keine neue Laufzeitabhängigkeit oder HA-Berechtigung.
