@@ -229,3 +229,7 @@ Der erfolgreiche Image-Build setzt den geprüften Installations-/Inventarverglei
 | Abschluss | Projekt-App betriebsbereit auf Seitenleistenroute, Kartenabruf nach Neuladen aus; File Explorer bestätigt gestoppt, Autostart aus |
 
 Keine neuen Ports oder Rechte, kein HA-/Supervisor-Update, keine OSM-Schreibzugriffe und keine Version 0.2.0. Ingress-Logout-Verhalten und Geräte-/Screenreaderabnahme bleiben separat offen.
+
+## Smartphone-Benutzerprüfung – Durchlauf MOB-2026-12-11-01
+
+Google Pixel 9a / Android 17 / Google Chrome (Version unbekannt), Screenreader aus. Ergebnisse beruhen auf Benutzerberichten, keine fernbediente Smartphone-Prüfung. M1–M8 bestanden, einschließlich Anzeigegrößenprüfung nach Benutzerklarstellung; Systemdarstellung für den aktuell dunklen Systemzustand bestätigt. M9 nicht bestanden: Fehlende Kacheln zeigen Symbole nicht geladener Bilder, keine verständliche Karten-Textmeldung laut ausdrücklicher Benutzerklarstellung. Wiederherstellung nach erneuter Verbindung und Aktivierung funktioniert. Fehler-ID M9-01, Ursache/Korrektur/Nachtest offen. Screenshot im Chat bestätigt defekte Bildsymbole; wegen privater Instanzadresse nicht veröffentlicht. Detailprotokoll in [SELBSTTEST.md](docs/SELBSTTEST.md). Screenreader-/Tabletprüfungen bleiben offen; keine vollständige Abnahme.

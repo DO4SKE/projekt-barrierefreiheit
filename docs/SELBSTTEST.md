@@ -132,3 +132,69 @@ Die Rasterkarte bietet in 0.1.0 noch keine per Screenreader abfragbare Ortsliste
 Das bekannte Ingress-Abmeldeverhalten bleibt ein separater offener Sicherheitsbefund: Eine bereits gültige direkte Ingress-Sitzung wurde durch HA-Abmeldung nicht sofort beendet. Nichtadmin-App-Nutzung und sichtbare Verwaltungsroutensperren sind bereits geprüft und müssen für diese Checkliste nicht wiederholt werden. Weitere technische Nachweisgrenzen sind der vollständige Offline-Neustart mit verständlichem Fehlerverhalten, eine reale Browserspeichersperre und direkt aus HA erhobene Image-/Paket-/Prozessnachweise. Daraus entsteht keine Verpflichtung zu Offline-Karten oder neuen Berechtigungen.
 
 Details: [Abnahmecheckliste](ABNAHME.md), [Nichtadmin-Test](NICHTADMIN-TEST.md), [Testbericht](../TESTBERICHT.md) und [aktueller Entwicklungsstatus](../DEVELOPMENT_STATUS.md). Fehler vor einer vollständigen Abnahme bewerten und beheben. Erfolgreiche Selbsttests allein bedeuten noch keine uneingeschränkte Sicherheits- oder Barrierefreiheitsfreigabe. Weitere Funktionsphasen bleiben bis zur erfolgreichen Abnahme und erneutem Entwicklungsauftrag ausgesetzt.
+
+## Protokollierter Durchlauf MOB-2026-12-11-01
+
+Geführter Smartphone-Test: M1 bis M8 laut Benutzerbericht bestanden. Testumgebung ergänzt; Chrome-Version unbekannt. M6 nach Benutzerklarstellung einschließlich Anzeigegröße geprüft und bestanden; kein Nachtest offen. M7 für aktuell dunkles Smartphone-Systemdesign bestätigt. M9 als Fehler M9-01 dokumentiert: defekte Bildsymbole statt verständlicher App-Fehlermeldung; Wiederherstellung erfolgreich. Die leere allgemeine Vorlage oben bleibt unverändert.
+
+### Testumgebung
+
+| Angabe | Eintrag |
+| --- | --- |
+| Durchlauf-ID | MOB-2026-12-11-01 |
+| Datum / Uhrzeit | Beginn 11.12.2026; tatsächliche Testuhrzeit noch unbekannt |
+| Projektversion / Quellstand | 0.1.0 laut bestätigter Anzeige; konkreter Quellstand unbekannt |
+| Gerät / Modell | Google Pixel 9a |
+| Betriebssystem / Version | Android 17 (Benutzerangabe) |
+| Browser oder HA-App / Version | Google Chrome; Version unbekannt |
+| Screenreader / Modus | aus (Benutzerangabe) |
+| Schriftgröße / Browservergrößerung | Systemschrift auf größter Stufe geprüft; dabei nur Adresszeile sichtbar größer. Benutzer stellt anschließend klar, dass auch die separate Anzeigegröße mit vergrößerter Ansicht bereits geprüft wurde; Lesbarkeit und Erreichbarkeit in Hoch-/Querformat bestätigt. Ursprüngliche Größe laut vorheriger Rückmeldung wiederhergestellt. Genaue Anzeigegrößenstufe nicht angegeben. |
+| Kontrastdesign / Erscheinungsbild | Hell/Dunkel in der Anwendung geprüft; Dunkel nach Neuladen erhalten. HA-Benutzereinstellung laut Benutzer standardmäßig Dunkel. Smartphone nach Benutzerkontrolle auf „Dunkles Design“ eingestellt. Systemdarstellung der Anwendung ebenfalls dunkel; Abgleich für diese aktuelle Einstellung bestätigt. Automatischer Wechsel bei Änderung des Systemdesigns nicht separat geprüft. |
+| Ausrichtung | Hoch- und Querformat geprüft (M2, Benutzerbericht) |
+
+### Ergebnisse
+
+| ID | Ergebnis | Beobachtung / Fehler-ID / Grund |
+| --- | --- | --- |
+| M1 | bestanden | Benutzer bestätigt: Projektname, Version 0.1.0 und Hinweise lesbar; „OSM-Karte laden“ erreichbar; Karte vor Aktivierung leer. |
+| M2 | bestanden | Benutzer bestätigt: Im Hoch- und Querformat alles lesbar und erreichbar; keine Überlappungen oder abgeschnittenen Inhalte. |
+| M3 | bestanden | Benutzer bestätigt: Außerhalb der Kartenfläche zuverlässiges Scrollen nach oben und unten im Hoch- und Querformat, ohne Festhängen. |
+| M4 | bestanden | Benutzer bestätigt: Nach Antippen von „OSM-Karte laden“ erscheinen Kartenkacheln mit Straßen und Ortsnamen. Karte bleibt für M5 aktiviert. |
+| M5 | bestanden | Benutzer bestätigt: Karte mit einem Finger verschiebbar; alle Richtungsschaltflächen und +/− funktionieren zuverlässig. |
+| M6 | bestanden | Benutzer stellt ausdrücklich klar: Auch die Anzeigegröße wurde bereits geprüft, nachdem die Unterscheidung zur Schriftgröße erkannt wurde. Zuvor gemeldetes Ergebnis „Alles erfüllt“ mit lesbaren und erreichbaren Inhalten im Hoch-/Querformat entsprechend ergänzt. Kein weiterer M6-Nachtest nötig. Genaue Anzeigegrößenstufe nicht angegeben. |
+| M7 | bestanden | Hell/Dunkel funktionieren; Dunkel nach Neuladen erhalten. Benutzer bestätigt nach Kontrolle „Dunkles Design“ am Smartphone; zuvor gemeldete dunkle Systemdarstellung der Anwendung passt dazu. Bestanden für diesen aktuellen Systemzustand, kein Nachweis eines automatischen Wechsels zwischen beiden Systemdesigns. |
+| M8 | bestanden | Benutzer bestätigt: Nach „Kartenabruf beenden“ wird die Karte leer; nach erneutem „OSM-Karte laden“ erscheinen die Kacheln wieder. |
+| M9 | Fehler | M9-01: Benutzer meldet bei fehlenden Kacheln blattähnliche Symbole und stellt ausdrücklich klar, dass keine Textmeldung der Kartenanwendung erschien. Screenshot bestätigt Symbole nicht geladener Bilder; sichtbarer HA-Verbindungshinweis ist keine Kartenfehlermeldung. Nach Wiederherstellung der Verbindung und erneuter Aktivierung laden die Kacheln wieder. |
+| P1 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P2 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P3 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P4 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P5 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P6 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P7 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P8 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| S1 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| S2 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| S3 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| S4 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| S5 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| K1 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+
+### Zusammenfassung
+
+- Bestanden / Fehler / nicht geprüft: **8 / 1 / 14**.
+- Offener Fehler: M9-01 (verständliche Kartenfehlermeldung fehlt im beobachteten Smartphone-Ablauf); Wiederherstellung bestanden. Keine weitere M9-Ergebnisrückfrage erforderlich. Nächster Abschnitt: Screenreader, verfügbare Kombination noch abzustimmen. Chrome-Version unbekannt.
+- Keine Screenshots, privaten Netzwerkadressen oder Standortdaten erforderlich.
+
+### Fehler M9-01 – Fehlende verständliche Kartenfehlermeldung
+
+- **Prüfschritt / Durchlauf:** M9 / MOB-2026-12-11-01.
+- **Umgebung:** Google Pixel 9a, Android 17, Chrome (Version unbekannt), Screenreader aus.
+- **Bedienfolge:** Bereits geladene App offen lassen, Verbindung unterbrechen und Karte zu fehlenden Kacheln verschieben; anschließend Verbindung wiederherstellen und Kartenabruf aus-/einschalten.
+- **Erwartung:** Verständliche Textmeldung der Kartenanwendung bei fehlgeschlagenem Kachelabruf.
+- **Beobachtung:** Stattdessen blattähnliche Symbole nicht geladener Bilder in den Kacheln. Benutzer stellt ausdrücklich klar: keine entsprechende Textmeldung. Screenshot zeigt defekte Bildsymbole sowie gesonderte Browser-/HA-Verbindungshinweise. Die Verbindungshinweise ersetzen keine verständliche Kartenfehlermeldung.
+- **Wiederherstellung:** Benutzer bestätigt erfolgreiche Kachelanzeige nach erneuter Verbindung und Aktivierung.
+- **Auswirkung:** Fehlender verständlicher Hinweis auf den Kachelausfall; M9 insgesamt nicht bestanden.
+- **Nachweis:** Benutzerbericht und im Chat bereitgestellter Screenshot. Screenshot wegen enthaltener privater Instanzadresse nicht ins Repository übernommen.
+- **Reproduzierbarkeit / Ursache:** Ein Benutzerablauf dokumentiert; Ursache noch zu untersuchen.
+- **Korrektur / Nachtest:** offen.
