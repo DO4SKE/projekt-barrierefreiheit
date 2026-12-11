@@ -1,6 +1,6 @@
 # Testbericht – Projekt Barrierefreiheit 0.1.0
 
-Prüfzeitraum: 10.–11.12.2026. **Aktueller Quellstand: 15 automatisierte Node-Tests und echter Chromium-Fixturetest in CI bestanden. Neue UI-Korrekturen M9-01/TB-01 noch nicht auf HA installiert. Historischer HA-Stand: Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
+Prüfzeitraum: 10.–11.12.2026. **Aktueller Quellstand: 15 automatisierte Node-Tests und echter Chromium-Fixturetest in CI bestanden. UI-Korrekturen M9-01/TB-01 auf HA installiert und am 11.12.2026 nachgetestet (Details am Dateiende). Historischer HA-Stand: Installation, AMD64-Build, Start, Neustart und Ingress auf der bereitgestellten Testinstanz erfolgreich. Die vollständige Barrierefreiheits- und Geräteabnahme bleibt offen.** Keine weitere Entwicklungsphase begonnen.
 
 Aktueller Zusatzstand: BusyBox-Backport 1.37.0-r32001 in CI und auf der HA-Testinstanz erfolgreich gebaut und nachgetestet (11.12.2026 00:47:11 Europe/Berlin). Einzelheiten und der ausdrücklich vorbestehende Datumstestfehler stehen in den abschließenden Backport-Abschnitten.
 
@@ -267,4 +267,22 @@ Code `505c4e460f1b4aded5a79910ab8324fab2ca5ebf`; [CI #14 erfolgreich](https://gi
 
 [Maschinenlesbarer Testnachweis](docs/ui-fix-tests.json), [aktueller Image-Scan](docs/security/scan-ui-fixes.json), [technische Entscheidungen](docs/UI-KORREKTUREN-0.1.0.md). Der erste neue Browser-CI #13 scheiterte am zu weit gefassten DNS-Testfilter; #14 enthält die explizite Loopbackausnahme. Lokaler Windows-Headless-Start war durch die Ausführungsumgebung blockiert; der bestandene Browsernachweis stammt aus CI. Keine Sandbox-Abschaltung und keine neue Laufzeitabhängigkeit.
 
-Keine neuen UI-Dateien auf HA übertragen und kein Neubau auf der Testinstanz ausgelöst. Die ursprünglichen negativen Smartphone-/TalkBack-Ergebnisse bleiben gültige historische Befunde; M9/S5 erst nach späterer bewusster Übernahme und tatsächlichem Endgerätenachtest als abgenommen bewerten. Browser-DOM-Prüfung beweist keine tatsächliche Sprachausgabe einer bestimmten TalkBack-Version. P1 bleibt separat unterbrochen; NVDA nicht gestartet. Keine zusätzliche Port-/Rechtefreigabe und kein Beginn von 0.2.0.
+Stand beim Abschluss des damaligen reinen Codeauftrags: Keine neuen UI-Dateien auf HA übertragen und kein Neubau auf der Testinstanz ausgelöst. Der nachfolgende autorisierte Rollout ist unten dokumentiert. Die ursprünglichen negativen Smartphone-/TalkBack-Ergebnisse bleiben gültige historische Befunde; M9/S5 erst nach späterer bewusster Übernahme und tatsächlichem Endgerätenachtest als abgenommen bewerten. Browser-DOM-Prüfung beweist keine tatsächliche Sprachausgabe einer bestimmten TalkBack-Version. P1 bleibt separat unterbrochen; NVDA nicht gestartet. Keine zusätzliche Port-/Rechtefreigabe und kein Beginn von 0.2.0.
+
+## UI-Rollout und Desktop-Nachtest – 11.12.2026
+
+Ausdrücklich autorisierter Rollout des in CI #14 geprüften Codes **505c4e460f1b4aded5a79910ab8324fab2ca5ebf**, weiterhin Version **0.1.0**. Über den vorhandenen File Explorer und ausschließlich Ingress den vollständigen App-Ordner übertragen: 15 Dateien sowie app/backport/public jeweils als Completed angezeigt. Supervisor bestätigt frischen AMD64-Build ab **02:52:34** und erfolgreichen Neubau am **11.12.2026 02:52:37 Europe/Berlin**. Startprotokoll enthält „Projekt Barrierefreiheit: Webserver gestartet.“; neue Oberfläche über die HA-Seitenleiste/Ingress nach vollständigem Browser-Neuladen erreichbar.
+
+| Prüfung über Windows/Chrome | Tatsächliches Ergebnis |
+| --- | --- |
+| Start/Version/Datenschutz | 0.1.0; Karte zunächst leer, Datenschutztext weiterhin vor der Aktivierung sichtbar und im Accessibility-Baum vorhanden |
+| Aktivieren/Bedienen | Sichtbare OSM-Kacheln mit Straßen/Ortsnamen; Zoom 6 → 7, Ostverschiebung 10.4515° → 11.5501° erfolgreich |
+| M9-01 gezielt | Nur diesen Tab über DevTools Network Offline geschaltet, Cache vorübergehend deaktiviert; Abruf beendet/erneut aktiviert. Eigene verständliche deutsche Fehlermeldung samt Wiederherstellungshinweis sichtbar vor der Karte, als Status im Accessibility-Baum |
+| Fehlerbeständigkeit | Hinweis nach weiterem Zoom und Ostverschiebung sowie über mehrere Beobachtungen deutlich länger als 600 ms weiterhin sichtbar; Karte ohne defekte Bildsymbole. Kein vollständiger Offline-Seitenneustart durchgeführt |
+| Wiederherstellung | Keine Drosselung/Online zurückgesetzt, Cacheeinstellung wiederhergestellt, DevTools geschlossen. Beenden leert Fehlerhinweis und Karte; erneutes Aktivieren lädt Kacheln wieder ohne Fehlermeldung |
+| TB-01 Struktur | Aktualisierte Schaltfläche als Ein-/Aus-Button mit jeweils passendem Aktionsnamen im Accessibility-Baum; keine Datenschutzbeschreibung am Button. Datenschutztext separat erhalten. Keine echte TalkBack-/NVDA-Sprachausgabe in diesem Nachtest |
+| Themes/Neuladen | Hell und Dunkel sichtbar wirksam; Dunkel nach Neuladen erhalten. Kartenabruf nach Neuladen wieder aus |
+| Laufzeitkonfiguration | HA meldet „Diese App hat keine Konfigurationsoptionen.“; keine zusätzlichen Ports oder Rechte eingerichtet |
+| Aufräumen | File Explorer bestätigt Gestoppt, Autostart/Watchdog aus; Projekt-App funktionsfähig mit deaktiviertem Kartenabruf hinterlassen. NVDA nicht gestartet |
+
+Der gezielte Browser-Nachtest für M9-01 ist bestanden. Der strukturelle TB-01-Nachtest ist bestanden; tatsächliche TalkBack-Ansagen bleiben auf dem Pixel nachzutesten. Historische negative Smartphone-/TalkBack-Ergebnisse werden nicht nachträglich überschrieben. Keine Gleichsetzung der CI-Imagewerte mit dem nicht direkt ausgelesenen HA-Imageinventar. Ingress-Abmeldegrenze, P1–P8, K1 und sonstige bereits dokumentierte Geräte-/Abnahmegrenzen bleiben bestehen. Keine Version 0.2.0 begonnen.

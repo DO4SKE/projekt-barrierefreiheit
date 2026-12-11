@@ -83,4 +83,4 @@ Der BusyBox-Backport wurde am 11.12.2026 auf der isolierten AMD64-Testinstanz er
 
 ## UI-Korrekturen M9-01 und TB-01
 
-Der Quellstand enthält innerhalb 0.1.0 weitere UI-Korrekturen: [Beschreibung](docs/UI-KORREKTUREN-0.1.0.md). Sie wurden mit diesem Entwicklungsauftrag nicht auf HA installiert. Eine spätere Übernahme benötigt den aktualisierten App-Ordner und einen expliziten Neubau, danach Pixel-/TalkBack-Nachtests für M9/S5. Keine zusätzlichen Ports oder Rechte erforderlich. Den vorherigen erfolgreichen BusyBox-Rollout nicht mit diesem noch nicht installierten UI-Stand verwechseln.
+Der Quellstand enthält innerhalb 0.1.0 weitere UI-Korrekturen: [Beschreibung](docs/UI-KORREKTUREN-0.1.0.md). Sie wurden auf ausdrücklichen Folgeauftrag auf der isolierten Testinstanz installiert: vollständigen App-Ordner mit 15 Dateien übertragen, Neu aufbauen; Supervisor-Erfolg am 11.12.2026 02:52:37 Europe/Berlin. Desktop-Nachtest einschließlich Kachelausfall und Wiederherstellung bestanden, File Explorer danach gestoppt. Kein erneuter Neubau auf dieser Testinstanz nötig. Pixel-/TalkBack-Nachtests für M9/S5 bleiben offen. Keine zusätzlichen Ports oder Rechte erforderlich.

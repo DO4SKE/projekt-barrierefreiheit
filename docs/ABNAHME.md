@@ -44,13 +44,14 @@ Details: [Sicherheitsprüfung](SICHERHEITSPRUEFUNG.md) und [Nichtadmin-Test](NIC
 ## Benutzerprüfungen auf Google Pixel 9a
 
 - [x] M1–M8 mit Android 17 / Chrome laut Benutzer geprüft und bestanden, einschließlich Anzeigegröße.
-- [ ] M9-01: verständliche Textmeldung im Quellstand korrigiert, tatsächlicher Pixel-Nachtest nach späterer Übernahme offen; Wiederherstellung funktioniert.
+- [ ] M9-01: verständliche Textmeldung im Quellstand korrigiert, tatsächlicher Pixel-Nachtest nach erfolgter Installation offen; Wiederherstellung funktioniert.
 - [x] TalkBack S1–S4 laut Benutzer geprüft und funktional bestanden.
-- [ ] S5 / TB-01: Darstellung und Bedienung auch bei vergrößerter Anzeige bestanden; Verknüpfung für unnötige Wiederholungsansage im Quellstand entfernt; TalkBack-Nachtest nach späterer Übernahme offen. Keine weiteren Ansageprobleme gemeldet.
+- [ ] S5 / TB-01: Darstellung und Bedienung auch bei vergrößerter Anzeige bestanden; Verknüpfung für unnötige Wiederholungsansage im Quellstand entfernt; TalkBack-Nachtest nach erfolgter Installation offen. Keine weiteren Ansageprobleme gemeldet.
 - [ ] P1–P8 mit PC-Screenreader: NVDA temporär eingerichtet, P1 wegen unvollständiger Ansage/Bedienungsschwierigkeiten unterbrochen, NVDA wieder beendet; Ursache offen.
 - [ ] K1 mit echtem Betriebssystem-Kontrastdesign. Tablet/weitere Plattformen bleiben separat ungeprüft.
 
 Benutzerprotokolle: [SELBSTTEST.md](SELBSTTEST.md). Diese Ergebnisse gelten für die dokumentierte Kombination; keine automatische Übertragung auf andere Geräte/Hilfsmittel.
 
 - [x] M9-01/TB-01 im Quellstand 0.1.0 korrigiert und mit 15 Node-Tests sowie zwölf realen Chromium-Prüfungen in CI #14 geprüft; AMD64-/Container-/Scannachweise bestanden.
-- [ ] Diesen UI-Stand später bewusst auf HA übernehmen und M9/S5 auf Pixel/TalkBack nachtesten; keine automatische Übernahme erfolgt.
+- [x] UI-Stand auf ausdrücklichen Auftrag auf HA installiert (11.12.2026 02:52:37 Europe/Berlin), Desktop-Kachelausfall/Wiederherstellung und Umschalterstruktur geprüft; File Explorer gestoppt, keine zusätzlichen Ports/Rechte.
+- [ ] M9/S5 auf Pixel/TalkBack mit dem installierten UI-Stand nachtesten.
