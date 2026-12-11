@@ -62,7 +62,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 try{
  const browser=process.env.CHROME_BIN||'google-chrome';
  const env={...process.env};for(const key of Object.keys(env))if(/proxy/i.test(key))delete env[key];
- const child=spawn(browser,['--headless','--disable-gpu','--disable-background-networking','--disable-component-update','--disable-sync','--no-first-run','--no-default-browser-check','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost','--user-data-dir='+profile,'--dump-dom','--virtual-time-budget=12000',`http://127.0.0.1:${server.address().port}/browser-regression.html`],{env,windowsHide:true});
+ const child=spawn(browser,['--headless','--disable-gpu','--disable-background-networking','--disable-component-update','--disable-sync','--no-first-run','--no-default-browser-check','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost','--user-data-dir='+profile,'--dump-dom','--virtual-time-budget=12000',`http://127.0.0.1:${server.address().port}/browser-regression.html`],{env,windowsHide:true});
  let output='',errors='';child.stdout.on('data',b=>output+=b);child.stderr.on('data',b=>errors+=b);
  const timeout=setTimeout(()=>child.kill(),45000);
  let code;try{code=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('close',resolve);});}finally{clearTimeout(timeout);}
