@@ -29,7 +29,7 @@ export class MapView {
   if(this.enabled){
    const tiles=visibleTiles(this.center,this.z,this.el.clientWidth,this.el.clientHeight), wanted=new Set(tiles.map(t=>t.key));
    for(const img of this.el.querySelectorAll('img')) if(!wanted.has(img.dataset.key))img.remove();
-   for(const tile of tiles){let img=[...this.el.querySelectorAll('img')].find(i=>i.dataset.key===tile.key);if(!img){img=document.createElement('img');img.alt='';img.draggable=false;img.dataset.key=tile.key;img.width=256;img.height=256;img.addEventListener('error',()=>this.onError());img.src=this.url.replace('{z}',this.z).replace('{x}',tile.x).replace('{y}',tile.y);this.el.append(img);}img.style.left=tile.left+'px';img.style.top=tile.top+'px';}
+   for(const tile of tiles){let img=[...this.el.querySelectorAll('img')].find(i=>i.dataset.key===tile.key);if(!img){img=document.createElement('img');img.alt='';img.draggable=false;img.dataset.key=tile.key;img.width=256;img.height=256;img.addEventListener('error',()=>{if(!this.enabled||img.parentNode!==this.el)return;img.hidden=true;this.onError();});this.el.append(img);img.src=this.url.replace('{z}',this.z).replace('{x}',tile.x).replace('{y}',tile.y);}img.style.left=tile.left+'px';img.style.top=tile.top+'px';}
   } else this.el.replaceChildren();
   this.onChange(this.center,this.z);
  }

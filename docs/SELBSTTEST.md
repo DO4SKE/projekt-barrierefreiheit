@@ -239,3 +239,47 @@ Eigener Durchlauf für die geänderte Hilfsmittelkombination; die vorherigen Sma
 - **Wortlaut / Reproduzierbarkeit:** Nicht separat wörtlich aufgezeichnet; ein Benutzerbericht. Keine erneute Wiedergabe durch den Benutzer nötig, um den Befund zu erfassen.
 - **Quellprüfung:** Die Aktivierungsschaltfläche verweist in beiden Zuständen mit aria-describedby auf den Datenschutzhinweis. Das ist ein möglicher Zusammenhang, noch kein durch einen TalkBack-Nachtest bestätigter Ursachenbeweis.
 - **Korrektur / Nachtest:** offen; Produktcode unverändert.
+
+## Protokollierter Durchlauf PC-2026-12-11-01
+
+Benutzer bestätigt: NVDA läuft und spricht. Das bestätigt die Sprachausgabe, noch kein Ergebnis für P1. Eigener PC-/NVDA-Durchlauf, getrennt von Smartphone und TalkBack.
+
+### Testumgebung
+
+| Angabe | Eintrag |
+| --- | --- |
+| Durchlauf-ID | PC-2026-12-11-01 |
+| Datum / Uhrzeit | Beginn 11.12.2026; genaue Testuhrzeit unbekannt |
+| Projektversion / Quellstand | Testversion 0.1.0 vorgesehen; PC-Anzeige noch zu bestätigen |
+| Gerät / Betriebssystem | PC / Windows; Modell und Windows-Version nicht angegeben |
+| Browser / Version | Google Chrome (Benutzerbestätigung); Version unbekannt |
+| Screenreader / Version | NVDA läuft und spricht laut Benutzer; konkrete Version noch nicht bestätigt. Offizielle Downloadseite zeigte bei Vorbereitung 2026.3.2. |
+| Ausführungsart / NVDA-Taste | Laufende temporäre nvda_noUIAccess-Version in Temp-Pfad beobachtet. NVDA-Tastaturansicht direkt geprüft: Desktoplayout; Feststelltaste, Nummernblock-Einfügen und Einfügen aktiviert. Ohne Einstellungsänderung geschlossen. |
+| Schriftgröße / Kontrast / Zoom | nicht angegeben |
+
+### Ergebnisse
+
+| ID | Ergebnis | Beobachtung / Fehler-ID / Grund |
+| --- | --- | --- |
+| P1 | nicht geprüft | Prüfung unterbrochen, nicht bestanden bestätigt: Benutzer verneint auch nach direkt ausgelöstem fortlaufendem Vorlesen die vollständige Ausgabe. Letzte genaue Teilansage des Datenschutzhinweises endet nach „Ohne“. Tastaturansage jedes eingegebenen Buchstabens stört den Benutzer. NVDA über Beenden-Dialog geschlossen; kein erfolgreicher P1-Nachweis. Ursache der unvollständigen Ausgabe ungeklärt, kein gesicherter App-Fehler. |
+| P2 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P3 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P4 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P5 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P6 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P7 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+| P8 | nicht geprüft | Noch nicht angeleitet oder geprüft. |
+
+### Zusammenfassung
+
+- PC-Abschnitt: **0 bestanden / 0 Fehler / 8 nicht geprüft**.
+- PC-Prüfung vorerst unterbrochen. NVDA beendet (Aktion „Beenden“ bestätigt, Dialog anschließend geschlossen). Keine weiteren NVDA-Versuche oder erneutes Einschalten ohne erneuten Benutzerwunsch. P1 bleibt offen; P2–P8 nicht begonnen.
+- Bisherige Befunde M9-01 und TB-01 bleiben offen; keine bestandenen PC-Tests vorwegnehmen.
+
+### Abbruch der NVDA-Sitzung
+
+Benutzer bestätigt ausdrücklich, dass auch der direkt ausgelöste Vorleseablauf nicht vollständig funktioniert, und meldet störende Ansage jedes eingegebenen Buchstabens. Daraufhin NVDA über Einfügen+Q geöffneten Beenden-Dialog mit ausgewählter Aktion „Beenden“ bestätigt; Dialog anschließend nicht mehr vorhanden. Keine Einstellungen verändert, keine erfolgreiche P1-Ausgabe behauptet. Weitere PC-Prüfungen ausgesetzt; Benutzer nicht erneut mit denselben Tastentests belasten.
+
+## Quellkorrekturen M9-01 / TB-01 – Nachtest ausstehend
+
+Beide Befunde im neuen Quellstand innerhalb 0.1.0 bearbeitet; automatisierte Regressionen ergänzt. [Technische Änderungen und Nachweise](UI-KORREKTUREN-0.1.0.md). Die installierte HA-App ist unverändert. Die oben protokollierten Ergebnisse bleiben historisch gültig; M9-01 und S5/TB-01 erst nach späterer Übernahme und tatsächlichem Pixel-/TalkBack-Nachtest als abgenommen bewerten. NVDA bleibt ausgeschaltet, P1 offen.

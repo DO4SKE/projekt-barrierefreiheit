@@ -19,3 +19,7 @@
 - Technische Klartext-Fehlermeldungen bleiben auch bei durch Ingress entfernter charset-Angabe lesbar.
 
 - Gezielter BusyBox-Quellbackport für CVE-2025-60876 auf das vollständige Alpine-1.37.0-r32-Rezept, eigene APK-Revision r32001; Binärregression gegen verwundbare Referenz, GPL-Quellarchiv und Inventarvergleich ergänzt. Prüf-/Installationsstand siehe DEVELOPMENT_STATUS.md.
+
+- M9-01: dauerhafte separate Kachelfehlermeldung vor der Karte, defekte Kachelbilder ausgeblendet, keine Meldungswiederholung je Kachel; veraltete Bildereignisse ignoriert und Neustart setzt Fehler zurück.
+- TB-01: redundante Datenschutzbeschreibung von Umschalttaste entfernt; Datenschutzhinweis im Lesefluss erhalten, initialer Umschaltzustand und Kartenbezug ausgezeichnet.
+- Vier neue Node-Regressionen (15 Tests insgesamt) und echter Headless-Chromium-Test mit ausschließlich lokalen Bildfixtures; Ausführungs-/Nachteststand in DEVELOPMENT_STATUS.md. Keine HA-Installation dieses Korrekturstands.

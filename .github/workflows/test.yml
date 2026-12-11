@@ -14,6 +14,8 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node --test tests/*.test.mjs
+      - name: Reale Chromium-Regression ohne externe Kartenabrufe
+        run: node scripts/browser-regression.mjs
       - name: Ungepatchte AMD64-Referenz und Regression
         run: |
           docker build --platform linux/amd64 --target runtime-base -t barrierefreiheit:baseline app

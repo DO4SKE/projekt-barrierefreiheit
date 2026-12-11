@@ -2,11 +2,11 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projekt Barrierefreiheit</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
 <body><a class="skip" href="#controls">Zur Kartenbedienung</a><header><h1 id="name">Projekt Barrierefreiheit</h1><p id="version">Version 0.1.0</p></header>
 <main><p data-i18n="intro"></p><section aria-labelledby="map-title"><h2 id="map-title">Karte</h2>
-<p id="privacy" data-i18n="privacy"></p><button id="enable" aria-describedby="privacy" disabled>OSM-Karte laden</button>
+<p id="privacy" data-i18n="privacy"></p><button id="enable" aria-controls="map" aria-pressed="false" disabled>OSM-Karte laden</button>
 <div id="controls" tabindex="-1"><label for="theme">Erscheinungsbild</label> <select id="theme"><option value="auto">System</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
 <button id="in" aria-label="Karte vergrößern">+</button><button id="out" aria-label="Karte verkleinern">−</button>
 <button data-pan="0,-100">Norden</button><button data-pan="0,100">Süden</button><button data-pan="-100,0">Westen</button><button data-pan="100,0">Osten</button></div>
-<p id="help" data-i18n="help"></p><div id="map" role="region" aria-label="Interaktive Karte" aria-describedby="help" tabindex="0"></div>
+<p id="help" data-i18n="help"></p><p id="tile-error" role="status" aria-live="polite" aria-atomic="true"></p><div id="map" role="region" aria-label="Interaktive Karte" aria-describedby="help" tabindex="0"></div>
 <p class="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> · ODbL · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Kartenfehler melden</a></p>
 <output id="position" aria-label="Kartenmittelpunkt und Zoom"></output><p id="status" role="status" aria-live="polite">Anwendung wird geladen.</p></section>
 <noscript>Für die interaktive Karte ist JavaScript erforderlich.</noscript></main><footer>Version 0.1.0 · Testversion · Keine OSM-Bearbeitung</footer></body></html>
