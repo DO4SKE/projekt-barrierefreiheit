@@ -27,7 +27,7 @@ Interaktive OSM-Rasterkarte, Verschieben per Ziehen, Pfeiltasten oder Schaltflä
 - app/public/: Browseroberfläche, Projektion und Kartenkomponente, Einstellungen, deutsche Sprachressource.
 - tests/: automatisierte Unit-, HTTP- und UI-Strukturtests ohne externe Netzwerkzugriffe.
 - .github/workflows/: Tests, AMD64-Build und Container-Sperrtest in CI.
-- docs/: Architektur, Abhängigkeiten, Quellen und Abnahmecheckliste.
+- docs/: Architektur, Abhängigkeiten, Quellen und Abnahmecheckliste; [Konzept Bereiche mit Angaben](docs/ZONENKONZEPT.md) (noch nicht umgesetzt).
 
 [Lastenheft](LASTENHEFT.md) · [Roadmap](ROADMAP.md) · [Änderungen](CHANGELOG.md) · [Testbericht](TESTBERICHT.md) · [Entwicklungsregeln](AGENTS.md)
 

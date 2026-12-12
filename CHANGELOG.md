@@ -1,5 +1,46 @@
 # Änderungen
 
+## 0.3.0 – Nutzermeldungen (nicht ausgerollt)
+
+- Neuer Meldedienst in services/meldungen (Node, PostgreSQL, nur intern erreichbar): Angaben annehmen, freigegebene ausliefern, Admin-Schnittstelle.
+- Freigabe automatisch ab drei verschiedenen Meldern mit gleicher Angabe ohne Widerspruch, sonst durch Admin.
+- Karte: Doppelklick ab Zoomstufe 17 öffnet Angabe (darunter Hinweis statt stiller Ablehnung); „Mein Standort“ für Smartphones; freigegebene Nutzerangaben erscheinen in der Liste und auf der Karte.
+- Meldefunktion nur mit MELDE_URL aktiv. Die IP-Adresse wird nicht gespeichert.
+- Datenbankzugriff in Adapter getrennt: SQLite (Test, läuft), PostgreSQL (Betrieb, noch ungetestet), MariaDB später.
+- End-to-End geprüft: Doppelklick, Formular, Versand bis in die Datenbank (SQLite).
+
+## 0.2.0 – Zonen und Mausrad (nicht ausgerollt)
+
+- Orte mit Angabe zur Rollstuhlnutzung (OSM-Tag wheelchair) im sichtbaren Ausschnitt, ab Zoomstufe 14, als Markierung und als Liste mit Link zu OpenStreetMap. Orte ohne Angabe werden nicht angezeigt.
+- Vier Zustände: vorhanden, eingeschränkt, nicht vorhanden, unbekannt; Markierungen unterscheiden sich in Form, nicht nur in Farbe.
+- Overpass-Adresse in app/public/settings.json (overpassUrl). Die Browser-Freigabe in app/server.mjs (connect-src) muss zur gewählten Adresse passen.
+- Mausrad zoomt bei geladener Karte; Strg+Rad bleibt beim Browser.
+- Server liefert zones.mjs aus (war anfangs vergessen und in Tests gefunden).
+- Fehler behoben: Verschob man die Karte während einer langsamen Abfrage, blieb der Hinweis „länger als 5 Sekunden“ bis zum Ende stehen. Jede Anfrage hat jetzt eigenen Status; nach 45 Sekunden erscheint „Orte konnten nicht geladen werden“ mit Knopf „Erneut laden“.
+- Logo (Figur mit ausgestreckten Armen auf dunkelgrünem Grund) als Favicon: favicon.svg, favicon-32.png, apple-touch-icon.png.
+- Kreuzfeld „Verschieben“ (Norden, Süden, Westen, Osten) entfernt. Verschieben geht weiter per Ziehen, Pfeiltasten und Mausrad.
+- Zoom-Tasten + und − als Overlay oben rechts auf der Karte (44 Pixel); Startansicht bleibt in der Bedienung.
+- Ampelfarben für Orte: grün vorhanden (Kreis), gelb eingeschränkt (abgerundetes Quadrat), rot nicht vorhanden (Quadrat), grau unbekannt (gestrichelt); Legende unter der Liste.
+- Hilfetext unter der Bedienung nur noch für Screenreader; die Karte verweist weiter darauf.
+- Orte: nach 5 Sekunden Hinweis mit „Erneut laden“, Karte bleibt nutzbar; bereits geladene Ausschnitte kommen aus dem Speicher. Eine Garantie von 5 Sekunden gibt es mit dem öffentlichen Overpass-Dienst nicht.
+- Layout neu: Bedienung links, Karte rechts (untereinander auf schmalen Geräten), Kopfzeile mit Versionsabzeichen; Hauptaktion gefüllt, aktiver Zustand deutlich abgesetzt; Ruhe bei reduzierter Bewegung. Hell und Dunkel mit geprüftem Kontrast.
+- Vorherige Gestaltung: sachliche Typografie, Bedienleiste in Gruppen (Farben, Zoom und Startansicht, Verschieben als Kreuzfeld), eine klare Hauptaktion, ruhige Flächen ohne Schatten; Hell und Dunkel mit geprüftem Kontrast.
+- Orte laden zu Ende, auch wenn die Karte weiterbewegt wird; nur die zuletzt gewünschte Ansicht zählt. Zeitlimit 45 Sekunden, Sperrmeldungen von Overpass werden als Fehler gezeigt.
+- Version 0.2.0 in package.json, settings.json, config.yaml, Dockerfile, DOCS.md.
+
+
+## 0.1.0 – Textüberarbeitung (nicht ausgerollt)
+
+- Alle sichtbaren Texte der Oberfläche in app/public/de.json; keine festen Texte mehr im HTML außer Rechtshinweis und Noscript. Test prüft Vollständigkeit.
+- Kürzere, einfachere Sätze (Kartenhinweis, Hilfetext, Farbauswahl „Wie am Gerät“, Ladetext).
+- Neue Schaltfläche „Startansicht“ setzt Ausschnitt und Zoom zurück.
+- Zoomstufe wird in Worten angezeigt (Land, Region, Stadt, Straßen, Gebäude) statt Koordinaten.
+- Versionsnummer nur noch aus settings.json, auch in der Fußzeile.
+- Konzept „Bereiche mit Angaben“ in docs/ZONENKONZEPT.md (keine Funktion, keine Daten).
+- Leere Karte zeigt einen Hinweis, dass die Kartenbilder erst nach „OSM-Karte laden“ geladen werden.
+- Positionsausgabe nur noch für Screenreader; die Ansicht steht sichtbar nur einmal unter der Karte.
+- Neues Farbschema (neutrales Grau statt Blaugrau), Kontrast für Hell und Dunkel per Test geprüft (Text 4,5:1, Umrisse 3:1).
+
 ## 0.1.0 – 2026-12-10
 
 - Erstes lesendes Grundgerüst mit OSM-Karte, Zoom und Verschiebung.

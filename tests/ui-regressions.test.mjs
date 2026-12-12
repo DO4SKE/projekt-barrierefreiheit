@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 const read=p=>readFile(new URL('../app/public/'+p,import.meta.url),'utf8');
 async function setup(){
  const [html,mapSource,appSource,translations,settings]=await Promise.all([
-  read('index.html'),read('map.mjs'),read('app.mjs'),read('de.json').then(JSON.parse),read('settings.json').then(JSON.parse)
+  read('index.html'),Promise.all([read('map.mjs'),read('zones.mjs'),read('meldung.mjs')]).then(parts=>parts.map(p=>p.replace(/^import .*$/gm,'')).join('\n')),read('app.mjs'),read('de.json').then(JSON.parse),read('settings.json').then(JSON.parse)
  ]);
  const requests=[],timers=new Map(),resizes=[];let timerId=0;
  class Element{
@@ -30,7 +30,7 @@ async function setup(){
  const panButtons=[...html.matchAll(/data-pan="([^"]+)"/g)].map(m=>{const el=new Element('button');el.dataset.pan=m[1];return el;});
  const document={querySelector:s=>elements.get(s)||null,querySelectorAll:s=>s==='[data-i18n]'?localized:panButtons,createElement:tag=>new Element(tag),documentElement:{dataset:{}}};
  const context={document,ResizeObserver:class{constructor(fn){resizes.push(fn);}observe(){}},fetch:async url=>({ok:true,json:async()=>url.includes('settings')?settings:translations}),localStorage:{getItem:()=>null,setItem(){}},setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
- await runInNewContext(mapSource.replaceAll('export ','')+'\n(async()=>{'+appSource.replace("import {MapView} from './map.mjs';",'')+'})()',context);
+ await runInNewContext(mapSource.replaceAll('export ','')+'\n(async()=>{'+appSource.replace(/^import .*$/gm,'')+'})()',context);
  return {html,get:id=>elements.get('#'+id),translations,panButtons,requests,resize:()=>resizes.forEach(fn=>fn()),tick(){const pending=[...timers.values()];timers.clear();pending.forEach(fn=>fn());}};
 }
 
@@ -39,7 +39,7 @@ test('M9-01: Kachelfehler bleibt nach Positionsupdate, Zoom und Resize sichtbar;
  const images=ui.get('map').querySelectorAll('img');assert(images.length>1);
  const error=ui.get('tile-error')||ui.get('status');
  images[0].fire('error');assert.equal(error.textContent,ui.translations.error);const statusWrites=ui.get('status').writes.length;
- ui.tick();ui.panButtons[0].onclick();ui.get('in').onclick();ui.resize();ui.tick();
+ ui.tick();ui.get('map').handlers.keydown({key:'ArrowRight',preventDefault(){}});ui.get('in').onclick();ui.resize();ui.tick();
  assert.equal(error.textContent,ui.translations.error,'Positionstimer darf den Fehler nicht verdrängen');
  assert.equal(ui.get('status').writes.length,statusWrites,'Keine konkurrierenden Positionsansagen während Kachelfehler');
  ui.get('map').querySelectorAll('img').forEach(img=>img.fire('error'));

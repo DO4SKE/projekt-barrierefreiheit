@@ -31,7 +31,7 @@ const harness=String.raw`<!doctype html><meta charset="utf-8"><iframe id="app" s
   button.click();check(button.getAttribute('aria-pressed')==='true','Active toggle state');
   await until(()=>error.textContent.length>0);await wait(800);
   const message=error.textContent;
-  doc.querySelector('[data-pan="100,0"]').click();get('in').click();frame.style.width='430px';await wait(800);
+  get('map').dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));get('in').click();frame.style.width='430px';await wait(800);
   check(error.textContent===message,'M9-01: error survives position/zoom/resize');
   const broken=[...get('map').querySelectorAll('img')];await until(()=>broken.every(img=>img.complete));
   check(broken.length>0&&broken.every(img=>img.hidden&&getComputedStyle(img).display==='none'),'Broken images hidden');
