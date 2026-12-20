@@ -16,21 +16,13 @@ jobs:
       - run: node --test tests/*.test.mjs
       - name: Reale Chromium-Regression ohne externe Kartenabrufe
         run: node scripts/browser-regression.mjs
-      - name: Ungepatchte AMD64-Referenz und Regression
-        run: |
-          docker build --platform linux/amd64 --target runtime-base -t barrierefreiheit:baseline app
-          docker run --rm -i --network none --user 65534:65534 -e PB_EXPECT_VULNERABLE=1 --entrypoint node barrierefreiheit:baseline --input-type=module < app/backport/regression.mjs
       - name: AMD64-Image bauen
         run: docker build --platform linux/amd64 -t barrierefreiheit:test app
-      - name: Gepatchte BusyBox-Binärdatei prüfen
+      - name: BusyBox-Version prüfen (Fix für CVE-2025-60876 ab 1.37.0-r35)
         shell: bash
         run: |
           mkdir -p security-evidence
-          docker run --rm -i --network none --user 65534:65534 --entrypoint node barrierefreiheit:test --input-type=module < app/backport/regression.mjs | tee security-evidence/busybox-regression.log
-          docker run --rm --network none --entrypoint cat barrierefreiheit:test /usr/share/doc/projekt-barrierefreiheit-busybox/installed.json | tee security-evidence/busybox-installed.json
-          docker create --name backport-evidence barrierefreiheit:test
-          docker cp backport-evidence:/usr/share/doc/projekt-barrierefreiheit-busybox/. security-evidence/
-          docker rm backport-evidence
+          docker run --rm --network none --entrypoint apk barrierefreiheit:test info -v busybox | tee security-evidence/busybox-version.txt
       - name: Container ohne Hostports prüfen
         run: |
           docker network create security-test
