@@ -49,7 +49,10 @@ test('Versionen, minimale App-Rechte und grundlegende UI-Verträge',async()=>{
 test('S6-Start übernimmt Containerumgebung vor dem Benutzerwechsel',async()=>{
  const docker=await read('app/Dockerfile');
  const cmd=JSON.parse(docker.split('CMD ')[1].trim());
- assert.deepEqual(cmd,['/command/with-contenv','/usr/bin/s6-setuidgid','nobody','node','server.mjs']);
+ assert.deepEqual(cmd.slice(0,3),['/command/with-contenv','/bin/sh','-c']);
+ assert.ok(cmd[3].includes('exec /usr/bin/s6-setuidgid nobody node server.mjs'));
+ for(const name of ['MELDE_URL','OVERPASS_URL','melde_url','overpass_url'])assert.ok(cmd[3].includes(name),name);
+ assert.ok(!cmd[3].includes('\n'));
  assert.ok(docker.includes('ENV HA_INGRESS=1 HOST=0.0.0.0 PORT=8099'));
 });
 
@@ -66,9 +69,9 @@ import {runInNewContext} from 'node:vm';
 
 test('Oberfläche startet und wechselt Theme auch bei gesperrtem Browserspeicher',async()=>{
  const source=(await read('app/public/app.mjs')).replace(/^import .*$/gm,'');
- const elements=new Map();const get=selector=>{if(!elements.has(selector))elements.set(selector,{value:'auto',textContent:'',dataset:{},setAttribute(){}});return elements.get(selector);};
+ const elements=new Map();const get=selector=>{if(!elements.has(selector))elements.set(selector,{value:'auto',textContent:'',dataset:{},setAttribute(){},addEventListener(){},querySelector:get,querySelectorAll:()=>[],showModal(){},close(){},focus(){}});return elements.get(selector);};
  const translations=JSON.parse(await read('app/public/de.json'));let renders=0;
- const context={document:{querySelector:get,querySelectorAll:()=>[],documentElement:{dataset:{}}},fetch:async url=>({ok:true,json:async()=>url.includes('settings')?{name:'Projekt Barrierefreiheit',version:'0.1.0',tileUrl:''}:translations}),MapView:class{render(){renders++;}},localStorage:{getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}},setTimeout:()=>0,clearTimeout(){}};
+ const context={document:{querySelector:get,querySelectorAll:()=>[],addEventListener(){},documentElement:{dataset:{}}},fetch:async url=>({ok:true,json:async()=>url.includes('settings')?{name:'Projekt Barrierefreiheit',version:'0.1.0',tileUrl:''}:translations}),MapView:class{render(){renders++;}},createMeldung:()=>({oeffnen(){}}),localStorage:{getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}},setTimeout:()=>0,clearTimeout(){}};
  await runInNewContext('(async()=>{'+source+'})()',context);
  assert.equal(get('#enable').disabled,false);assert.equal(get('#status').textContent,translations.ready);assert.equal(renders,1);
  get('#theme').value='dark';get('#theme').onchange();assert.equal(context.document.documentElement.dataset.theme,'dark');

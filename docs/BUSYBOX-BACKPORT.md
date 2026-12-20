@@ -1,5 +1,7 @@
 # BusyBox-Sicherheitsbackport für 0.1.0
 
+> **Hinweis 19.12.2026 (0.3.1):** Der Backport ist nicht mehr nötig. Alpine führt CVE-2025-60876 im APKBUILD (secfixes) des Zweigs 3.24-stable unter 1.37.0-r35 als behoben. Der Ordner `app/backport`, die Baustufe und die CI-Schritte dazu wurden entfernt. Das Dockerfile bricht ab, wenn BusyBox älter als 1.37.0-r35 ist. Der folgende Text bleibt als Historie des Stands 0.1.0 bis 0.3.0 erhalten.
+
 ## Zweck und Prüfstatus
 
 Gezielte Korrektur von CVE-2025-60876 (HTTP-Header-Injektion durch rohe Steuerzeichen in einer wget-URL). Keine neue Produktfunktion, keine Änderung der App-Version, Hostports oder HA-Berechtigungen. Build und Nachtests werden im DEVELOPMENT_STATUS.md mit tatsächlichem Ergebnis dokumentiert. Vor einem erfolgreichen CI-/HA-Nachtest gilt dieser Text nicht als Installationsnachweis.

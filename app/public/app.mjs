@@ -1,5 +1,5 @@
 import {MapView,pointPosition,viewBBox} from './map.mjs';
-import {ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey} from './zones.mjs';
+import {ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
 import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
 const $=s=>document.querySelector(s);
 try {
@@ -16,35 +16,63 @@ try {
  // never erase the error, and multiple failed tiles must not repeat its speech.
  let tileError=false;
 
+ let activeZoneHint=null;
+ function hideZoneHint(){
+  if(!activeZoneHint)return;
+  activeZoneHint.tip.hidden=true;activeZoneHint.el.classList.remove('zone-hint-open');activeZoneHint=null;
+ }
+ function attachZoneHint(el,label){
+  const tip=document.createElement('span');tip.className='zone-tooltip';tip.textContent=label;tip.hidden=true;tip.setAttribute('aria-hidden','true');el.append(tip);
+  el.addEventListener('pointerenter',e=>{
+   if(e.pointerType==='touch')return;
+   hideZoneHint();activeZoneHint={el,tip};el.classList.add('zone-hint-open');tip.hidden=false;
+   const area=mapEl.getBoundingClientRect();
+   tip.style.maxWidth=Math.max(1,Math.min(320,area.width-16))+'px';tip.style.left='50%';tip.style.top='100%';tip.style.bottom='auto';
+   const box=tip.getBoundingClientRect();
+   const shift=Math.max(area.left+8-box.left,Math.min(0,area.right-8-box.right));
+   tip.style.left='calc(50% + '+shift+'px)';
+   if(box.bottom>area.bottom-8){tip.style.top='auto';tip.style.bottom='100%';}
+  });
+  el.addEventListener('pointerleave',()=>{if(activeZoneHint?.el===el)hideZoneHint();});
+ }
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideZoneHint();});
+
  function clearZones(){
+  hideZoneHint();
   // Ergebnisse laufender Abfragen gelten ab jetzt als veraltet.
   zoneGen++;zoneWanted=null;clearTimeout(zoneTimer);
   for(const m of markers)m.el.remove();
   markers=[];zoneItems=[];zoneList.replaceChildren();
  }
  function placeMarkers(){
+  hideZoneHint();
   for(const m of markers){
    const p=pointPosition(m.item.lat,m.item.lon,map.center,map.z,mapEl.clientWidth,mapEl.clientHeight);
    m.el.style.left=p.left+'px';m.el.style.top=p.top+'px';
    m.el.hidden=p.left<0||p.top<0||p.left>mapEl.clientWidth||p.top>mapEl.clientHeight;
   }
  }
- function showZones({items,capped}){
+ function showZones({items,capped,incomplete}){
+  hideZoneHint();
   for(const m of markers)m.el.remove();
   markers=[];zoneList.replaceChildren();
   for(const item of items){
    const el=document.createElement('span');
    el.className='zone zone-'+item.stateKey;el.setAttribute('aria-hidden','true');el.textContent=SYMBOLS[item.stateKey];
+   attachZoneHint(el,(item.nutzer?t.nutzerLabel+': ':'')+zoneName(item,t)+': '+t.zoneLabel.replace('{state}',t[item.stateKey]));
+   el.style.pointerEvents='auto';
    mapEl.append(el);markers.push({el,item});
    const li=document.createElement('li'),link=document.createElement('a');
    const chip=document.createElement('span');chip.className='chip zone-'+item.stateKey;chip.setAttribute('aria-hidden','true');chip.textContent=SYMBOLS[item.stateKey];
    const prefix=item.nutzer?t.nutzerLabel+': ':'';
-   li.append(chip,' ',prefix+(item.name||t.zoneNoName)+': '+t.zoneLabel.replace('{state}',t[item.stateKey]));
+   li.append(chip,' ',prefix+zoneName(item,t)+': '+t.zoneLabel.replace('{state}',t[item.stateKey]));
    if(item.type!=='neu'){link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;li.append(' ',link);}
    zoneList.append(li);
   }
   placeMarkers();
-  zoneStatus.textContent=items.length?t.zonesCount.replace('{n}',items.length)+(capped?' '+t.zonesCapped:''):t.zonesNone;
+  const anzahl=items.length?t.zonesCount.replace('{n}',items.length)+(capped?' '+t.zonesCapped:''):'';
+  zoneStatus.textContent=incomplete?(anzahl?anzahl+' ':'')+t.zonesIncomplete:(anzahl||t.zonesNone);
+  zoneRetry.hidden=!incomplete;
  }
  // Eine Abfrage läuft zu Ende, auch wenn die Karte inzwischen weiterbewegt wurde.
  // Nach fünf Sekunden erscheint ein Hinweis mit „Erneut laden“; die Karte bleibt benutzbar.
@@ -70,9 +98,9 @@ try {
      if(!result){
       zoneCtl=new AbortController();
       const timer=setTimeout(()=>{timedOut=true;zoneCtl.abort();},45000);
-      try{const osm=await fetchZones(box,zoneCtl.signal,settings.overpassUrl);result={items:[...osm.items,...await fetchNutzer(box)],capped:osm.capped};}
+      try{const osm=await fetchZones(box,zoneCtl.signal,settings.overpassUrl,settings.overpassFallbackUrl);result={items:[...osm.items,...await fetchNutzer(box)],capped:osm.capped,incomplete:osm.incomplete};}
       finally{clearTimeout(timer);}
-      rememberZones(key,result);
+      if(!result.incomplete)rememberZones(key,result);
      }
      if(gen!==zoneGen)return;
      if(zoneWanted)continue;
@@ -115,18 +143,19 @@ try {
  const map=new MapView(mapEl,{tileUrl:settings.tileUrl,onChange:(c,z)=>{
   $('#position').textContent=viewText(z);clearTimeout(statusTimer);if(!tileError)statusTimer=setTimeout(()=>{$('#status').textContent=viewText(z);},600);
   placeMarkers();updateZones();
-  if(meldeStandort)meldeStandort.hidden=!(settings.meldeUrl&&map.enabled&&map.z>=MELDE_MIN_ZOOM);
+  if(meldeStandort)meldeStandort.hidden=!(map.enabled&&map.z>=MELDE_MIN_ZOOM);
  },onError:()=>{clearTimeout(statusTimer);if(!tileError){tileError=true;$('#tile-error').textContent=t.error;}}});
 
  document.title=settings.name;$('#name').textContent=settings.name;
  $('#version').textContent=t.version+' '+settings.version;$('#footer-version').textContent=t.version+' '+settings.version;
  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t[e.dataset.i18n]);
  $('#in').setAttribute('aria-label',t.zoomIn);$('#out').setAttribute('aria-label',t.zoomOut);mapEl.setAttribute('aria-label',t.mapLabel);
+ document.querySelector('.map-legend summary')?.setAttribute('aria-roledescription',t.legendRole);
  $('#enable').disabled=false;$('#enable').textContent=t.enable;
  const hint=$('#map-hint');
  const meldeStandort=$('#standort');
- const meldung=settings.meldeUrl?createMeldung({settings,t,dialog:$('#meldung'),form:$('#meldung-form'),map,mapEl,storage:localStorage,onErfolg:()=>{zoneCache.clear();if(map.enabled)loadZones();}}):null;
- if(settings.meldeUrl){
+ const meldung=createMeldung({settings,t,dialog:$('#meldung'),form:$('#meldung-form'),map,mapEl,storage:localStorage,onErfolg:()=>{zoneCache.clear();if(map.enabled)loadZones();}});
+ {
   mapEl.addEventListener('dblclick',e=>{
    // Keine stille Ablehnung: der Grund steht im Statusbereich.
    if(!map.enabled){zoneStatus.textContent=t.meldeKarteZuerst;return;}

@@ -1,3 +1,6 @@
+Stand: 19.12.2026, Version 0.3.1 lokal (noch nicht auf GitHub). Neu seit 0.3.0: App-Optionen melde_url und overpass_url, eigener Overpass-Server mit overpass-api.de als Reserve, erweiterte Beschriftung, TalkBack-Verbesserungen, BusyBox ohne eigenen Backport (Alpine ab 1.37.0-r35). 45 Node-Tests bestehen lokal. Auf der isolierten Testinstanz manuell bestätigt: Meldedialog mit und ohne Melde-URL, Optionen im Reiter Konfiguration, Karte lädt Orte vom eingetragenen Server (Browser-Netzwerkanzeige), Postfiliale und Packstation erscheinen. Noch nicht geprüft: Chromium-Regression, CI, Schwachstellenscan und die Docker-Prüfung auf GitHub für 0.3.1.
+
+Früherer Stand:
 Stand: 12.12.2026, Version 0.3.0 lokal: Meldedienst mit Adaptern (SQLite getestet, PostgreSQL ungetestet). 16 Service-Tests und 37 Karten-Tests bestehen. Ende-zu-Ende mit SQLite geprüft. OFFEN: PostgreSQL-Test, Deployment im internen Netz, Admin-Oberfläche, MariaDB-Adapter, Orte-Datei für Schnellstart. Logo und Favicon eingebaut (Entwurf, nicht abgenommen).
 
 # Entwicklungsstatus – Projekt Barrierefreiheit 0.1.0

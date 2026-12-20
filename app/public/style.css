@@ -28,6 +28,7 @@ button,select{min-width:44px;min-height:44px;padding:.5rem .95rem;font:inherit;f
 button{cursor:pointer}
 button:hover:not(:disabled){background:var(--line)}
 button:disabled{cursor:wait;opacity:.65}
+button[data-submit]:disabled{cursor:not-allowed}
 button.primary{width:100%;background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-size:1.02rem;padding:.7rem 1rem}
 button.primary:hover:not(:disabled){filter:brightness(1.06);background:var(--accent)}
 button[aria-pressed=true]{background:var(--panel);color:var(--fg);border-color:var(--fg)}
@@ -109,3 +110,8 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .legal-page{max-width:46rem;margin:0 auto;padding:1.5rem clamp(1rem,3vw,2rem);line-height:1.6}.legal-page h2{font-size:1.15rem;margin-top:1.75rem}.legal-page .hinweis{padding:.75rem 1rem;border:1px solid var(--border);border-radius:.5rem;background:var(--panel)}
 
 .map-legend{position:absolute;left:.75rem;bottom:.75rem;z-index:3;max-width:calc(100% - 6rem);background:rgba(255,255,255,.6);background:color-mix(in srgb,var(--panel) 60%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:var(--fg);border:1px solid var(--border);border-radius:.5rem;padding:.5rem .75rem}.map-legend summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:.9rem}.map-legend .legend{margin-top:.25rem}
+
+/* Einheitliche Hinweisbox; nur vorhandene Kartensymbole, unabhängig vom Systemdesign. */
+.zone.zone-hint-open{z-index:4}
+.zone-tooltip{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:max-content;max-width:320px;margin:0;padding:8px 12px;border:1px solid #5c6a71;border-radius:6px;background:#ffffff;color:#14191c;box-shadow:0 2px 6px rgb(0 0 0 / .2);font:400 14px/1.4 Arial,sans-serif;letter-spacing:normal;text-shadow:none;text-align:left;white-space:normal;overflow-wrap:anywhere;pointer-events:auto;color-scheme:light}
+.zone-tooltip[hidden]{display:none}

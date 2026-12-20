@@ -1,6 +1,6 @@
 # Projekt Barrierefreiheit
 
-Version **0.3.0** (lokal, noch nicht ausgerollt), experimentelles quelloffenes Kartengrundgerüst (eigener Anwendungscode: MIT; BusyBox-Abhängigkeit und Backport: GPL-2.0-only).
+Version **0.3.1** (lokal, noch nicht ausgerollt), experimentelles quelloffenes Kartengrundgerüst (eigener Anwendungscode: MIT; BusyBox-Abhängigkeit und Backport: GPL-2.0-only).
 
 Für alle Menschen: körperliche, visuelle, auditive und kognitive Bedürfnisse sowie relevante Informationen für neurodivergente Menschen gehören zum Projektziel. Die Karte zeigt OSM-Kacheln und, nach Aktivierung, Orte mit OSM-Angabe zum Rollstuhl sowie freigegebene Nutzerangaben. Fehlende Angaben bleiben unbekannt; aus fehlenden Tags wird nichts geschlossen.
 

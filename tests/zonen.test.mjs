@@ -15,7 +15,8 @@ test('Zustände: yes/designated vorhanden, limited eingeschränkt, no nicht vorh
 
 test('Abfrage nutzt nur Begrenzungsrahmen, Tag wheelchair und Ergebnisgrenze',()=>{
  const q=buildQuery({south:50.1,west:6.9,north:50.2,east:7.1});
- assert.equal(q,`[out:json][timeout:20];nwr["wheelchair"](50.100000,6.900000,50.200000,7.100000);out center ${ZONE_LIMIT};`);
+ assert.equal(q,`[out:json][timeout:20];nwr["wheelchair"](50.100000,6.900000,50.200000,7.100000);out body center ${ZONE_LIMIT};`);
+ assert.ok(!/out[^;]*\btags\b/.test(q),'"out tags" liefert bei Knoten keine Koordinaten');
  assert.ok(!/name|user|uid/i.test(q));
 });
 

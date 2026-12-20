@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.3.1 – Eigener Overpass-Server, Beschriftung, TalkBack (nicht ausgerollt)
+
+- Neue App-Optionen `melde_url` und `overpass_url`: Adressen stehen nicht mehr im Code. Ohne `melde_url` öffnet sich der Meldedialog trotzdem, Senden ist gesperrt und ein Hinweis erklärt den Grund.
+- Eigener Overpass-Server (`overpass_url`) wird zuerst abgefragt, `overpass-api.de` dient als Reserve. Die Reserve startet bei Fehler, Fehlerstatus, unvollständiger Antwort oder nach zehn Sekunden Wartezeit; der Hauptserver wird dabei nicht abgebrochen, die erste vollständige Antwort gewinnt. `overpass.private.coffee` entfällt.
+- Overpass-Abfrage `out body center`: `out tags` liefert bei Knoten keine Koordinaten und ließ Punkte wie Postfilialen verschwinden. Unvollständige Antworten (Fehlervermerk `remark`) werden gekennzeichnet und nicht zwischengespeichert; neue Fehlermeldung ohne falschen Hinweis auf die Internetverbindung.
+- Beschriftung der Orte: Name, sonst Marke (bei Packstationen mit Nummer), sonst Betreiber, sonst Art des Objekts (deutsche Bezeichnungen für amenity, shop, tourism, leisure, office, highway, railway, public_transport, entrance, building, Wegweiser mit Ziel), sonst „Ohne Namensangabe“.
+- TalkBack: Kartenhinweis mit Satzpausen, Legende wird als „Legende“ angesagt, gesperrter Sende-Knopf zeigt das Verbotszeichen.
+- BusyBox: Der eigene Backport entfällt, weil Alpine den Fix für CVE-2025-60876 ab 1.37.0-r35 selbst liefert. Das Dockerfile bricht ab, wenn BusyBox älter als 1.37.0-r35 ist. Ordner `app/backport` entfernt; die frühere Beschreibung bleibt in `docs/BUSYBOX-BACKPORT.md` als Historie.
+- Datenschutztext nennt den eingetragenen Overpass-Server und overpass-api.de.
+- Tests: 45 Node-Tests bestehen lokal (neu: `tests/overpass-optionen.test.mjs`). Chromium-Regression, CI und Schwachstellenscan für 0.3.1 sind noch nicht gelaufen.
+
 ## 0.3.0 – Nutzermeldungen (nicht ausgerollt)
 
 - Neuer Meldedienst in services/meldungen (Node, PostgreSQL, nur intern erreichbar): Angaben annehmen, freigegebene ausliefern, Admin-Schnittstelle.

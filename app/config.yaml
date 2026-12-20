@@ -1,5 +1,5 @@
 name: Projekt Barrierefreiheit
-version: "0.3.0"
+version: "0.3.1"
 slug: projekt_barrierefreiheit
 description: Experimentelles, lesendes Kartengrundgerüst für alle Menschen
 arch:
@@ -13,5 +13,9 @@ ingress_port: 8099
 panel_icon: mdi:map
 panel_title: Projekt Barrierefreiheit
 panel_admin: false
-options: {}
-schema: {}
+options:
+  melde_url: ""
+  overpass_url: ""
+schema:
+  melde_url: "str?"
+  overpass_url: "str?"

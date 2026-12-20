@@ -18,6 +18,7 @@ async function setup(){
   remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(c=>c!==this);this.parentNode=null;}
   replaceChildren(){for(const child of [...this.children])child.remove();}
   querySelectorAll(tag){return this.children.filter(c=>c.tag===tag);}
+  querySelector(){return new Element();}showModal(){}close(){}focus(){}
   set src(value){this.source=value;requests.push(value);}get src(){return this.source;}
  }
  const elements=new Map(),localized=[];
@@ -28,7 +29,7 @@ async function setup(){
   if(el.getAttribute('data-i18n')){el.dataset.i18n=el.getAttribute('data-i18n');localized.push(el);}
  }
  const panButtons=[...html.matchAll(/data-pan="([^"]+)"/g)].map(m=>{const el=new Element('button');el.dataset.pan=m[1];return el;});
- const document={querySelector:s=>elements.get(s)||null,querySelectorAll:s=>s==='[data-i18n]'?localized:panButtons,createElement:tag=>new Element(tag),documentElement:{dataset:{}}};
+ const document={addEventListener(){},querySelector:s=>elements.get(s)||null,querySelectorAll:s=>s==='[data-i18n]'?localized:panButtons,createElement:tag=>new Element(tag),documentElement:{dataset:{}}};
  const context={document,ResizeObserver:class{constructor(fn){resizes.push(fn);}observe(){}},fetch:async url=>({ok:true,json:async()=>url.includes('settings')?settings:translations}),localStorage:{getItem:()=>null,setItem(){}},setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
  await runInNewContext(mapSource.replaceAll('export ','')+'\n(async()=>{'+appSource.replace(/^import .*$/gm,'')+'})()',context);
  return {html,get:id=>elements.get('#'+id),translations,panButtons,requests,resize:()=>resizes.forEach(fn=>fn()),tick(){const pending=[...timers.values()];timers.clear();pending.forEach(fn=>fn());}};

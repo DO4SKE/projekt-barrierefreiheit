@@ -1,5 +1,5 @@
 // Nutzermeldungen: Angabe zu einem Ort per Doppelklick (Browser) oder „Mein Standort“ (Smartphone).
-// Ohne konfigurierten Meldedienst (settings.json: meldeUrl) bleibt alles ausgeblendet.
+// Ohne konfigurierte Melde-URL (settings.meldeUrl) lässt sich das Fenster ansehen, Senden ist gesperrt.
 import {project, unproject} from './map.mjs';
 
 // Ab dieser Stufe sind Hausnummern sichtbar.
@@ -43,6 +43,7 @@ export function createMeldung({settings, t, dialog, form, map, mapEl, storage, o
   const status = form.querySelector('[data-status]');
   const nameFeld = form.querySelector('[data-name]');
   const nameLabel = form.querySelector('[data-name-label]');
+  const sendeKnopf = form.querySelector('[data-submit]');
   let ziel = null; // {art, objekt_typ, objekt_id, lat, lon}
 
   function oeffnen(lat, lon, ort) {
@@ -52,7 +53,8 @@ export function createMeldung({settings, t, dialog, form, map, mapEl, storage, o
     nameFeld.hidden = nameLabel.hidden = ziel.art !== 'neu';
     nameFeld.value = '';
     form.querySelectorAll('input[name=stufe]').forEach(i => i.checked = false);
-    status.textContent = '';
+    status.textContent = meldeUrl ? '' : t.meldeKeineUrl;
+    sendeKnopf.disabled = !meldeUrl;
     dialog.showModal();
     form.querySelector('input[name=stufe]').focus();
   }
@@ -60,6 +62,7 @@ export function createMeldung({settings, t, dialog, form, map, mapEl, storage, o
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if(!ziel)return; // Formular ist nicht geöffnet
+    if(!meldeUrl){status.textContent = t.meldeKeineUrl; return;}
     const gewaehlt = form.querySelector('input[name=stufe]:checked');
     if (!gewaehlt) { status.textContent = t.meldeWahl; return; }
     const token = melderKennzeichen(storage);
