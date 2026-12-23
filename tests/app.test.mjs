@@ -29,7 +29,7 @@ test('Ingress erlaubt nur tatsächlichen Supervisor-Peer',()=>{
 });
 async function withServer(ingress,fn){const s=createServer({ingress});await new Promise(r=>s.listen(0,'127.0.0.1',r));try{await fn('http://127.0.0.1:'+s.address().port);}finally{await new Promise(r=>s.close(r));}}
 test('HTTP: alle Ressourcen, MIME, relative Ingress-Pfade und Sicherheit',()=>withServer(false,async base=>{
- for(const p of ['/','/app.mjs','/map.mjs','/style.css','/de.json','/settings.json','/health']){const r=await fetch(base+p);assert.equal(r.status,200,p);assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.ok(r.headers.get('content-security-policy').includes("script-src 'self'"));}
+ for(const p of ['/','/app.mjs','/map.mjs','/zones.mjs','/meldung.mjs','/style.css','/de.json','/settings.json','/health']){const r=await fetch(base+p);assert.equal(r.status,200,p);assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.ok(r.headers.get('content-security-policy').includes("script-src 'self'"));}
  assert.match((await fetch(base+'/app.mjs')).headers.get('content-type'),/javascript/);
  const html=await(await fetch(base)).text();assert.ok(html.includes('src="./app.mjs"'));assert.ok(!html.includes('src="/'));assert.ok(!html.includes('href="/'));
  assert.equal((await fetch(base,{method:'HEAD'})).status,200);assert.equal(await(await fetch(base,{method:'HEAD'})).text(),'');
@@ -43,13 +43,16 @@ test('Versionen, minimale App-Rechte und grundlegende UI-Verträge',async()=>{
  const settings=JSON.parse(await read('app/public/settings.json'));const pkg=JSON.parse(await read('package.json'));const config=await read('app/config.yaml');assert.equal(settings.version,pkg.version);assert.ok(config.includes('version: "'+pkg.version+'"'));assert.ok(config.includes('ingress: true'));assert.ok(config.includes('- amd64'));
  assert.doesNotMatch(config,/^(ports|host_network|privileged|map|hassio_api|homeassistant_api):/m);
  const html=await read('app/public/index.html');for(const token of ['lang="de"','name="viewport"','aria-live="polite"','tabindex="0"','OpenStreetMap-Mitwirkende','id="theme"','disabled'])assert.ok(html.includes(token),token);
- const css=await read('app/public/style.css');assert.ok(css.includes('prefers-color-scheme:dark'));assert.ok(css.includes(':focus-visible'));assert.ok(css.includes('min-height:44px'));
+ const css=await read('app/public/style.css');assert.ok(css.includes('prefers-color-scheme:dark'));assert.ok(css.includes(':focus-visible'));assert.ok(css.includes('min-height:2.75rem'),'Mindestgröße der Bedienelemente: 2,75 rem, das sind mindestens 44 px bei Grundschrift 16 px und wächst mit der Schrift');
 });
 
 test('S6-Start übernimmt Containerumgebung vor dem Benutzerwechsel',async()=>{
  const docker=await read('app/Dockerfile');
  const cmd=JSON.parse(docker.split('CMD ')[1].trim());
- assert.deepEqual(cmd,['/command/with-contenv','/usr/bin/s6-setuidgid','nobody','node','server.mjs']);
+ assert.deepEqual(cmd.slice(0,3),['/command/with-contenv','/bin/sh','-c']);
+ assert.ok(cmd[3].includes('exec /usr/bin/s6-setuidgid nobody node server.mjs'));
+ for(const name of ['MELDE_URL','OVERPASS_URL','melde_url','overpass_url'])assert.ok(cmd[3].includes(name),name);
+ assert.ok(!cmd[3].includes('\n'));
  assert.ok(docker.includes('ENV HA_INGRESS=1 HOST=0.0.0.0 PORT=8099'));
 });
 
@@ -65,10 +68,10 @@ test('Browser- und Hilfsmittel-Tastenkombinationen bleiben unverändert',()=>{
 import {runInNewContext} from 'node:vm';
 
 test('Oberfläche startet und wechselt Theme auch bei gesperrtem Browserspeicher',async()=>{
- const source=(await read('app/public/app.mjs')).replace("import {MapView} from './map.mjs';",'');
- const elements=new Map();const get=selector=>{if(!elements.has(selector))elements.set(selector,{value:'auto',textContent:'',dataset:{},setAttribute(){}});return elements.get(selector);};
+ const source=(await read('app/public/app.mjs')).replace(/^import .*$/gm,'');
+ const elements=new Map();const get=selector=>{if(!elements.has(selector))elements.set(selector,{value:'auto',textContent:'',dataset:{},setAttribute(){},addEventListener(){},querySelector:get,querySelectorAll:()=>[],showModal(){},close(){},focus(){}});return elements.get(selector);};
  const translations=JSON.parse(await read('app/public/de.json'));let renders=0;
- const context={document:{querySelector:get,querySelectorAll:()=>[],documentElement:{dataset:{}}},fetch:async url=>({ok:true,json:async()=>url.includes('settings')?{name:'Projekt Barrierefreiheit',version:'0.1.0',tileUrl:''}:translations}),MapView:class{render(){renders++;}},localStorage:{getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}},setTimeout:()=>0,clearTimeout(){}};
+ const context={document:{querySelector:get,querySelectorAll:()=>[],addEventListener(){},documentElement:{dataset:{}}},fetch:async url=>({ok:true,json:async()=>url.includes('settings')?{name:'Projekt Barrierefreiheit',version:'0.1.0',tileUrl:''}:translations}),MapView:class{render(){renders++;}},createMeldung:()=>({oeffnen(){}}),localStorage:{getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}},setTimeout:()=>0,clearTimeout(){}};
  await runInNewContext('(async()=>{'+source+'})()',context);
  assert.equal(get('#enable').disabled,false);assert.equal(get('#status').textContent,translations.ready);assert.equal(renders,1);
  get('#theme').value='dark';get('#theme').onchange();assert.equal(context.document.documentElement.dataset.theme,'dark');

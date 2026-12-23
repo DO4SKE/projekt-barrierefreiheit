@@ -18,25 +18,25 @@
   {
     "id": "CVE-2025-60876",
     "package": "busybox",
-    "installed": "1.37.0-r32001",
+    "installed": "1.37.0-r35",
     "status": "fixed",
-    "reason": "Projekt-Backport des SUSE/Debian-Patches auf das vollständige Alpine-1.37.0-r32-Rezept. CI muss Header-Injektion in der ungepatchten Referenz reproduzieren und in der gepatchten Binärdatei vor jedem Request ablehnen. Rohbefund bleibt sichtbar; ausschließlich diese konkrete APK-Version bewertet.",
+    "reason": "Alpine hat den Fix in BusyBox 1.37.0-r35 selbst veröffentlicht (secfixes im APKBUILD des Zweigs 3.24-stable). Der frühere Projekt-Backport entfällt seit 0.3.1; das Dockerfile bricht ab, wenn BusyBox älter als 1.37.0-r35 ist. Scan für 0.3.1 steht noch aus.",
     "reference": "docs/BUSYBOX-BACKPORT.md"
   },
   {
     "id": "CVE-2025-60876",
     "package": "busybox-binsh",
-    "installed": "1.37.0-r32001",
+    "installed": "1.37.0-r35",
     "status": "fixed",
-    "reason": "Projekt-Backport des SUSE/Debian-Patches auf das vollständige Alpine-1.37.0-r32-Rezept. CI muss Header-Injektion in der ungepatchten Referenz reproduzieren und in der gepatchten Binärdatei vor jedem Request ablehnen. Rohbefund bleibt sichtbar; ausschließlich diese konkrete APK-Version bewertet.",
+    "reason": "Alpine hat den Fix in BusyBox 1.37.0-r35 selbst veröffentlicht (secfixes im APKBUILD des Zweigs 3.24-stable). Der frühere Projekt-Backport entfällt seit 0.3.1; das Dockerfile bricht ab, wenn BusyBox älter als 1.37.0-r35 ist. Scan für 0.3.1 steht noch aus.",
     "reference": "docs/BUSYBOX-BACKPORT.md"
   },
   {
     "id": "CVE-2025-60876",
     "package": "ssl_client",
-    "installed": "1.37.0-r32001",
+    "installed": "1.37.0-r35",
     "status": "fixed",
-    "reason": "Projekt-Backport des SUSE/Debian-Patches auf das vollständige Alpine-1.37.0-r32-Rezept. CI muss Header-Injektion in der ungepatchten Referenz reproduzieren und in der gepatchten Binärdatei vor jedem Request ablehnen. Rohbefund bleibt sichtbar; ausschließlich diese konkrete APK-Version bewertet.",
+    "reason": "Alpine hat den Fix in BusyBox 1.37.0-r35 selbst veröffentlicht (secfixes im APKBUILD des Zweigs 3.24-stable). Der frühere Projekt-Backport entfällt seit 0.3.1; das Dockerfile bricht ab, wenn BusyBox älter als 1.37.0-r35 ist. Scan für 0.3.1 steht noch aus.",
     "reference": "docs/BUSYBOX-BACKPORT.md"
   }
 ]

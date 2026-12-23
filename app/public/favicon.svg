@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Projekt Barrierefreiheit">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0b5a4e"/>
+  <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 24 H47"/>
+    <path d="M32 24 V40"/>
+    <path d="M24 55 L32 40 L40 55"/>
+  </g>
+  <circle cx="32" cy="14" r="5.5" fill="#ffffff"/>
+</svg>

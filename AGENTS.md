@@ -3,6 +3,7 @@
 - Ausschließlich „Projekt Barrierefreiheit“ als Arbeitsbezeichnung verwenden. Anzeigename und Version in app/public/settings.json pflegen; Home-Assistant-Metadaten und Dokumentation synchron halten. Technischen Slug bei späterer Umbenennung wegen Installationsidentität beibehalten.
 - Nur isolierte Testsysteme. Niemals bestehende Home-Assistant-Installationen verändern.
 - In Version 0.1.0 keine OSM-Schreibfunktion, OAuth-Geheimnisse oder Nominatim-Abfragen implementieren.
+- Ab 0.3.0: Nutzermeldungen nur über services/meldungen mit interner PostgreSQL-Datenbank. Die Karte selbst bleibt lesend, und nichts wird automatisch nach OSM geschrieben.
 - Keine Zugangsdaten, Standortprotokolle oder personenbezogenen Profile ins Repository aufnehmen.
 - Keine Hostports, Hostnetzwerke, Geräte, Hostverzeichnisse oder Supervisor-/Core-API-Berechtigungen für diese Version.
 - Ingress nur anhand der Socket-Peer-Adresse des Supervisors freigeben. Client-Header sind kein Berechtigungsnachweis.

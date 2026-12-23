@@ -1,6 +1,13 @@
+Stand: Version 0.3.2 lokal vorbereitet (einspaltige Oberfläche, Schrift und Karte größer, vom Wunsch einer sehbehinderten Person ausgehend). Erst nach Prüfung auf der Testinstanz und bei GitHub gilt sie als abgenommen.
+
+Stand: 19.12.2026, Version 0.3.1 lokal (noch nicht auf GitHub). Neu seit 0.3.0: App-Optionen melde_url und overpass_url, eigener Overpass-Server mit overpass-api.de als Reserve, erweiterte Beschriftung, TalkBack-Verbesserungen, BusyBox ohne eigenen Backport (Alpine ab 1.37.0-r35). 45 Node-Tests bestehen lokal. Auf der isolierten Testinstanz manuell bestätigt: Meldedialog mit und ohne Melde-URL, Optionen im Reiter Konfiguration, Karte lädt Orte vom eingetragenen Server (Browser-Netzwerkanzeige), Postfiliale und Packstation erscheinen. Noch nicht geprüft: Chromium-Regression, CI, Schwachstellenscan und die Docker-Prüfung auf GitHub für 0.3.1.
+
+Früherer Stand:
+Stand: 12.12.2026, Version 0.3.0 lokal: Meldedienst mit Adaptern (SQLite getestet, PostgreSQL ungetestet). 16 Service-Tests und 37 Karten-Tests bestehen. Ende-zu-Ende mit SQLite geprüft. OFFEN: PostgreSQL-Test, Deployment im internen Netz, Admin-Oberfläche, MariaDB-Adapter, Orte-Datei für Schnellstart. Logo und Favicon eingebaut (Entwurf, nicht abgenommen).
+
 # Entwicklungsstatus – Projekt Barrierefreiheit 0.1.0
 
-Stand: 11.12.2026, M9-01 und TB-01 auf der isolierten HA-Testinstanz installiert, gezielter Desktop-Nachtest erfolgreich; Pixel-/TalkBack-Nachtest offen. Diese Datei bei Unterbrechungen zuerst lesen und nach jedem wesentlichen Arbeitsschritt aktualisieren. Kein Beginn von 0.2.0.
+Stand: 12.12.2026, Version 0.2.0 lokal: Zonen (Overpass) und Mausrad-Zoom umgesetzt; 31 Node-Tests und Chromium-Regression bestanden. ACHTUNG: overpass-api.de hat diesen Rechner dauerhaft gesperrt (Antwort: „permanently banned“). Live-Abruf der Zonen daher nicht funktionsfähig, bis eigener Overpass-Server in settings.json eingetragen ist. Vorher: Vollendung Umfang 0.1.0 lokal: Hinweis im leeren Kartenkasten, Ansicht nur einmal sichtbar, neues Farbschema mit Kontrasttest; 22 Node-Tests und Chromium-Regression bestanden; Pixel-/Screenreader-Prüfung und HA-Rollout offen. Zuvor: Textüberarbeitung 0.1.0 umgesetzt (Startansicht, Texte in de.json, Zoomstufen in Worten, Zonenkonzept in docs/ZONENKONZEPT.md). Lokal: 19 Node-Tests und Chromium-Regression bestanden; noch nicht auf HA ausgerollt, keine Pixel-/Screenreader-Prüfung dafür. Vorher: 11.12.2026, M9-01 und TB-01 auf der isolierten HA-Testinstanz installiert, gezielter Desktop-Nachtest erfolgreich; Pixel-/TalkBack-Nachtest offen. Diese Datei bei Unterbrechungen zuerst lesen und nach jedem wesentlichen Arbeitsschritt aktualisieren. Kein Beginn von 0.2.0.
 
 ## Aktueller Stand und nächster Schritt
 

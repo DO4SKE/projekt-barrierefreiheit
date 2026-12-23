@@ -1,0 +1,114 @@
+// Orte mit Angabe zur Rollstuhlnutzung aus OpenStreetMap (Tag wheelchair).
+// Orte ohne diesen Tag werden nicht angezeigt; sie gelten nicht als barrierefrei.
+export const ZONE_MIN_ZOOM=14;
+export const ZONE_LIMIT=150;
+// Reserveserver, falls der erste Overpass-Server nicht antwortet (Fehler, Fehlerantwort oder Zeitüberschreitung).
+// Standardmäßig keiner; die App-Einstellung overpassFallbackUrl trägt ihn ein.
+export const OVERPASS_FALLBACK='';
+export const PRIMARY_TIMEOUT=10000;
+
+const STATE_KEYS={yes:'stateYes',designated:'stateYes',limited:'stateLimited',no:'stateNo'};
+export function stateKey(value){return STATE_KEYS[value]??'stateUnknown';}
+
+export function buildQuery({south,west,north,east}){
+ const box=[south,west,north,east].map(n=>n.toFixed(6)).join(',');
+ return `[out:json][timeout:20];nwr["wheelchair"](${box});out body center ${ZONE_LIMIT};`;
+}
+
+const clean=v=>String(v??'').trim();
+// Arten (amenity), bei denen die Nummer aus ref zur Beschriftung gehört, weil sie am Objekt steht.
+const REF_ANZEIGEN=new Set(['parcel_locker']);
+
+// Art des Objekts für die Beschriftung. amenity, shop, tourism, leisure und office zählen nur mit dem Wert
+// (z. B. "pharmacy"), die übrigen Schlüssel mit Präfix (z. B. "highway=footway"), weil sich ihre Werte überschneiden.
+function artWert(tags){
+ for(const key of['amenity','shop','tourism','leisure','office']){const v=clean(tags[key]);if(v)return v;}
+ for(const key of['highway','railway','public_transport','entrance','building']){const v=clean(tags[key]);if(v)return key+'='+v;}
+ if(clean(tags.type)==='destination_sign')return 'type=destination_sign';
+ return '';
+}
+
+export function parseElements(json){
+ return (json?.elements??[]).map(e=>{
+  const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon;
+  if(typeof lat!=='number'||typeof lon!=='number')return null;
+  const tags=e.tags??{};
+  const value=tags.wheelchair;
+  const brand=clean(tags.brand), ref=clean(tags.ref);
+  // Ersatzbeschriftung ohne name: Marke, bei Packstationen mit der aufgedruckten Nummer, sonst Betreiber.
+  // Andere Kennungen (ref) sind oft interne Nummern, die am Objekt nicht stehen, und bleiben weg.
+  const ersatzname=brand?(ref&&REF_ANZEIGEN.has(clean(tags.amenity))?brand+' '+ref:brand):clean(tags.operator);
+  return {type:e.type,id:e.id,lat,lon,name:clean(tags.name),ersatzname,kind:artWert(tags),ziel:clean(tags.type)==='destination_sign'?clean(tags.destination):'',stateKey:stateKey(value)};
+ }).filter(Boolean);
+}
+
+// Beschriftung: name, sonst Marke plus Nummer, sonst Betreiber, sonst Art des Objekts, sonst "Ohne Namen".
+export function zoneName(item,t){
+ const arten=t.zoneArt??{};
+ const art=!item.kind?'':Object.hasOwn(arten,item.kind)?arten[item.kind]
+  :item.kind.startsWith('entrance=')&&Object.hasOwn(arten,'entrance=*')?arten['entrance=*']
+  :item.kind.slice(item.kind.indexOf('=')+1).replace(/_/g,' ');
+ const wegweiser=item.ziel&&t.zoneWegweiser?t.zoneWegweiser.replace('{ziel}',item.ziel):'';
+ return item.name||item.ersatzname||wegweiser||art||t.zoneNoName;
+}
+
+export function osmUrl(item){return `https://www.openstreetmap.org/${item.type}/${item.id}`;}
+
+// Overpass vermerkt Überlastung oder Zeitüberschreitung manchmal nur im Feld "remark" und liefert trotzdem
+// einen Teil der Treffer. Solche Antworten gelten als unvollständig.
+const FEHLERVERMERK=/runtime error|timed out|out of memory|dispatcher/i;
+
+async function holeVon(url,query,signal,timeout){
+ const ctl=new AbortController();
+ const onAbort=()=>ctl.abort();
+ if(signal){if(signal.aborted)ctl.abort();else signal.addEventListener('abort',onAbort,{once:true});}
+ const timer=timeout?setTimeout(()=>ctl.abort(),timeout):0;
+ try{
+  const response=await fetch(url+'?data='+encodeURIComponent(query),{signal:ctl.signal});
+  if(!response.ok)throw Error('overpass '+response.status);
+  const json=await response.json();
+  if(json?.error)throw Error('overpass refused');
+  return {json,unvollstaendig:FEHLERVERMERK.test(String(json?.remark??''))};
+ }finally{clearTimeout(timer);signal?.removeEventListener('abort',onAbort);}
+}
+
+function aufbereiten(json,incomplete){
+ const items=parseElements(json);
+ return {items,capped:items.length>=ZONE_LIMIT,incomplete};
+}
+
+// Der Hauptserver läuft, solange die Karte wartet. Fällt er aus, liefert er einen Fehler oder ist er nach
+// primaryTimeout noch nicht fertig, startet zusätzlich der Ersatzserver. Die erste vollständige Antwort gewinnt,
+// der andere Abruf wird abgebrochen. Gibt es nur unvollständige Antworten, gilt die mit mehr Treffern (incomplete).
+// Bricht der Aufrufer selbst ab (signal), wird sofort abgebrochen.
+export function fetchZones(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,{primaryTimeout=PRIMARY_TIMEOUT}={}){
+ const query=buildQuery(bbox);
+ const hatErsatz=Boolean(fallbackUrl)&&fallbackUrl!==overpassUrl;
+ return new Promise((resolve,reject)=>{
+  const ctlA=new AbortController(), ctlB=new AbortController();
+  let fertig=false, offen=0, teil=null, fehler=null, ersatzGestartet=false, timer=0;
+  const ende=fn=>{if(fertig)return;fertig=true;clearTimeout(timer);signal?.removeEventListener('abort',onAbort);ctlA.abort();ctlB.abort();fn();};
+  const onAbort=()=>ende(()=>reject(new DOMException('Aborted','AbortError')));
+  if(signal?.aborted)return reject(new DOMException('Aborted','AbortError'));
+  signal?.addEventListener('abort',onAbort,{once:true});
+  const abschluss=()=>{if(fertig||offen>0)return;ende(()=>teil?resolve(aufbereiten(teil.json,true)):reject(fehler));};
+  const ersatz=()=>{if(fertig||!hatErsatz||ersatzGestartet)return;ersatzGestartet=true;start(fallbackUrl,ctlB,false);};
+  function start(url,ctl,haupt){
+   offen++;
+   holeVon(url,query,ctl.signal,0).then(r=>{
+    offen--;if(fertig)return;
+    if(!r.unvollstaendig)return ende(()=>resolve(aufbereiten(r.json,false)));
+    if(!teil||parseElements(r.json).length>parseElements(teil.json).length)teil=r;
+    if(haupt)ersatz();
+    abschluss();
+   },e=>{
+    offen--;if(fertig)return;
+    fehler=e;
+    if(haupt)ersatz();
+    abschluss();
+   });
+  }
+  start(overpassUrl,ctlA,true);
+  if(hatErsatz)timer=setTimeout(ersatz,primaryTimeout);
+ });
+}
