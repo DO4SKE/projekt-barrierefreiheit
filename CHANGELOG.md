@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.3.2 – Einspaltige Oberfläche mit größerer Schrift und Karte (nicht ausgerollt)
+
+- Die Seite ist auf allen Bildschirmbreiten einspaltig: Einleitung mit „OSM-Karte laden“, darunter die Karte in voller Breite, darunter Bedienung und Orte im Ausschnitt. Textblöcke haben eine Höchstbreite von 60 rem.
+- Die Grundschrift wächst mit der Fensterbreite (mindestens 18 px, bei 2560 px Breite etwa 26 px, höchstens 28 px) und folgt der Grundschriftgröße des Browsers. Knöpfe, Eingabefelder und Zoomtasten haben Mindestgrößen in rem statt fester 44 px und wachsen mit.
+- Die Karte darf bis 1400 px hoch werden (bisher 840 px), damit sie auf großen Bildschirmen und Fernsehern mehr Fläche nutzt.
+- Der Datenschutzhinweis unter „Karte“ hat die Größe des Einleitungssatzes.
+- Test `tests/layout.test.mjs` sichert Reihenfolge, einspaltiges Layout, wachsende Schrift, rem-Mindestgrößen und die Größe des Datenschutzhinweises.
+
 ## 0.3.1 – Eigener Overpass-Server, Beschriftung, TalkBack (nicht ausgerollt)
 
 - Neue App-Optionen `melde_url` und `overpass_url`: Adressen stehen nicht mehr im Code. Ohne `melde_url` öffnet sich der Meldedialog trotzdem, Senden ist gesperrt und ein Hinweis erklärt den Grund.

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.3.2
+
+- Einspaltige Oberfläche: Einleitung, Karte in voller Breite, darunter Bedienung und Orte.
+- Schrift wächst mit der Fensterbreite, Mindestgrößen der Bedienelemente wachsen mit; die Karte darf höher werden.
+
+## 0.3.1
+
+- Neue Optionen `melde_url` und `overpass_url`; eigener Overpass-Server mit overpass-api.de als Reserve.
+- Erweiterte Beschriftung der Orte, TalkBack-Verbesserungen, BusyBox ohne eigenen Backport.
+
 ## 0.1.0 – 2026-12-10
 
 - Erstes lesendes Grundgerüst mit OSM-Karte, Zoom und Verschiebung.

@@ -7,6 +7,6 @@ WORKDIR /opt/app
 COPY server.mjs ./server.mjs
 COPY public ./public
 ENV HA_INGRESS=1 HOST=0.0.0.0 PORT=8099
-LABEL io.hass.version="0.3.1" io.hass.type="app" io.hass.arch="amd64"
+LABEL io.hass.version="0.3.2" io.hass.type="app" io.hass.arch="amd64"
 # Als Root die Optionen melde_url und overpass_url aus /data/options.json lesen, dann als "nobody" starten.
 CMD ["/command/with-contenv", "/bin/sh", "-c", "if [ -z \"$MELDE_URL\" ]; then MELDE_URL=$(node -e 'try{process.stdout.write(String(JSON.parse(require(`fs`).readFileSync(`/data/options.json`,`utf8`)).melde_url||``))}catch(e){}'); fi; if [ -z \"$OVERPASS_URL\" ]; then OVERPASS_URL=$(node -e 'try{process.stdout.write(String(JSON.parse(require(`fs`).readFileSync(`/data/options.json`,`utf8`)).overpass_url||``))}catch(e){}'); fi; export MELDE_URL OVERPASS_URL; exec /usr/bin/s6-setuidgid nobody node server.mjs"]

@@ -3,11 +3,22 @@
 <body><a class="skip" href="#controls" data-i18n="skip"></a>
 <header class="appbar"><img class="logo" src="./favicon.svg" width="36" height="36" alt="" aria-hidden="true"><h1 id="name">Projekt Barrierefreiheit</h1><span id="version" class="badge"></span><nav class="legal" aria-label="Rechtliches"><a href="./impressum.html" data-i18n="linkImprint"></a><a href="./datenschutz.html" data-i18n="linkPrivacy"></a></nav></header>
 <main class="layout">
-<aside class="panel">
+<div class="panel panel-top">
 <p class="intro" data-i18n="intro"></p>
 <section class="block" aria-labelledby="map-title"><h2 id="map-title" data-i18n="mapTitle"></h2>
 <p id="privacy" class="small" data-i18n="privacy"></p>
 <button id="enable" class="primary" aria-controls="map" aria-pressed="false" disabled></button></section>
+</div>
+<section class="stage" aria-label="Kartenansicht">
+<p id="tile-error" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="map-wrap"><p id="map-hint" class="map-hint" data-i18n="mapHint"></p><div id="map" role="region" aria-label="Interaktive Karte" aria-describedby="help" tabindex="0"></div><div class="map-zoom"><button id="in" class="zoom-btn">+</button><button id="out" class="zoom-btn">−</button></div><details class="map-legend" open><summary data-i18n="legendTitle"></summary><ul class="legend"><li><span class="zone zone-stateYes" aria-hidden="true">✓</span><span data-i18n="stateYes"></span></li><li><span class="zone zone-stateLimited" aria-hidden="true">!</span><span data-i18n="stateLimited"></span></li><li><span class="zone zone-stateNo" aria-hidden="true">✕</span><span data-i18n="stateNo"></span></li><li><span class="zone zone-stateUnknown" aria-hidden="true">?</span><span data-i18n="stateUnknown"></span></li></ul></details></div>
+<div class="stage-foot">
+<p id="status" role="status" aria-live="polite" data-i18n="loading"></p>
+<p class="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> · ODbL · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" data-i18n="reportMapError"></a></p>
+</div>
+<output id="position" class="sr-only" aria-label="Kartenmittelpunkt und Zoom"></output>
+</section>
+<aside class="panel panel-bottom">
 <section class="block" aria-labelledby="controls-title"><h2 id="controls-title" data-i18n="controlsTitle"></h2>
 <div id="controls" tabindex="-1">
 <div class="tool theme"><label for="theme" data-i18n="themeLabel"></label><select id="theme"><option value="auto" data-i18n="themeAuto"></option><option value="light" data-i18n="themeLight"></option><option value="dark" data-i18n="themeDark"></option></select></div>
@@ -32,15 +43,6 @@
 <div class="row"><button type="submit" class="primary" data-submit data-i18n="meldeSenden"></button><button type="button" data-abbrechen data-i18n="meldeAbbrechen"></button></div>
 </form></dialog>
 </aside>
-<section class="stage" aria-label="Kartenansicht">
-<p id="tile-error" role="status" aria-live="polite" aria-atomic="true"></p>
-<div class="map-wrap"><p id="map-hint" class="map-hint" data-i18n="mapHint"></p><div id="map" role="region" aria-label="Interaktive Karte" aria-describedby="help" tabindex="0"></div><div class="map-zoom"><button id="in" class="zoom-btn">+</button><button id="out" class="zoom-btn">−</button></div><details class="map-legend" open><summary data-i18n="legendTitle"></summary><ul class="legend"><li><span class="zone zone-stateYes" aria-hidden="true">✓</span><span data-i18n="stateYes"></span></li><li><span class="zone zone-stateLimited" aria-hidden="true">!</span><span data-i18n="stateLimited"></span></li><li><span class="zone zone-stateNo" aria-hidden="true">✕</span><span data-i18n="stateNo"></span></li><li><span class="zone zone-stateUnknown" aria-hidden="true">?</span><span data-i18n="stateUnknown"></span></li></ul></details></div>
-<div class="stage-foot">
-<p id="status" role="status" aria-live="polite" data-i18n="loading"></p>
-<p class="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> · ODbL · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" data-i18n="reportMapError"></a></p>
-</div>
-<output id="position" class="sr-only" aria-label="Kartenmittelpunkt und Zoom"></output>
-</section>
 </main>
 <noscript><p class="noscript">Für die interaktive Karte ist JavaScript erforderlich.</p></noscript>
 <footer class="appfoot"><span id="footer-version"></span> · <span data-i18n="footerNote"></span></footer></body></html>

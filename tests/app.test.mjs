@@ -43,7 +43,7 @@ test('Versionen, minimale App-Rechte und grundlegende UI-Verträge',async()=>{
  const settings=JSON.parse(await read('app/public/settings.json'));const pkg=JSON.parse(await read('package.json'));const config=await read('app/config.yaml');assert.equal(settings.version,pkg.version);assert.ok(config.includes('version: "'+pkg.version+'"'));assert.ok(config.includes('ingress: true'));assert.ok(config.includes('- amd64'));
  assert.doesNotMatch(config,/^(ports|host_network|privileged|map|hassio_api|homeassistant_api):/m);
  const html=await read('app/public/index.html');for(const token of ['lang="de"','name="viewport"','aria-live="polite"','tabindex="0"','OpenStreetMap-Mitwirkende','id="theme"','disabled'])assert.ok(html.includes(token),token);
- const css=await read('app/public/style.css');assert.ok(css.includes('prefers-color-scheme:dark'));assert.ok(css.includes(':focus-visible'));assert.ok(css.includes('min-height:44px'));
+ const css=await read('app/public/style.css');assert.ok(css.includes('prefers-color-scheme:dark'));assert.ok(css.includes(':focus-visible'));assert.ok(css.includes('min-height:2.75rem'),'Mindestgröße der Bedienelemente: 2,75 rem, das sind mindestens 44 px bei Grundschrift 16 px und wächst mit der Schrift');
 });
 
 test('S6-Start übernimmt Containerumgebung vor dem Benutzerwechsel',async()=>{

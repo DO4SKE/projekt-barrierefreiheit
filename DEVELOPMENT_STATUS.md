@@ -1,3 +1,5 @@
+Stand: Version 0.3.2 lokal vorbereitet (einspaltige Oberfläche, Schrift und Karte größer, vom Wunsch einer sehbehinderten Person ausgehend). Erst nach Prüfung auf der Testinstanz und bei GitHub gilt sie als abgenommen.
+
 Stand: 19.12.2026, Version 0.3.1 lokal (noch nicht auf GitHub). Neu seit 0.3.0: App-Optionen melde_url und overpass_url, eigener Overpass-Server mit overpass-api.de als Reserve, erweiterte Beschriftung, TalkBack-Verbesserungen, BusyBox ohne eigenen Backport (Alpine ab 1.37.0-r35). 45 Node-Tests bestehen lokal. Auf der isolierten Testinstanz manuell bestätigt: Meldedialog mit und ohne Melde-URL, Optionen im Reiter Konfiguration, Karte lädt Orte vom eingetragenen Server (Browser-Netzwerkanzeige), Postfiliale und Packstation erscheinen. Noch nicht geprüft: Chromium-Regression, CI, Schwachstellenscan und die Docker-Prüfung auf GitHub für 0.3.1.
 
 Früherer Stand:
