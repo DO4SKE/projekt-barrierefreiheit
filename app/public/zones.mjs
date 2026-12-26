@@ -81,9 +81,10 @@ function aufbereiten(json,incomplete){
 // primaryTimeout noch nicht fertig, startet zusätzlich der Ersatzserver. Die erste vollständige Antwort gewinnt,
 // der andere Abruf wird abgebrochen. Gibt es nur unvollständige Antworten, gilt die mit mehr Treffern (incomplete).
 // Bricht der Aufrufer selbst ab (signal), wird sofort abgebrochen.
-export function fetchZones(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,{primaryTimeout=PRIMARY_TIMEOUT}={}){
- const query=buildQuery(bbox);
+// Liefert {json,incomplete}; gilt für Orte und für Hindernisse.
+export function fetchOverpass(query,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,{primaryTimeout=PRIMARY_TIMEOUT}={}){
  const hatErsatz=Boolean(fallbackUrl)&&fallbackUrl!==overpassUrl;
+ const anzahl=r=>(r.json?.elements??[]).length;
  return new Promise((resolve,reject)=>{
   const ctlA=new AbortController(), ctlB=new AbortController();
   let fertig=false, offen=0, teil=null, fehler=null, ersatzGestartet=false, timer=0;
@@ -91,14 +92,14 @@ export function fetchZones(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK
   const onAbort=()=>ende(()=>reject(new DOMException('Aborted','AbortError')));
   if(signal?.aborted)return reject(new DOMException('Aborted','AbortError'));
   signal?.addEventListener('abort',onAbort,{once:true});
-  const abschluss=()=>{if(fertig||offen>0)return;ende(()=>teil?resolve(aufbereiten(teil.json,true)):reject(fehler));};
+  const abschluss=()=>{if(fertig||offen>0)return;ende(()=>teil?resolve({json:teil.json,incomplete:true}):reject(fehler));};
   const ersatz=()=>{if(fertig||!hatErsatz||ersatzGestartet)return;ersatzGestartet=true;start(fallbackUrl,ctlB,false);};
   function start(url,ctl,haupt){
    offen++;
    holeVon(url,query,ctl.signal,0).then(r=>{
     offen--;if(fertig)return;
-    if(!r.unvollstaendig)return ende(()=>resolve(aufbereiten(r.json,false)));
-    if(!teil||parseElements(r.json).length>parseElements(teil.json).length)teil=r;
+    if(!r.unvollstaendig)return ende(()=>resolve({json:r.json,incomplete:false}));
+    if(!teil||anzahl(r)>anzahl(teil))teil=r;
     if(haupt)ersatz();
     abschluss();
    },e=>{
@@ -111,4 +112,8 @@ export function fetchZones(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK
   start(overpassUrl,ctlA,true);
   if(hatErsatz)timer=setTimeout(ersatz,primaryTimeout);
  });
+}
+
+export function fetchZones(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,optionen={}){
+ return fetchOverpass(buildQuery(bbox),signal,overpassUrl,fallbackUrl,optionen).then(({json,incomplete})=>aufbereiten(json,incomplete));
 }

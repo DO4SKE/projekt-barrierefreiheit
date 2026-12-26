@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.4.0 – Hindernisse laden und anzeigen (nicht ausgerollt)
+
+- Neue Ebene „Hindernisse“, standardmäßig aus, ab Zoomstufe 16, höchstens 300 Einträge: Treppen, Bordsteine und Übergänge, Aufzüge, Rampen, Sperren. Ohne Bewertung.
+- Violette Sechsecke mit Buchstaben (T, Ü, B, A, R, S), Liste „Hindernisse im Ausschnitt“ mit Beschreibung in Worten, Legendeneintrag nur bei eingeschalteter Ebene.
+- Gemeinsamer Overpass-Abruf für Orte und Hindernisse (eigener Server zuerst, Reserve, Teilergebnisse).
+- Der Server liefert `obstacles.mjs` aus; der Test in `tests/app.test.mjs` prüft das.
+- Legende: Symbole werden auf schmalen Bildschirmen nicht mehr zusammengedrückt.
+- TalkBack: Impressum und Datenschutz stehen nicht mehr in einem eigenen Navigationsbereich, die Ansage „Nicht in Rechtliches“ entfällt. Offen: TalkBack meldet beim Einleitungssatz jetzt „Nicht in Karte“.
+- Tests: neu `tests/hindernisse.test.mjs`. Chromium-Regression, CI und Schwachstellenscan sind für 0.4.0 noch nicht gelaufen.
+
 ## 0.3.2 – Einspaltige Oberfläche mit größerer Schrift und Karte (nicht ausgerollt)
 
 - Die Seite ist auf allen Bildschirmbreiten einspaltig: Einleitung mit „OSM-Karte laden“, darunter die Karte in voller Breite, darunter Bedienung und Orte im Ausschnitt. Textblöcke haben eine Höchstbreite von 60 rem.

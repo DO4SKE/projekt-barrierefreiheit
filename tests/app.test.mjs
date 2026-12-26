@@ -29,7 +29,7 @@ test('Ingress erlaubt nur tatsächlichen Supervisor-Peer',()=>{
 });
 async function withServer(ingress,fn){const s=createServer({ingress});await new Promise(r=>s.listen(0,'127.0.0.1',r));try{await fn('http://127.0.0.1:'+s.address().port);}finally{await new Promise(r=>s.close(r));}}
 test('HTTP: alle Ressourcen, MIME, relative Ingress-Pfade und Sicherheit',()=>withServer(false,async base=>{
- for(const p of ['/','/app.mjs','/map.mjs','/zones.mjs','/meldung.mjs','/style.css','/de.json','/settings.json','/health']){const r=await fetch(base+p);assert.equal(r.status,200,p);assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.ok(r.headers.get('content-security-policy').includes("script-src 'self'"));}
+ for(const p of ['/','/app.mjs','/map.mjs','/zones.mjs','/obstacles.mjs','/meldung.mjs','/style.css','/de.json','/settings.json','/health']){const r=await fetch(base+p);assert.equal(r.status,200,p);assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.ok(r.headers.get('content-security-policy').includes("script-src 'self'"));}
  assert.match((await fetch(base+'/app.mjs')).headers.get('content-type'),/javascript/);
  const html=await(await fetch(base)).text();assert.ok(html.includes('src="./app.mjs"'));assert.ok(!html.includes('src="/'));assert.ok(!html.includes('href="/'));
  assert.equal((await fetch(base,{method:'HEAD'})).status,200);assert.equal(await(await fetch(base,{method:'HEAD'})).text(),'');

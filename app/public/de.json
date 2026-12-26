@@ -141,5 +141,69 @@
   "meldeZoom": "Zum Melden weiter hineinzoomen. Ab Zoomstufe 17 sind Hausnummern sichtbar.",
   "meldeKarteZuerst": "Zum Melden zuerst die Karte laden.",
   "linkImprint": "Impressum",
-  "linkPrivacy": "Datenschutz"
+  "linkPrivacy": "Datenschutz",
+  "obstaclesToggle": "Hindernisse anzeigen (Treppen, Bordsteine, Aufzüge, Rampen, Sperren)",
+  "obstaclesTitle": "Hindernisse im Ausschnitt",
+  "obstaclesNoMap": "Hindernisse erscheinen, sobald die Karte geladen ist.",
+  "obstaclesZoom": "Hindernisse werden ab Zoomstufe 16 angezeigt. Bitte näher heranzoomen.",
+  "obstaclesLoading": "Hindernisse werden geladen.",
+  "obstaclesCountOne": "1 Hindernis im Ausschnitt.",
+  "obstaclesCount": "{n} Hindernisse im Ausschnitt.",
+  "obstaclesNone": "Im Ausschnitt sind keine Hindernisse eingetragen. Das heißt nicht, dass es keine gibt.",
+  "obstaclesCapped": "Es werden nur die ersten 300 gezeigt. Zoomen Sie näher heran.",
+  "obstaclesIncomplete": "Die Angaben sind möglicherweise unvollständig, weil der Dienst überlastet ist. Mit „Erneut laden“ versuchen Sie es noch einmal.",
+  "obstaclesError": "Hindernisse konnten nicht geladen werden. Der Dienst antwortet gerade nicht. Versuchen Sie es später noch einmal.",
+  "obstacleLegend": "Sechseck: Hindernis (T Treppe, Ü Übergang, B Bordstein, A Aufzug, R Rampe, S Sperre). Noch ohne Bewertung.",
+  "hindernis": {
+    "steps": "Treppe",
+    "crossing": "Übergang",
+    "kerb": "Bordstein",
+    "elevator": "Aufzug",
+    "ramp": "Rampe",
+    "barrier": "Sperre"
+  },
+  "hindernisUebergang": {
+    "traffic_signals": "Ampel-Übergang",
+    "uncontrolled": "Übergang ohne Ampel",
+    "zebra": "Zebrastreifen",
+    "marked": "markierter Übergang",
+    "unmarked": "Übergang ohne Markierung"
+  },
+  "hindernisBordstein": {
+    "flush": "Bordstein bündig",
+    "lowered": "Bordstein abgesenkt",
+    "raised": "Bordstein erhöht",
+    "rolled": "Bordstein abgeschrägt",
+    "no": "kein Bordstein"
+  },
+  "hindernisSperre": {
+    "bollard": "Poller",
+    "cycle_barrier": "Drängelgitter",
+    "turnstile": "Drehkreuz",
+    "gate": "Tor",
+    "lift_gate": "Schranke",
+    "kissing_gate": "Pendeltor",
+    "chain": "Kette",
+    "block": "Sperrblock",
+    "stile": "Zaunübertritt"
+  },
+  "hindernisTeil": {
+    "stufe1": "1 Stufe",
+    "stufen": "{n} Stufen",
+    "handlaufJa": "Handlauf vorhanden",
+    "handlaufNein": "kein Handlauf",
+    "mitRampe": "mit Rampe",
+    "steigung": "Steigung {v}",
+    "kantenhoehe": "Kantenhöhe {v}",
+    "breite": "Breite {v}",
+    "leitstreifenJa": "Leitstreifen vorhanden",
+    "leitstreifenNein": "kein Leitstreifen",
+    "ton": "Tonsignal",
+    "keinTon": "kein Tonsignal",
+    "vibration": "Vibration",
+    "keineVibration": "keine Vibration",
+    "rollstuhlJa": "rollstuhlgeeignet",
+    "rollstuhlNein": "nicht rollstuhlgeeignet",
+    "rollstuhlEingeschraenkt": "eingeschränkt rollstuhlgeeignet"
+  }
 }

@@ -33,7 +33,7 @@ const MELDE_ORIGIN = MELDE_URL ? new URL(MELDE_URL).origin : '';
 const overpassInfo = readOverpassUrl();
 const OVERPASS_URL = overpassInfo.url;
 const OVERPASS_ORIGIN = OVERPASS_URL ? new URL(OVERPASS_URL).origin : '';
-const files = {'/':'index.html','/index.html':'index.html','/app.mjs':'app.mjs','/map.mjs':'map.mjs','/zones.mjs':'zones.mjs','/meldung.mjs':'meldung.mjs','/style.css':'style.css','/de.json':'de.json','/settings.json':'settings.json','/favicon.svg':'favicon.svg','/impressum.html':'impressum.html','/datenschutz.html':'datenschutz.html','/favicon-32.png':'favicon-32.png','/apple-touch-icon.png':'apple-touch-icon.png'};
+const files = {'/':'index.html','/index.html':'index.html','/app.mjs':'app.mjs','/map.mjs':'map.mjs','/zones.mjs':'zones.mjs','/obstacles.mjs':'obstacles.mjs','/meldung.mjs':'meldung.mjs','/style.css':'style.css','/de.json':'de.json','/settings.json':'settings.json','/favicon.svg':'favicon.svg','/impressum.html':'impressum.html','/datenschutz.html':'datenschutz.html','/favicon-32.png':'favicon-32.png','/apple-touch-icon.png':'apple-touch-icon.png'};
 const types={html:'text/html; charset=utf-8',mjs:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json; charset=utf-8',svg:'image/svg+xml',png:'image/png'};
 export function allowedPeer(address) { return address === '172.30.32.2' || address === '::ffff:172.30.32.2'; }
 export function createServer({ingress=false}={}) {

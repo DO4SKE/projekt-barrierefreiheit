@@ -1,4 +1,4 @@
-:root{color-scheme:light;--bg:#ffffff;--fg:#14191c;--panel:#f1f5f6;--border:#5c6a71;--line:#d5dfe2;--link:#00607a;--accent:#00607a;--accent-fg:#ffffff;--muted:#48555c;--ok:#1d7a3c;--ok-fg:#ffffff;--warn:#f5c518;--warn-fg:#14191c;--no:#b3261e;--no-fg:#ffffff;--unk:#5f6b73;--unk-fg:#ffffff} @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121619;--fg:#eef3f4;--panel:#1c2327;--border:#8e9ca2;--line:#2e3a40;--link:#86d6e3;--accent:#6fcfdf;--accent-fg:#0e1417;--muted:#b7c4c9;--ok:#5fcf86;--ok-fg:#0e1417;--warn:#f5c518;--warn-fg:#14191c;--no:#ff8a80;--no-fg:#14191c;--unk:#b4bfc5;--unk-fg:#14191c}} :root[data-theme=dark]{color-scheme:dark;--bg:#121619;--fg:#eef3f4;--panel:#1c2327;--border:#8e9ca2;--line:#2e3a40;--link:#86d6e3;--accent:#6fcfdf;--accent-fg:#0e1417;--muted:#b7c4c9;--ok:#5fcf86;--ok-fg:#0e1417;--warn:#f5c518;--warn-fg:#14191c;--no:#ff8a80;--no-fg:#14191c;--unk:#b4bfc5;--unk-fg:#14191c}
+:root{color-scheme:light;--bg:#ffffff;--fg:#14191c;--panel:#f1f5f6;--border:#5c6a71;--line:#d5dfe2;--link:#00607a;--accent:#00607a;--accent-fg:#ffffff;--muted:#48555c;--ok:#1d7a3c;--ok-fg:#ffffff;--warn:#f5c518;--warn-fg:#14191c;--no:#b3261e;--no-fg:#ffffff;--unk:#5f6b73;--unk-fg:#ffffff;--obs:#5b3fb0;--obs-fg:#ffffff} @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121619;--fg:#eef3f4;--panel:#1c2327;--border:#8e9ca2;--line:#2e3a40;--link:#86d6e3;--accent:#6fcfdf;--accent-fg:#0e1417;--muted:#b7c4c9;--ok:#5fcf86;--ok-fg:#0e1417;--warn:#f5c518;--warn-fg:#14191c;--no:#ff8a80;--no-fg:#14191c;--unk:#b4bfc5;--unk-fg:#14191c;--obs:#b9a6ff;--obs-fg:#14191c}} :root[data-theme=dark]{color-scheme:dark;--bg:#121619;--fg:#eef3f4;--panel:#1c2327;--border:#8e9ca2;--line:#2e3a40;--link:#86d6e3;--accent:#6fcfdf;--accent-fg:#0e1417;--muted:#b7c4c9;--ok:#5fcf86;--ok-fg:#0e1417;--warn:#f5c518;--warn-fg:#14191c;--no:#ff8a80;--no-fg:#14191c;--unk:#b4bfc5;--unk-fg:#14191c;--obs:#b9a6ff;--obs-fg:#14191c}
 
 *{box-sizing:border-box}
 html{font-size:clamp(1.125rem,calc(.625rem + .625vw),1.75rem)}
@@ -71,7 +71,7 @@ select{width:100%;max-width:18rem}
 .chip{width:1.5rem;height:1.5rem;flex:none;font-size:.85rem}
 .legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45rem;font-size:.95rem}
 .legend li{display:flex;align-items:center;gap:.6rem}
-.legend .zone,.legend .chip{position:static;transform:none;width:1.5rem;height:1.5rem;font-size:.85rem;box-shadow:none}
+.legend .zone,.legend .chip{position:static;flex:none;transform:none;width:1.5rem;height:1.5rem;font-size:.85rem;box-shadow:none}
 
 #tile-error:empty{display:none}
 #tile-error:not(:empty){border:1px solid var(--border);border-left:4px solid var(--fg);border-radius:8px;padding:.75rem 1rem;background:var(--panel)}
@@ -118,3 +118,13 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .zone.zone-hint-open{z-index:4}
 .zone-tooltip{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:max-content;max-width:320px;margin:0;padding:8px 12px;border:1px solid #5c6a71;border-radius:6px;background:#ffffff;color:#14191c;box-shadow:0 2px 6px rgb(0 0 0 / .2);font:400 14px/1.4 Arial,sans-serif;letter-spacing:normal;text-shadow:none;text-align:left;white-space:normal;overflow-wrap:anywhere;pointer-events:auto;color-scheme:light}
 .zone-tooltip[hidden]{display:none}
+
+/* Hindernisse: Sechseck mit Buchstabe in neutraler Farbe, damit sie nicht mit den Ampelfarben der Orte verwechselt werden. */
+.obstacle{isolation:isolate;border:0;border-radius:0;background:none;box-shadow:none;color:var(--obs-fg);filter:drop-shadow(0 1px 2px rgb(0 0 0 / .45))}
+.obstacle::before,.obstacle::after{content:"";position:absolute;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.obstacle::before{inset:0;background:var(--fg);z-index:-2}
+.obstacle::after{inset:3px;background:var(--obs);z-index:-1}
+.chip.obstacle{position:relative}
+.legend li[hidden],#obstacles-block[hidden]{display:none}
+.check{display:flex;align-items:center;gap:.6rem;min-height:2.75rem;cursor:pointer}
+.check input{width:1.4rem;height:1.4rem;flex:none;accent-color:var(--accent)}

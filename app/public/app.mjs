@@ -1,5 +1,6 @@
 import {MapView,pointPosition,viewBBox} from './map.mjs';
 import {ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
+import {OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
 import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
 const $=s=>document.querySelector(s);
 try {
@@ -11,6 +12,12 @@ try {
  const SYMBOLS={stateYes:'✓',stateLimited:'!',stateNo:'✕',stateUnknown:'?'};
  const mapEl=$('#map'), zoneList=$('#zone-list'), zoneStatus=$('#zone-status'), zoneRetry=$('#zone-retry');
  let markers=[], zoneItems=[], zoneTimer=null, zoneGen=0, zoneBusy=false, zoneWanted=null, zoneCtl=null;
+ // Hindernisse (Treppen, Bordsteine, Aufzüge, Rampen, Sperren): eigene Ebene, standardmäßig aus.
+ const obstacleToggle=$('#obstacles-toggle'), obstacleBlock=$('#obstacles-block'), obstacleStatus=$('#obstacle-status'), obstacleList=$('#obstacle-list'), obstacleRetry=$('#obstacle-retry'), legendObstacle=$('#legend-obstacle');
+ const OBSTACLE_SYMBOLS={steps:'T',crossing:'Ü',kerb:'B',elevator:'A',ramp:'R',barrier:'S'};
+ $('#legend-obstacle-symbol').textContent=OBSTACLE_SYMBOLS.steps;
+ let obstacleMarkers=[], obstaclesOn=false, obstacleTimer=null, obstacleGen=0, obstacleCtl=null;
+ const obstacleCache=new Map();
  let statusTimer;
  // Tile failures have their own persistent live region. Position updates must
  // never erase the error, and multiple failed tiles must not repeat its speech.
@@ -46,7 +53,7 @@ try {
  }
  function placeMarkers(){
   hideZoneHint();
-  for(const m of markers){
+  for(const m of [...markers,...obstacleMarkers]){
    const p=pointPosition(m.item.lat,m.item.lon,map.center,map.z,mapEl.clientWidth,mapEl.clientHeight);
    m.el.style.left=p.left+'px';m.el.style.top=p.top+'px';
    m.el.hidden=p.left<0||p.top<0||p.left>mapEl.clientWidth||p.top>mapEl.clientHeight;
@@ -140,9 +147,65 @@ try {
   clearTimeout(zoneTimer);zoneTimer=setTimeout(loadZones,700);
  }
 
+ function clearObstacles(){
+  hideZoneHint();obstacleGen++;clearTimeout(obstacleTimer);obstacleCtl?.abort();obstacleCtl=null;
+  for(const m of obstacleMarkers)m.el.remove();
+  obstacleMarkers=[];obstacleList.replaceChildren();obstacleRetry.hidden=true;
+ }
+ function showObstacles({items,capped,incomplete}){
+  hideZoneHint();
+  for(const m of obstacleMarkers)m.el.remove();
+  obstacleMarkers=[];obstacleList.replaceChildren();
+  for(const item of items){
+   const label=obstacleLabel(item,t),symbol=OBSTACLE_SYMBOLS[item.art];
+   const el=document.createElement('span');
+   el.className='zone obstacle obstacle-'+item.art;el.setAttribute('aria-hidden','true');el.textContent=symbol;
+   attachZoneHint(el,label);el.style.pointerEvents='auto';
+   mapEl.append(el);obstacleMarkers.push({el,item});
+   const li=document.createElement('li'),link=document.createElement('a');
+   const chip=document.createElement('span');chip.className='chip obstacle obstacle-'+item.art;chip.setAttribute('aria-hidden','true');chip.textContent=symbol;
+   const text=document.createElement('span');text.textContent=' '+label+' ';
+   link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;
+   li.append(chip);li.append(text);li.append(link);
+   obstacleList.append(li);
+  }
+  placeMarkers();
+  const anzahl=items.length?(items.length===1?t.obstaclesCountOne:t.obstaclesCount.replace('{n}',items.length))+(capped?' '+t.obstaclesCapped:''):'';
+  obstacleStatus.textContent=incomplete?(anzahl?anzahl+' ':'')+t.obstaclesIncomplete:(anzahl||t.obstaclesNone);
+  obstacleRetry.hidden=!incomplete;
+ }
+ async function loadObstacles(){
+  const gen=++obstacleGen;
+  obstacleCtl?.abort();const ctl=obstacleCtl=new AbortController();
+  const box=viewBBox(map.center,map.z,mapEl.clientWidth,mapEl.clientHeight);
+  const key=[box.south,box.west,box.north,box.east].map(n=>n.toFixed(3)).join(',');
+  obstacleStatus.textContent=t.obstaclesLoading;obstacleRetry.hidden=true;
+  const timer=setTimeout(()=>ctl.abort(),45000);
+  try{
+   let result=obstacleCache.get(key);
+   if(!result){
+    result=await fetchObstacles(box,ctl.signal,settings.overpassUrl,settings.overpassFallbackUrl);
+    if(!result.incomplete){obstacleCache.set(key,result);if(obstacleCache.size>20)obstacleCache.delete(obstacleCache.keys().next().value);}
+   }
+   if(gen!==obstacleGen)return;
+   showObstacles(result);
+  }catch{
+   if(gen!==obstacleGen)return;
+   obstacleStatus.textContent=t.obstaclesError;obstacleRetry.hidden=false;
+  }finally{clearTimeout(timer);}
+ }
+ function updateObstacles(){
+  clearTimeout(obstacleTimer);
+  if(!obstaclesOn){clearObstacles();obstacleStatus.textContent='';return;}
+  if(!map.enabled){clearObstacles();obstacleStatus.textContent=t.obstaclesNoMap;return;}
+  if(map.z<OBSTACLE_MIN_ZOOM){clearObstacles();obstacleStatus.textContent=t.obstaclesZoom;return;}
+  obstacleTimer=setTimeout(loadObstacles,700);
+ }
+ obstacleRetry.onclick=()=>loadObstacles();
+
  const map=new MapView(mapEl,{tileUrl:settings.tileUrl,onChange:(c,z)=>{
   $('#position').textContent=viewText(z);clearTimeout(statusTimer);if(!tileError)statusTimer=setTimeout(()=>{$('#status').textContent=viewText(z);},600);
-  placeMarkers();updateZones();
+  placeMarkers();updateZones();updateObstacles();
   if(meldeStandort)meldeStandort.hidden=!(map.enabled&&map.z>=MELDE_MIN_ZOOM);
  },onError:()=>{clearTimeout(statusTimer);if(!tileError){tileError=true;$('#tile-error').textContent=t.error;}}});
 
@@ -178,5 +241,8 @@ try {
  $('#in').onclick=()=>map.zoom(1);$('#out').onclick=()=>map.zoom(-1);$('#home').onclick=()=>map.home();
   const theme=$('#theme');try{theme.value=localStorage.getItem('theme')||'auto';}catch{}
  const apply=()=>{document.documentElement.dataset.theme=theme.value;try{localStorage.setItem('theme',theme.value);}catch{}};
+ try{obstaclesOn=localStorage.getItem('obstacles')==='on';}catch{}
+ obstacleToggle.checked=obstaclesOn;obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;
+ obstacleToggle.onchange=()=>{obstaclesOn=obstacleToggle.checked;try{localStorage.setItem('obstacles',obstaclesOn?'on':'off');}catch{}obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;updateObstacles();};
  theme.onchange=apply;apply();map.render();$('#status').textContent=t.ready;
 } catch {$('#status').textContent='Anwendung konnte nicht geladen werden. Bitte erneut öffnen.';}

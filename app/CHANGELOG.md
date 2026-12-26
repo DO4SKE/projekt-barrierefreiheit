@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.0
+
+- Neue abschaltbare Ebene „Hindernisse“ (ab Zoomstufe 16): Treppen, Bordsteine, Übergänge, Aufzüge, Rampen und Sperren mit Symbolen, Liste und Legende, ohne Bewertung.
+
 ## 0.3.2
 
 - Einspaltige Oberfläche: Einleitung, Karte in voller Breite, darunter Bedienung und Orte.
