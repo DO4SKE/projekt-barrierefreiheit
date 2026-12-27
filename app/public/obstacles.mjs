@@ -6,16 +6,14 @@ export const OBSTACLE_MIN_ZOOM=16;
 export const OBSTACLE_LIMIT=300;
 const SPERREN='bollard|cycle_barrier|turnstile|gate|lift_gate|kissing_gate|chain|block|stile';
 
-export function buildObstacleQuery(bbox){
+export const OBSTACLE_ARTEN=['steps','crossing','kerb','elevator','ramp','barrier'];
+
+// Nur die gewählten Arten abfragen, damit die Obergrenze nicht von abgewählten Arten aufgebraucht wird.
+export function buildObstacleQuery(bbox,arten=OBSTACLE_ARTEN){
  const box=[bbox.south,bbox.west,bbox.north,bbox.east].map(n=>n.toFixed(6)).join(',');
- return `[out:json][timeout:25];(`
-  +`nwr["highway"="steps"](${box});`
-  +`node["highway"="crossing"](${box});`
-  +`node["kerb"](${box});`
-  +`nwr["highway"="elevator"](${box});`
-  +`nwr["ramp"="yes"](${box});`
-  +`nwr["barrier"~"^(${SPERREN})$"](${box});`
-  +`);out body center ${OBSTACLE_LIMIT};`;
+ const teile={steps:'nwr["highway"="steps"]',crossing:'node["highway"="crossing"]',kerb:'node["kerb"]',
+  elevator:'nwr["highway"="elevator"]',ramp:'nwr["ramp"="yes"]',barrier:`nwr["barrier"~"^(${SPERREN})$"]`};
+ return `[out:json][timeout:25];(`+arten.map(art=>teile[art]+`(${box});`).join('')+`);out body center ${OBSTACLE_LIMIT};`;
 }
 
 const txt=v=>String(v??'').trim();
@@ -98,7 +96,9 @@ export function obstacleLabel(item,t){
 }
 
 export async function fetchObstacles(bbox,signal,overpassUrl,fallbackUrl,optionen={}){
- const {json,incomplete}=await fetchOverpass(buildObstacleQuery(bbox),signal,overpassUrl,fallbackUrl,optionen);
- const items=parseObstacles(json);
- return {items,capped:items.length>=OBSTACLE_LIMIT,incomplete};
+ const arten=optionen.arten??OBSTACLE_ARTEN;
+ const {json,incomplete}=await fetchOverpass(buildObstacleQuery(bbox,arten),signal,overpassUrl,fallbackUrl,optionen);
+ const alle=parseObstacles(json);
+ const items=alle.filter(i=>arten.includes(i.art));
+ return {items,capped:alle.length>=OBSTACLE_LIMIT,incomplete};
 }

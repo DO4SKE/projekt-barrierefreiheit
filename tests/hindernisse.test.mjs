@@ -88,3 +88,9 @@ test('Oberfläche: Hindernis-Ebene ist standardmäßig aus und in Bedienung, Lis
  assert.ok(appSource.includes("localStorage.getItem('obstacles')==='on'"),'nur eine ausdrückliche frühere Wahl schaltet die Ebene ein');
  assert.ok(/obstaclesOn=false/.test(appSource));
 });
+
+test('Abfrage enthält nur die gewählten Arten',async()=>{
+ const {buildObstacleQuery}=await import('../app/public/obstacles.mjs');
+ const q=buildObstacleQuery({south:1,west:2,north:3,east:4},['elevator']);
+ assert.match(q,/elevator/);assert.doesNotMatch(q,/steps|crossing|kerb|ramp|barrier/);
+});

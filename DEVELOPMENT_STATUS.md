@@ -1,3 +1,9 @@
+Stand: 27.12.2026, Version 0.4.3 lokal (Auswahl der Hindernisse nach Art). Offen: Abnahme auf der Testinstanz, GitHub-Prüfung (Schwachstellenscan).
+
+Stand: 27.12.2026, Version 0.4.2 lokal (Orte abschaltbar). Offen: Abnahme auf der Testinstanz, GitHub-Prüfung (Schwachstellenscan).
+
+Stand: 27.12.2026, Version 0.4.1 lokal (Schalter, Legende, Bildzeichen). Offen: GitHub-Prüfung (bei 0.4.0 scheiterte nur der Schwachstellenscan an curl und sqlite-libs im Basis-Image), Abnahme auf der Testinstanz.
+
 Stand: 26.12.2026, Version 0.4.0 lokal (Auftrag 1: Hindernisse laden und anzeigen). Node-Tests bestehen lokal. Offen: Chromium-Regression, CI, Schwachstellenscan, Docker-Bau, Einbau auf der isolierten Testinstanz und Abnahme am Hauptbahnhof Essen (Knoten 33993741, Treppen, Tastatur, TalkBack).
 
 Offen (zurückgestellt für den TalkBack-Durchgang am Ende): TalkBack sagt nach dem Einleitungssatz „Nicht in Karte“, auch beim Vorwärtswischen vom Seitenanfang. Ursache ungeklärt.

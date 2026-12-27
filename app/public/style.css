@@ -112,7 +112,7 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .legal{display:flex;gap:1rem;flex-wrap:wrap;margin-left:auto}.legal a{min-height:2.75rem;display:inline-flex;align-items:center;color:var(--link);font-weight:600}
 .legal-page{max-width:46rem;margin:0 auto;padding:1.5rem clamp(1rem,3vw,2rem);line-height:1.6}.legal-page h2{font-size:1.15rem;margin-top:1.75rem}.legal-page .hinweis{padding:.75rem 1rem;border:1px solid var(--border);border-radius:.5rem;background:var(--panel)}
 
-.map-legend{position:absolute;left:.75rem;bottom:.75rem;z-index:3;max-width:calc(100% - 6rem);background:rgba(255,255,255,.6);background:color-mix(in srgb,var(--panel) 60%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:var(--fg);border:1px solid var(--border);border-radius:.5rem;padding:.5rem .75rem}.map-legend summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:700;font-size:.9rem}.map-legend .legend{margin-top:.25rem}
+.map-legend{margin-top:.5rem;background:var(--panel);color:var(--fg);border:1px solid var(--border);border-radius:.5rem;padding:.25rem .75rem}.map-legend[open]{padding-bottom:.75rem}.map-legend summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:700;font-size:.9rem}.map-legend .legend{margin-top:.25rem}
 
 /* Einheitliche Hinweisbox; nur vorhandene Kartensymbole, unabhängig vom Systemdesign. */
 .zone.zone-hint-open{z-index:4}
@@ -125,6 +125,18 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .obstacle::before{inset:0;background:var(--fg);z-index:-2}
 .obstacle::after{inset:3px;background:var(--obs);z-index:-1}
 .chip.obstacle{position:relative}
+.legend-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem}
+.obstacle.obstacle-legend{--obs:var(--panel)}
+.kinds{border:0;margin:0;padding:0 0 0 2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));column-gap:1rem}
+.kinds[hidden]{display:none}
+.kinds .chip{position:relative;flex:none;width:1.5rem;height:1.5rem}
+.obstacle svg{width:62%;height:62%}
+.obstacle.obstacle-steps{--obs:#5b2a9d;--obs-fg:#fff}
+.obstacle.obstacle-crossing{--obs:#1456b8;--obs-fg:#fff}
+.obstacle.obstacle-kerb{--obs:#7a4a1e;--obs-fg:#fff}
+.obstacle.obstacle-elevator{--obs:#0b5f66;--obs-fg:#fff}
+.obstacle.obstacle-ramp{--obs:#a3146b;--obs-fg:#fff}
+.obstacle.obstacle-barrier{--obs:#111111;--obs-fg:#fff}
 .legend li[hidden],#obstacles-block[hidden]{display:none}
 .check{display:flex;align-items:center;gap:.6rem;min-height:2.75rem;cursor:pointer}
 .check input{width:1.4rem;height:1.4rem;flex:none;accent-color:var(--accent)}

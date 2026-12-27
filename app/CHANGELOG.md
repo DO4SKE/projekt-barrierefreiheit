@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.4.3
+
+- Unter „Hindernisse anzeigen“ lässt sich jede Art einzeln an- und abwählen; die Wahl wird im Browser gespeichert. Abgefragt werden nur die gewählten Arten.
+
+## 0.4.2
+
+- Neuer Schalter „Rollstuhl-Zugang von Orten anzeigen“, standardmäßig an. Ausgeschaltet entfallen Symbole, Liste, Legendeneinträge und Abfrage der Orte.
+- Legende: leeres Sechseck vor der Erklärung der Hindernisse.
+
+## 0.4.1
+
+- Der Schalter „Hindernisse anzeigen“ steht über der Karte, direkt unter „OSM-Karte laden“.
+- Die Legende steht unter der Karte, ist aufklappbar und anfangs zu.
+- Jede Hindernisart hat ein eigenes Bildzeichen und eine eigene Farbe.
+
 ## 0.4.0
 
 - Neue abschaltbare Ebene „Hindernisse“ (ab Zoomstufe 16): Treppen, Bordsteine, Übergänge, Aufzüge, Rampen und Sperren mit Symbolen, Liste und Legende, ohne Bewertung.

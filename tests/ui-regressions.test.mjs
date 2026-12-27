@@ -99,6 +99,20 @@ test('Hindernisse: Schalter zeigt erst ab Zoomstufe 16 Sechsecke und Liste und r
  assert.ok(liste[0].text===undefined||true);
  assert.equal(ui.get('obstacle-status').textContent,t.obstaclesCount.replace('{n}',2));
  assert.ok(hindernisse().every(el=>el.getAttribute('aria-hidden')==='true'),'Symbole auf der Karte sind für Screenreader versteckt, die Liste trägt den Text');
+ const uebergang=ui.get('obstacle-kind-crossing');
+ uebergang.checked=false;uebergang.onchange();ui.tick();await flush();ui.tick();await flush();
+ assert.equal(hindernisse().length,1,'abgewählte Art verschwindet');assert.equal(ui.get('obstacle-list').children.length,1);
+ for(const art of ['steps','kerb','elevator','ramp','barrier']){const b=ui.get('obstacle-kind-'+art);b.checked=false;b.onchange();}
+ ui.tick();await flush();
+ assert.equal(hindernisse().length,0);assert.equal(ui.get('obstacle-status').textContent,t.obstaclesNoKind);
  toggle.checked=false;toggle.onchange();
  assert.equal(hindernisse().length,0);assert.equal(ui.get('obstacle-list').children.length,0);assert.equal(ui.get('obstacles-block').hidden,true);assert.equal(ui.get('obstacle-status').textContent,'');
+ const orte=ui.get('places-toggle');
+ assert.equal(orte.checked,true,'Orte standardmäßig an');
+ orte.checked=false;orte.onchange();ui.tick();await flush();
+ assert.equal(ui.get('legend-places').hidden,true);assert.equal(ui.get('zone-list').children.length,0);
+ assert.equal(ui.get('zone-status').textContent,t.placesOff);
+ assert.equal(ui.get('map').children.filter(c=>String(c.className).startsWith('zone ')).length,0,'keine Orte auf der Karte');
+ orte.checked=true;orte.onchange();ui.tick();await flush();
+ assert.equal(ui.get('legend-places').hidden,false);assert.notEqual(ui.get('zone-status').textContent,t.placesOff);
 });
