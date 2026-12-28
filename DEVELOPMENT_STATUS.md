@@ -1,3 +1,13 @@
+Stand: 28.12.2026, Version 0.5.4 lokal (WCs in Lokalen getrennt). Offen: Abnahme, TalkBack, GitHub-Prüfung (Schwachstellenscan).
+
+Stand: 27.12.2026, Version 0.5.3 lokal (Rollstuhl-WCs). Offen: Abnahme (WC Essen Hbf), TalkBack, GitHub-Prüfung (Schwachstellenscan).
+
+Stand: 27.12.2026, Version 0.5.2 lokal (weniger Meldungen). Offen: TalkBack-Abnahme, Rückmeldung zu 0.4.3, GitHub-Prüfung (Schwachstellenscan).
+
+Stand: 27.12.2026, Version 0.5.1 lokal (Beschreibung beim Sehprofil). Offen: Abnahme, TalkBack, Regeln mit Betroffenen prüfen, GitHub-Prüfung (Schwachstellenscan).
+
+Stand: 27.12.2026, Version 0.5.0 lokal (Profile und Bewertung). Offen: Abnahme, TalkBack, Regeln mit Betroffenen prüfen, GitHub-Prüfung (Schwachstellenscan).
+
 Stand: 27.12.2026, Version 0.4.3 lokal (Auswahl der Hindernisse nach Art). Offen: Abnahme auf der Testinstanz, GitHub-Prüfung (Schwachstellenscan).
 
 Stand: 27.12.2026, Version 0.4.2 lokal (Orte abschaltbar). Offen: Abnahme auf der Testinstanz, GitHub-Prüfung (Schwachstellenscan).

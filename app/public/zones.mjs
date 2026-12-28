@@ -117,3 +117,38 @@ export function fetchOverpass(query,signal,overpassUrl,fallbackUrl=OVERPASS_FALL
 export function fetchZones(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,optionen={}){
  return fetchOverpass(buildQuery(bbox),signal,overpassUrl,fallbackUrl,optionen).then(({json,incomplete})=>aufbereiten(json,incomplete));
 }
+
+// Rollstuhl-WCs: eigene Abfrage, damit sie nicht in der Grenze für Orte untergehen.
+export const WC_LIMIT=100;
+export function buildToiletQuery({south,west,north,east},lokale=false){
+ const box=[south,west,north,east].map(n=>n.toFixed(6)).join(',');
+ return `[out:json][timeout:20];(nwr["amenity"="toilets"]["wheelchair"](${box});${lokale?`nwr["toilets:wheelchair"="yes"](${box});`:''});out body center ${WC_LIMIT};`;
+}
+export function parseToilets(json){
+ return (json?.elements??[]).map(e=>{
+  const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon, tags=e.tags??{};
+  if(typeof lat!=='number'||typeof lon!=='number')return null;
+  const wc=tags.amenity==='toilets';
+  const wert=wc?tags.wheelchair:tags['toilets:wheelchair'];
+  const stufe={yes:'ok',designated:'ok',limited:'warn',no:'no'}[wert]??'unknown';
+  return {type:e.type,id:e.id,lat,lon,tags,wc,stufe};
+ }).filter(Boolean);
+}
+export function toiletLabel(item,t){
+ const g=item.tags, name=clean(g.name), teile=[];
+ teile.push(item.wc?t.wcName+(name?' '+name:''):t.wcIn.replace('{name}',name||clean(g.brand)||clean(g.operator)||t.zoneNoName));
+ teile.push(t.wcStufe[item.stufe]);
+ if(!item.wc)teile.push(t.wcNurGaeste);
+ if(clean(g.centralkey)==='eurokey'||clean(g['toilets:centralkey'])==='eurokey')teile.push(t.wcEurokey);
+ if(g.access==='customers')teile.push(t.wcKunden);
+ if(g.access==='private'||g.access==='no')teile.push(t.wcPrivat);
+ if(item.wc&&g.fee==='yes')teile.push(t.wcGebuehr);
+ if(item.wc&&g.fee==='no')teile.push(t.wcFrei);
+ if(item.wc&&clean(g.opening_hours))teile.push(t.wcZeiten+' '+clean(g.opening_hours));
+ // Freitext aus OpenStreetMap, z. B. wo es den Schlüssel gibt.
+ const texte=[g['toilets:wheelchair:description'],item.wc?g['wheelchair:description']:'',item.wc?g.description:''].map(clean).filter(Boolean);
+ return [...teile,...new Set(texte)].join('. ');
+}
+export function fetchToilets(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,lokale=false){
+ return fetchOverpass(buildToiletQuery(bbox,lokale),signal,overpassUrl,fallbackUrl).then(({json,incomplete})=>({items:parseToilets(json).filter(i=>lokale||i.wc),capped:(json?.elements??[]).length>=WC_LIMIT,incomplete}));
+}

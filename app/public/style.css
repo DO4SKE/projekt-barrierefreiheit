@@ -130,6 +130,13 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .kinds{border:0;margin:0;padding:0 0 0 2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));column-gap:1rem}
 .kinds[hidden]{display:none}
 .kinds .chip{position:relative;flex:none;width:1.5rem;height:1.5rem}
+.rating-box{padding:0 0 .5rem 2rem}.rating-box[hidden],#limits[hidden]{display:none}.rating-box select,.rating-box input{min-height:2.75rem;font:inherit}.rating-box input{width:5rem}#limits{margin-top:1rem}#limits label+label{margin-top:.75rem}.rating-box input{border:1px solid var(--border);border-radius:8px;padding:0 .5rem;background:var(--panel);color:var(--fg)}@media(forced-colors:active){.rating-box input{border:2px solid CanvasText}}#limits label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.mark{position:absolute;top:-.4rem;right:-.4rem;width:1rem;height:1rem;border-radius:50%;border:1px solid #000;font:700 .7rem/1rem sans-serif;text-align:center;color:#000;z-index:1}
+.mark-ok{background:#5bd18b}.mark-warn{background:#f5c518}.mark-no{background:#ff8a80}.mark-unknown{background:#cfd6dd}
+#legend-rating{flex-wrap:wrap}#legend-rating .pair{display:inline-flex;align-items:center;gap:.35rem}#legend-rating[hidden]{display:none}#legend-rating .mark{position:static;flex:none}
+.chip.obstacle .mark{width:.85rem;height:.85rem;line-height:.85rem}
+.wc{position:absolute;transform:translate(-50%,-50%);z-index:4;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:6px;background:#0b3d91;color:#fff;border:2px solid #fff;font:800 .8rem/1 sans-serif;box-shadow:0 0 0 1px #000}.wc[hidden]{display:none}.wc-chip{position:relative;transform:none;display:inline-flex;flex:none;width:1.7rem;height:1.7rem;z-index:auto;vertical-align:middle;margin-right:.3rem}#wc-block[hidden],#legend-wc[hidden]{display:none}#wc-list li{margin-bottom:.6rem}
+.wc.wc-lokal{background:#fff;color:#0b3d91;border:2px dashed #0b3d91}.wc-lokale{padding-left:2rem}#wc-lokale-box[hidden],#legend-wc-lokal[hidden]{display:none}
 .obstacle svg{width:62%;height:62%}
 .obstacle.obstacle-steps{--obs:#5b2a9d;--obs-fg:#fff}
 .obstacle.obstacle-crossing{--obs:#1456b8;--obs-fg:#fff}

@@ -1,5 +1,28 @@
 # Änderungen
 
+## 0.5.4 – WCs in Lokalen getrennt
+
+- WCs in Lokalen sind anfangs ausgeblendet. Das Häkchen „Auch WCs in Lokalen anzeigen“ blendet sie mit hellem Symbol ein.
+
+## 0.5.3 – Rollstuhl-WCs
+
+- Rollstuhl-WCs mit eigenem Symbol, Schalter, Liste und eigener Abfrage (ab Zoomstufe 14), mit Rollstuhl-Angabe, Euroschlüssel, Öffnungszeiten, Gebühr und Beschreibung aus OpenStreetMap.
+
+## 0.5.2 – Weniger Meldungen
+
+- Die Zeile mit der Anzahl der Orte entfällt. Fehlen Orte wegen der Begrenzung, sagt das ein Satz ohne Zahlen.
+- TalkBack: Ladehinweise, Anzahlen und die Ansichtszeile werden nicht mehr von selbst vorgelesen, nur Fehler und Hinweise mit Handlungsbedarf.
+
+## 0.5.1 – Beschreibung beim Sehprofil
+
+- Beim Profil Sehbeeinträchtigung enthält die Beschreibung keine Angaben mehr, die nur Räder betreffen (rollstuhlgeeignet, Rampe an Treppen).
+
+## 0.5.0 – Profile und Bewertung
+
+- Neue Bewertung der Hindernisse je Profil (Rollstuhl, Elektrorollstuhl, Scooter, Rollator, Sehbeeinträchtigung), Voreinstellung „Ohne Bewertung“. Zeichen ✓ ! ✕ ? am Symbol, Begründung in der Liste.
+- Die zwei Bordsteingrenzen sind je Profil änderbar und werden im Browser gespeichert. Voreinstellung 1 cm und 3 cm.
+- Die Regeln sind Voreinstellungen, teils an DIN 18040 angelehnt, teils eigene Festlegungen. Keine gerätegenaue Bewertung.
+
 ## 0.4.3 – Auswahl nach Art
 
 - Unter „Hindernisse anzeigen“ lässt sich jede Art einzeln an- und abwählen; die Wahl wird im Browser gespeichert. Abgefragt werden nur die gewählten Arten.

@@ -99,6 +99,12 @@ test('Hindernisse: Schalter zeigt erst ab Zoomstufe 16 Sechsecke und Liste und r
  assert.ok(liste[0].text===undefined||true);
  assert.equal(ui.get('obstacle-status').textContent,t.obstaclesCount.replace('{n}',2));
  assert.ok(hindernisse().every(el=>el.getAttribute('aria-hidden')==='true'),'Symbole auf der Karte sind für Screenreader versteckt, die Liste trägt den Text');
+ const wahl=ui.get('profile');
+ wahl.value='wheelchair';wahl.onchange();
+ const texte=()=>ui.get('obstacle-list').children.map(li=>li.children[1].textContent).join(' | ');
+ assert.match(texte(),/Bewertung /,'Profil bewertet die Liste');assert.equal(ui.get('limits').hidden,false);assert.equal(ui.get('legend-rating').hidden,false);
+ wahl.value='';wahl.onchange();
+ assert.doesNotMatch(texte(),/Bewertung /);assert.equal(ui.get('limits').hidden,true);
  const uebergang=ui.get('obstacle-kind-crossing');
  uebergang.checked=false;uebergang.onchange();ui.tick();await flush();ui.tick();await flush();
  assert.equal(hindernisse().length,1,'abgewählte Art verschwindet');assert.equal(ui.get('obstacle-list').children.length,1);

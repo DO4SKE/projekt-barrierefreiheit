@@ -94,3 +94,52 @@ test('Abfrage enthält nur die gewählten Arten',async()=>{
  const q=buildObstacleQuery({south:1,west:2,north:3,east:4},['elevator']);
  assert.match(q,/elevator/);assert.doesNotMatch(q,/steps|crossing|kerb|ramp|barrier/);
 });
+
+test('Bewertung: Bordstein, Treppe, Sehprofil; Fehlendes ist nie „ok“',async()=>{
+ const {bewerte}=await import('../app/public/obstacles.mjs');
+ const s=(art,tags,p='wheelchair',g)=>bewerte({art,tags},p,g).stufe;
+ assert.equal(s('kerb',{kerb:'flush'}),'ok');
+ assert.equal(s('kerb',{kerb:'lowered'}),'warn');
+ assert.equal(s('kerb',{kerb:'raised'}),'no');
+ assert.equal(s('kerb',{kerb:'lowered','kerb:height':'0.01'}),'ok');
+ assert.equal(s('kerb',{'kerb:height':'4 cm'}),'no');
+ assert.equal(s('kerb',{'kerb:height':'4 cm'},'power',{gruen:2,rot:6}),'warn');
+ assert.equal(s('kerb',{'kerb:height':'3'}),'unknown');
+ assert.equal(s('crossing',{}),'unknown');
+ assert.equal(s('steps',{}),'no');
+ assert.equal(s('steps',{'ramp:wheelchair':'yes'}),'warn');
+ assert.equal(s('ramp',{width:'2'}),'unknown');
+ assert.equal(s('ramp',{incline:'8%'}),'warn');
+ assert.equal(s('elevator',{}),'unknown');
+ assert.equal(s('crossing',{crossing:'traffic_signals',tactile_paving:'yes','traffic_signals:sound':'yes',kerb:'flush'},'vision'),'ok');
+ assert.equal(s('crossing',{kerb:'flush'},'vision'),'warn');
+ assert.equal(bewerte({art:'kerb',tags:{}},''),null);
+});
+
+test('Sehprofil: Beschreibung ohne Rollstuhl- und Rampenangaben',async()=>{
+ const {obstacleLabel}=await import('../app/public/obstacles.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const t=JSON.parse(await readFile(new URL('../app/public/de.json',import.meta.url),'utf8'));
+ const item={art:'steps',tags:{wheelchair:'no',ramp:'yes',handrail:'yes'}};
+ assert.match(obstacleLabel(item,t),/rollstuhl/i);
+ assert.doesNotMatch(obstacleLabel(item,t,'vision'),/rollstuhl|rampe/i);
+});
+
+test('Begrenzte Ortsliste wird ohne Zahl gemeldet',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const lies=p=>readFile(new URL('../app/public/'+p,import.meta.url),'utf8');
+ assert.match(await lies('app.mjs'),/capped\?t\.zonesMore/);
+ assert.doesNotMatch(JSON.parse(await lies('de.json')).zonesMore,/[0-9]/);
+});
+
+test('Rollstuhl-WC: Abfrage, Stufe und Beschreibung mit Schlüsselhinweis',async()=>{
+ const {buildToiletQuery,parseToilets,toiletLabel}=await import('../app/public/zones.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const t=JSON.parse(await readFile(new URL('../app/public/de.json',import.meta.url),'utf8'));
+ const box={south:1,west:2,north:3,east:4};
+ assert.doesNotMatch(buildToiletQuery(box),/toilets:wheelchair/,'Lokale sind anfangs aus');
+ assert.match(buildToiletQuery(box,true),/toilets:wheelchair/);
+ const [wc,lokal]=parseToilets({elements:[{type:'way',id:1,center:{lat:1,lon:2},tags:{amenity:'toilets',wheelchair:'yes',description:'Schlüssel am Schalter',opening_hours:'24/7'}},{type:'node',id:2,lat:1,lon:2,tags:{amenity:'restaurant',name:'Beispiel',wheelchair:'no','toilets:wheelchair':'yes'}}]});
+ assert.equal(wc.stufe,'ok');assert.match(toiletLabel(wc,t),/geeignet.*24\/7.*Schlüssel am Schalter/);
+ assert.equal(lokal.stufe,'ok');assert.match(toiletLabel(lokal,t),/WC in: Beispiel.*nur für Gäste/);
+});

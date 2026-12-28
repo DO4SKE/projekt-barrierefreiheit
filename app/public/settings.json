@@ -1,6 +1,6 @@
 {
   "name": "Projekt Barrierefreiheit",
-  "version": "0.4.3",
+  "version": "0.5.4",
   "locale": "de",
   "tileUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   "overpassUrl": "https://overpass-api.de/api/interpreter",

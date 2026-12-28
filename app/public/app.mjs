@@ -1,6 +1,6 @@
 import {MapView,pointPosition,viewBBox} from './map.mjs';
-import {ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
-import {OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
+import {toiletLabel,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
+import {PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
 import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
 const $=s=>document.querySelector(s);
 try {
@@ -17,7 +17,12 @@ try {
  const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+p+'</svg>';
  const OBSTACLE_ICONS={steps:svg('<path d="M3 20h6v-5h6v-5h6V4"/>'),crossing:svg('<path d="M5 4v16M12 4v16M19 4v16" stroke-width="4" stroke-linecap="butt"/>'),kerb:svg('<path d="M3 8h9v9h9"/>'),elevator:svg('<path d="M8 20V5M4 9l4-4 4 4M17 4v15M13 15l4 4 4-4"/>'),ramp:svg('<path d="M3 19h18V7z" fill="currentColor"/>'),barrier:svg('<path d="M3 7h18v6H3zM7 13v7M17 13v7M8 13l5-6M14 13l5-6"/>')};
  for(const [art,icon] of Object.entries(OBSTACLE_ICONS))$('#legend-icon-'+art).innerHTML=icon;
- const hiddenKinds=new Set();
+ const hiddenKinds=new Set(), bordGrenzen={};
+ let profil='', letzteHindernisse=null;
+ const ZEICHEN={ok:'✓',warn:'!',no:'✕',unknown:'?'};
+ const grenzen=()=>bordGrenzen[profil]??BORD_STANDARD;
+ const badge=urteil=>{const b=document.createElement('span');b.className='mark mark-'+urteil.stufe;b.textContent=ZEICHEN[urteil.stufe];return b;};
+ let wcMarkers=[], wcLokale=false, wcOn=true, wcTimer=null, wcGen=0, wcCtl=null;
  let obstacleMarkers=[], obstaclesOn=false, obstacleTimer=null, obstacleGen=0, obstacleCtl=null;
  const obstacleCache=new Map();
  let statusTimer;
@@ -55,16 +60,19 @@ try {
  }
  function placeMarkers(){
   hideZoneHint();
-  for(const m of [...markers,...obstacleMarkers]){
+  for(const m of [...markers,...obstacleMarkers,...wcMarkers]){
    const p=pointPosition(m.item.lat,m.item.lon,map.center,map.z,mapEl.clientWidth,mapEl.clientHeight);
    m.el.style.left=p.left+'px';m.el.style.top=p.top+'px';
    m.el.hidden=p.left<0||p.top<0||p.left>mapEl.clientWidth||p.top>mapEl.clientHeight;
   }
  }
+ // Ein Live-Bereich ohne Rolle „status“: gleiche Meldung wird nicht wiederholt.
+ function ansage(text){const el=$('#ansage');if(el.textContent!==text)el.textContent=text;}
  function showZones({items,capped,incomplete}){
   hideZoneHint();
   for(const m of markers)m.el.remove();
   markers=[];zoneList.replaceChildren();
+  if(wcOn)items=items.filter(i=>i.kind!=='toilets'||i.nutzer);
   for(const item of items){
    const el=document.createElement('span');
    el.className='zone zone-'+item.stateKey;el.setAttribute('aria-hidden','true');el.textContent=SYMBOLS[item.stateKey];
@@ -79,8 +87,9 @@ try {
    zoneList.append(li);
   }
   placeMarkers();
-  const anzahl=items.length?t.zonesCount.replace('{n}',items.length)+(capped?' '+t.zonesCapped:''):'';
-  zoneStatus.textContent=incomplete?(anzahl?anzahl+' ':'')+t.zonesIncomplete:(anzahl||t.zonesNone);
+  const hinweis=[capped?t.zonesMore:'',incomplete?t.zonesIncomplete:''].filter(Boolean).join(' ');
+  zoneStatus.textContent=hinweis||(items.length?'':t.zonesNone);
+  ansage(hinweis);
   zoneRetry.hidden=!incomplete;
  }
  // Eine Abfrage läuft zu Ende, auch wenn die Karte inzwischen weiterbewegt wurde.
@@ -101,7 +110,7 @@ try {
     const key=boxKey(box);
     // Jede Anfrage bekommt eigenen Status: Ladehinweis, nach 5 Sekunden Hinweis, nach 45 Sekunden Fehler.
     zoneStatus.textContent=t.zonesLoading;zoneRetry.hidden=true;
-    const slow=setTimeout(()=>{if(gen===zoneGen&&!zoneWanted){zoneStatus.textContent=t.zonesSlow;zoneRetry.hidden=false;}},5000);
+    const slow=setTimeout(()=>{if(gen===zoneGen&&!zoneWanted){zoneStatus.textContent=t.zonesSlow;ansage(t.zonesSlow);zoneRetry.hidden=false;}},5000);
     let timedOut=false;
     try{
      let result=zoneCache.get(key);
@@ -119,7 +128,7 @@ try {
      if(gen!==zoneGen)return;
      if(zoneWanted&&!timedOut)continue;
      zoneWanted=null;
-     zoneStatus.textContent=t.zonesError;zoneRetry.hidden=false;
+     zoneStatus.textContent=t.zonesError;ansage(t.zonesError);zoneRetry.hidden=false;
     }finally{
      clearTimeout(slow);
     }
@@ -157,17 +166,21 @@ try {
   obstacleMarkers=[];obstacleList.replaceChildren();obstacleRetry.hidden=true;
  }
  function showObstacles({items,capped,incomplete}){
+  letzteHindernisse={items,capped,incomplete};
   hideZoneHint();
   for(const m of obstacleMarkers)m.el.remove();
   obstacleMarkers=[];obstacleList.replaceChildren();
   for(const item of items){
-   const label=obstacleLabel(item,t),icon=OBSTACLE_ICONS[item.art];
+   const urteil=bewerte(item,profil,grenzen()),icon=OBSTACLE_ICONS[item.art];
+   let label=obstacleLabel(item,t,profil);
+   if(urteil)label+='. '+t.bewertungWort+' '+t.bewertung[urteil.stufe]+': '+urteil.gruende.map(g=>t.grund[g]).join(', ');
    const el=document.createElement('span');
    el.className='zone obstacle obstacle-'+item.art;el.setAttribute('aria-hidden','true');el.innerHTML=icon;
+   if(urteil)el.append(badge(urteil));
    attachZoneHint(el,label);el.style.pointerEvents='auto';
    mapEl.append(el);obstacleMarkers.push({el,item});
    const li=document.createElement('li'),link=document.createElement('a');
-   const chip=document.createElement('span');chip.className='chip obstacle obstacle-'+item.art;chip.setAttribute('aria-hidden','true');chip.innerHTML=icon;
+   const chip=document.createElement('span');chip.className='chip obstacle obstacle-'+item.art;chip.setAttribute('aria-hidden','true');chip.innerHTML=icon;if(urteil)chip.append(badge(urteil));
    const text=document.createElement('span');text.textContent=' '+label+' ';
    link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;
    li.append(chip);li.append(text);li.append(link);
@@ -176,6 +189,7 @@ try {
   placeMarkers();
   const anzahl=items.length?(items.length===1?t.obstaclesCountOne:t.obstaclesCount.replace('{n}',items.length))+(capped?' '+t.obstaclesCapped:''):'';
   obstacleStatus.textContent=incomplete?(anzahl?anzahl+' ':'')+t.obstaclesIncomplete:(anzahl||t.obstaclesNone);
+  ansage(incomplete?t.obstaclesIncomplete:capped?t.obstaclesCapped:'');
   obstacleRetry.hidden=!incomplete;
  }
  async function loadObstacles(){
@@ -195,23 +209,64 @@ try {
    showObstacles(result);
   }catch{
    if(gen!==obstacleGen)return;
-   obstacleStatus.textContent=t.obstaclesError;obstacleRetry.hidden=false;
+   obstacleStatus.textContent=t.obstaclesError;ansage(t.obstaclesError);obstacleRetry.hidden=false;
   }finally{clearTimeout(timer);}
  }
  function arten(){return OBSTACLE_ARTEN.filter(art=>!hiddenKinds.has(art));}
  function updateObstacles(){
   clearTimeout(obstacleTimer);
   if(!obstaclesOn){clearObstacles();obstacleStatus.textContent='';return;}
-  if(!arten().length){clearObstacles();obstacleCtl?.abort();obstacleGen++;obstacleRetry.hidden=true;obstacleStatus.textContent=t.obstaclesNoKind;return;}
-  if(!map.enabled){clearObstacles();obstacleStatus.textContent=t.obstaclesNoMap;return;}
-  if(map.z<OBSTACLE_MIN_ZOOM){clearObstacles();obstacleStatus.textContent=t.obstaclesZoom;return;}
+  if(!arten().length){clearObstacles();obstacleCtl?.abort();obstacleGen++;obstacleRetry.hidden=true;obstacleStatus.textContent=t.obstaclesNoKind;ansage(t.obstaclesNoKind);return;}
+  if(!map.enabled){clearObstacles();obstacleStatus.textContent=t.obstaclesNoMap;ansage(t.obstaclesNoMap);return;}
+  if(map.z<OBSTACLE_MIN_ZOOM){clearObstacles();obstacleStatus.textContent=t.obstaclesZoom;ansage(t.obstaclesZoom);return;}
   obstacleTimer=setTimeout(loadObstacles,700);
  }
  obstacleRetry.onclick=()=>loadObstacles();
 
+ function clearToilets(){
+  hideZoneHint();wcGen++;clearTimeout(wcTimer);wcCtl?.abort();
+  for(const m of wcMarkers)m.el.remove();
+  wcMarkers=[];$('#wc-list').replaceChildren();$('#wc-retry').hidden=true;
+ }
+ function showToilets({items,capped,incomplete}){
+  clearToilets();
+  for(const item of items){
+   const label=toiletLabel(item,t);
+   const marke=()=>{const b=document.createElement('span');b.className='mark mark-'+item.stufe;b.textContent=ZEICHEN[item.stufe];return b;};
+   const el=document.createElement('span');el.className=item.wc?'wc':'wc wc-lokal';el.setAttribute('aria-hidden','true');el.textContent=t.wcKurz;el.append(marke());
+   attachZoneHint(el,label);el.style.pointerEvents='auto';
+   mapEl.append(el);wcMarkers.push({el,item});
+   const li=document.createElement('li'),chip=document.createElement('span'),link=document.createElement('a');
+   chip.className=item.wc?'wc wc-chip':'wc wc-chip wc-lokal';chip.setAttribute('aria-hidden','true');chip.textContent=t.wcKurz;chip.append(marke());
+   link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;
+   li.append(chip,' ',label,' ',link);$('#wc-list').append(li);
+  }
+  placeMarkers();
+  const hinweis=[capped?t.wcMore:'',incomplete?t.wcIncomplete:''].filter(Boolean).join(' ');
+  $('#wc-status').textContent=hinweis||(items.length?'':t.wcNone);ansage(hinweis);
+  $('#wc-retry').hidden=!incomplete;
+ }
+ async function loadToilets(){
+  const gen=wcGen, status=$('#wc-status');
+  wcCtl=new AbortController();const ctl=wcCtl, ende=setTimeout(()=>ctl.abort(),45000);
+  try{
+   const result=await fetchToilets(viewBBox(map.center,map.z,mapEl.clientWidth,mapEl.clientHeight),ctl.signal,settings.overpassUrl,settings.overpassFallbackUrl,wcLokale);
+   if(gen===wcGen)showToilets(result);
+  }catch{
+   if(gen===wcGen){status.textContent=t.wcError;ansage(t.wcError);$('#wc-retry').hidden=false;}
+  }finally{clearTimeout(ende);}
+ }
+ function updateToilets(){
+  const status=$('#wc-status');
+  $('#wc-block').hidden=!wcOn;$('#wc-lokale-box').hidden=!wcOn;$('#legend-wc-lokal').hidden=!wcOn||!wcLokale;
+  if(!wcOn||!map.enabled||map.z<ZONE_MIN_ZOOM){clearToilets();status.textContent='';return;}
+  clearTimeout(wcTimer);wcCtl?.abort();wcGen++;
+  status.textContent=t.wcLoading;
+  wcTimer=setTimeout(loadToilets,700);
+ }
  const map=new MapView(mapEl,{tileUrl:settings.tileUrl,onChange:(c,z)=>{
   $('#position').textContent=viewText(z);clearTimeout(statusTimer);if(!tileError)statusTimer=setTimeout(()=>{$('#status').textContent=viewText(z);},600);
-  placeMarkers();updateZones();updateObstacles();
+  placeMarkers();updateZones();updateObstacles();updateToilets();
   if(meldeStandort)meldeStandort.hidden=!(map.enabled&&map.z>=MELDE_MIN_ZOOM);
  },onError:()=>{clearTimeout(statusTimer);if(!tileError){tileError=true;$('#tile-error').textContent=t.error;}}});
 
@@ -227,8 +282,8 @@ try {
  {
   mapEl.addEventListener('dblclick',e=>{
    // Keine stille Ablehnung: der Grund steht im Statusbereich.
-   if(!map.enabled){zoneStatus.textContent=t.meldeKarteZuerst;return;}
-   if(map.z<MELDE_MIN_ZOOM){zoneStatus.textContent=t.meldeZoom;return;}
+   if(!map.enabled){zoneStatus.textContent=t.meldeKarteZuerst;ansage(t.meldeKarteZuerst);return;}
+   if(map.z<MELDE_MIN_ZOOM){zoneStatus.textContent=t.meldeZoom;ansage(t.meldeZoom);return;}
    e.preventDefault();
    const r=mapEl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
    const hit=naechsterOrt(markers.map(m=>m.item).filter(i=>!i.nutzer),{x,y},map.center,map.z,mapEl.clientWidth,mapEl.clientHeight,pointPosition);
@@ -236,11 +291,11 @@ try {
    meldung.oeffnen(pos.lat,pos.lon,hit);
   });
   meldeStandort.onclick=()=>{
-   if(!navigator.geolocation){zoneStatus.textContent=t.meldeStandortFehler;return;}
+   if(!navigator.geolocation){zoneStatus.textContent=t.meldeStandortFehler;ansage(t.meldeStandortFehler);return;}
    navigator.geolocation.getCurrentPosition(p=>{
     map.center={lat:p.coords.latitude,lon:p.coords.longitude};map.z=Math.max(map.z,MELDE_MIN_ZOOM);map.render();
     meldung.oeffnen(p.coords.latitude,p.coords.longitude,null);
-   },()=>{zoneStatus.textContent=t.meldeStandortFehler;},{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+   },()=>{zoneStatus.textContent=t.meldeStandortFehler;ansage(t.meldeStandortFehler);},{enableHighAccuracy:true,timeout:10000,maximumAge:0});
   };
  }
  $('#enable').onclick=()=>{map.enabled=!map.enabled;hint.hidden=map.enabled;tileError=false;$('#tile-error').textContent='';$('#enable').textContent=map.enabled?t.disable:t.enable;$('#enable').setAttribute('aria-pressed',String(map.enabled));map.render();};
@@ -251,7 +306,30 @@ try {
  try{placesOn=localStorage.getItem('places')!=='off';}catch{}
  placesToggle.checked=placesOn;legendPlaces.hidden=!placesOn;if(!placesOn)zoneStatus.textContent=t.placesOff;
  placesToggle.onchange=()=>{placesOn=placesToggle.checked;try{localStorage.setItem('places',placesOn?'on':'off');}catch{}legendPlaces.hidden=!placesOn;updateZones();};
+ const wcToggle=$('#wc-toggle');$('#legend-wc-symbol').textContent=t.wcKurz;
+ try{wcOn=localStorage.getItem('toilets')!=='off';}catch{}
+ const lokale=$('#wc-lokale');
+ try{wcLokale=localStorage.getItem('toiletsInside')==='on';}catch{}
+ lokale.checked=wcLokale;$('#wc-lokale-box').hidden=!wcOn;$('#legend-wc-lokal').hidden=!wcOn||!wcLokale;$('#legend-wc-lokal-symbol').textContent=t.wcKurz;
+ lokale.onchange=()=>{wcLokale=lokale.checked;try{localStorage.setItem('toiletsInside',wcLokale?'on':'off');}catch{}clearToilets();updateToilets();};
+ wcToggle.checked=wcOn;$('#wc-block').hidden=!wcOn;$('#legend-wc').hidden=!wcOn;
+ $('#wc-retry').onclick=updateToilets;
+ wcToggle.onchange=()=>{wcOn=wcToggle.checked;try{localStorage.setItem('toilets',wcOn?'on':'off');}catch{}$('#legend-wc').hidden=!wcOn;updateToilets();updateZones();};
  try{obstaclesOn=localStorage.getItem('obstacles')==='on';}catch{}
+ const wahl=$('#profile'), bewertungBox=$('#rating-box'), grenzBox=$('#limits'), gruen=$('#limit-green'), rot=$('#limit-red');
+ try{profil=localStorage.getItem('profile')||'';const g=JSON.parse(localStorage.getItem('bordLimits')||'{}');for(const p of PROFILE)if(Number.isFinite(g?.[p]?.gruen)&&Number.isFinite(g[p].rot))bordGrenzen[p]=g[p];}catch{}
+ if(!PROFILE.includes(profil))profil='';
+ const profilZeigen=()=>{wahl.value=profil;grenzBox.hidden=!profil||profil==='vision';gruen.value=String(grenzen().gruen);rot.value=String(grenzen().rot);$('#legend-rating').hidden=!profil;};
+ const neuZeichnen=()=>{if(obstacleMarkers.length&&letzteHindernisse)showObstacles(letzteHindernisse);};
+ wahl.onchange=()=>{profil=PROFILE.includes(wahl.value)?wahl.value:'';try{localStorage.setItem('profile',profil);}catch{}$('#limit-error').hidden=true;profilZeigen();neuZeichnen();};
+ gruen.onchange=rot.onchange=()=>{
+  const g=Number(gruen.value),r=Number(rot.value),gueltig=gruen.value!==''&&rot.value!==''&&g>=0&&r>=g&&r<=30;
+  $('#limit-error').hidden=gueltig;
+  if(!gueltig)return;
+  bordGrenzen[profil]={gruen:g,rot:r};try{localStorage.setItem('bordLimits',JSON.stringify(bordGrenzen));}catch{}neuZeichnen();
+ };
+ profilZeigen();
+ bewertungBox.hidden=!obstaclesOn;
  const kinds=$('#obstacle-kinds');
  try{for(const art of (localStorage.getItem('obstacleHidden')||'').split(','))if(OBSTACLE_ARTEN.includes(art))hiddenKinds.add(art);}catch{}
  for(const art of OBSTACLE_ARTEN){
@@ -260,6 +338,6 @@ try {
  }
  kinds.hidden=!obstaclesOn;
  obstacleToggle.checked=obstaclesOn;obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;
- obstacleToggle.onchange=()=>{obstaclesOn=obstacleToggle.checked;kinds.hidden=!obstaclesOn;try{localStorage.setItem('obstacles',obstaclesOn?'on':'off');}catch{}obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;updateObstacles();};
+ obstacleToggle.onchange=()=>{obstaclesOn=obstacleToggle.checked;kinds.hidden=!obstaclesOn;bewertungBox.hidden=!obstaclesOn;try{localStorage.setItem('obstacles',obstaclesOn?'on':'off');}catch{}obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;updateObstacles();};
  theme.onchange=apply;apply();map.render();$('#status').textContent=t.ready;
-} catch {$('#status').textContent='Anwendung konnte nicht geladen werden. Bitte erneut öffnen.';}
+} catch {$('#status').setAttribute?.('role','alert');$('#status').textContent='Anwendung konnte nicht geladen werden. Bitte erneut öffnen.';}

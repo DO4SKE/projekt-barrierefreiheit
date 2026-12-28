@@ -45,10 +45,81 @@ export function parseObstacles(json){
  return items;
 }
 
+// Bewertung je Profil. Fehlende Angaben ergeben „unknown“, nie „ok“.
+export const PROFILE=['wheelchair','power','scooter','walker','vision'];
+export const BORD_STANDARD={gruen:1,rot:3};
+// OSM-Längen: ohne Einheit Meter. Unplausibles gilt als unbekannt.
+function meter(v,max){
+ const m=/^([0-9]+(?:[.,][0-9]+)?)\s*(mm|cm|m)?$/.exec(txt(v));
+ if(!m)return null;
+ const n=Number(m[1].replace(',','.'))/({mm:1000,cm:100}[m[2]]??1);
+ return n<=max?n:null;
+}
+const prozent=v=>{const m=/^-?([0-9]+(?:[.,][0-9]+)?)\s*%$/.exec(txt(v));return m?Number(m[1].replace(',','.')):null;};
+const RANG={unknown:0,ok:1,warn:2,no:3};
+const urteil=(stufe,...gruende)=>({stufe,gruende});
+
+export function bewerte(item,profil,grenzen=BORD_STANDARD){
+ const tags=item.tags,art=item.art,kerb=txt(tags.kerb);
+ if(!PROFILE.includes(profil))return null;
+ if(profil==='vision')return bewerteSehen(tags,art,kerb);
+ const teile=[];
+ if(art==='crossing'||art==='kerb'||(art==='ramp'&&kerb)){
+  const h=meter(tags['kerb:height'],0.5);
+  if(h!==null){const cm=Math.round(h*1000)/10;return urteil(cm<=grenzen.gruen?'ok':cm>grenzen.rot?'no':'warn','hoehe');}
+  if(txt(tags.ramp)==='yes')return urteil('ok','bordRampe');
+  if(kerb==='flush'||kerb==='no')return urteil('ok','bordEben');
+  if(kerb==='lowered')return urteil('warn','bordAbgesenkt');
+  if(kerb==='raised')return urteil('no','bordHoch');
+  return urteil('unknown','ohneAngabe');
+ }
+ if(txt(tags.wheelchair)==='no')return urteil('no','rollstuhlNein');
+ if(art==='steps'){
+  const r=txt(tags['ramp:wheelchair']);
+  if(r==='yes')return urteil('warn','rampeDa');
+  if(r!=='no'&&txt(tags.ramp)==='yes')return urteil('unknown','rampeUnklar');
+  return urteil('no','keineRampe');
+ }
+ const breite=meter(tags['door:width']||tags['maxwidth:physical']||tags.maxwidth||tags.width,30);
+ if(breite!==null&&breite<0.9)teile.push([breite<0.7?'no':'warn','schmal']);
+ if(art==='ramp'){
+  const s=prozent(tags.incline),q=prozent(tags['incline:across']);
+  if(s!==null)teile.push([s<=6?'ok':s<=10?'warn':'no','steigung']);
+  if(q!==null&&q>2.5)teile.push(['warn','quer']);
+ }else if(breite!==null&&breite>=0.9)teile.push(['ok','breitGenug']);
+ if(!teile.length)return urteil('unknown','ohneAngabe');
+ const stufe=teile.reduce((a,[b])=>RANG[b]>RANG[a]?b:a,'unknown');
+ return urteil(stufe,...teile.filter(([b])=>b===stufe).map(([,g])=>g));
+}
+
+function bewerteSehen(tags,art,kerb){
+ const leit=txt(tags.tactile_paving),ton=txt(tags['traffic_signals:sound']);
+ if(art==='steps'){
+  const hand=['handrail','handrail:left','handrail:right','handrail:both'].some(k=>txt(tags[k])==='yes');
+  return hand&&leit==='yes'?urteil('ok','treppeGesichert'):urteil('warn','treppeVorsicht');
+ }
+ if(art!=='crossing'&&art!=='kerb')return urteil('unknown','keineRegel');
+ const gruende=[];
+ if((kerb==='flush'||kerb==='no')&&leit!=='yes')gruende.push('kanteFehlt');
+ if(art==='crossing'){
+  const ampel=txt(tags.crossing)==='traffic_signals'||txt(tags['crossing:signals'])==='yes';
+  if(leit==='no')gruende.push('leitFehlt');
+  if(ampel&&ton==='no')gruende.push('tonFehlt');
+  if(gruende.length)return urteil('warn',...gruende);
+  if(leit==='yes'&&(!ampel||['yes','locate','walk'].includes(ton)))return urteil('ok','orientierung');
+  return urteil('unknown','ohneAngabe');
+ }
+ if(gruende.length)return urteil('warn',...gruende);
+ if(leit==='yes'||kerb==='raised'||kerb==='lowered')return urteil('ok','orientierung');
+ return urteil('unknown','ohneAngabe');
+}
+
 const jaNein=(v,ja,nein)=>v==='yes'?ja:v==='no'?nein:'';
 
 // Beschreibung in Worten, aus den Texten in de.json zusammengesetzt.
-export function obstacleLabel(item,t){
+export function obstacleLabel(item,t,profil=''){
+ // Beim Sehprofil entfallen Angaben, die nur Räder betreffen.
+ const raeder=profil!=='vision';
  const tags=item.tags,teil=t.hindernisTeil??{},parts=[];
  const nachschlagen=(tabelle,wert,standard)=>Object.hasOwn(tabelle??{},wert)?tabelle[wert]:standard;
  const kerb=txt(tags.kerb);
@@ -61,7 +132,7 @@ export function obstacleLabel(item,t){
   const hand=['handrail','handrail:left','handrail:right','handrail:both'].map(k=>txt(tags[k]));
   if(hand.includes('yes'))parts.push(teil.handlaufJa);
   else if(hand.includes('no'))parts.push(teil.handlaufNein);
-  if(txt(tags.ramp)==='yes'||txt(tags['ramp:wheelchair'])==='yes')parts.push(teil.mitRampe);
+  if(raeder&&(txt(tags.ramp)==='yes'||txt(tags['ramp:wheelchair'])==='yes'))parts.push(teil.mitRampe);
  }else if(item.art==='crossing'){
   haupt=nachschlagen(t.hindernisUebergang,txt(tags.crossing),t.hindernis.crossing);
   if(kerbText)parts.push(kerbText);
@@ -85,7 +156,7 @@ export function obstacleLabel(item,t){
  if(item.art==='barrier'||item.art==='ramp'){
   const breite=txt(tags.maxwidth)||txt(tags.width);if(breite)parts.push(teil.breite.replace('{v}',breite));
  }
- if(['elevator','ramp','barrier','steps'].includes(item.art)){
+ if(raeder&&['elevator','ramp','barrier','steps'].includes(item.art)){
   const w=txt(tags.wheelchair);
   const text=w==='yes'?teil.rollstuhlJa:w==='no'?teil.rollstuhlNein:w==='limited'?teil.rollstuhlEingeschraenkt:'';
   if(text)parts.push(text);
