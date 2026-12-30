@@ -12,7 +12,7 @@ export function stateKey(value){return STATE_KEYS[value]??'stateUnknown';}
 
 export function buildQuery({south,west,north,east}){
  const box=[south,west,north,east].map(n=>n.toFixed(6)).join(',');
- return `[out:json][timeout:20];nwr["wheelchair"](${box});out body center ${ZONE_LIMIT};`;
+ return `[out:json][timeout:20];nwr["wheelchair"]["route"!~"^(${OEPNV})$"](${box});out body center ${ZONE_LIMIT};`;
 }
 
 const clean=v=>String(v??'').trim();
@@ -28,8 +28,12 @@ function artWert(tags){
  return '';
 }
 
+// Linien öffentlicher Verkehrsmittel sind keine Orte; ob die Toilette im Fahrzeug funktioniert, ist dort unbekannt.
+const OEPNV='train|light_rail|subway|tram|bus|trolleybus|coach|monorail|ferry';
+const keinVerkehrsmittel=e=>!new RegExp('^('+OEPNV+')$').test(e.tags?.route??'');
+
 export function parseElements(json){
- return (json?.elements??[]).map(e=>{
+ return (json?.elements??[]).filter(keinVerkehrsmittel).map(e=>{
   const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon;
   if(typeof lat!=='number'||typeof lon!=='number')return null;
   const tags=e.tags??{};
@@ -122,10 +126,10 @@ export function fetchZones(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK
 export const WC_LIMIT=100;
 export function buildToiletQuery({south,west,north,east},lokale=false){
  const box=[south,west,north,east].map(n=>n.toFixed(6)).join(',');
- return `[out:json][timeout:20];(nwr["amenity"="toilets"]["wheelchair"](${box});${lokale?`nwr["toilets:wheelchair"="yes"](${box});`:''});out body center ${WC_LIMIT};`;
+ return `[out:json][timeout:20];(nwr["amenity"="toilets"]["wheelchair"]["route"!~"^(${OEPNV})$"](${box});${lokale?`nwr["toilets:wheelchair"="yes"]["route"!~"^(${OEPNV})$"](${box});`:''});out body center ${WC_LIMIT};`;
 }
 export function parseToilets(json){
- return (json?.elements??[]).map(e=>{
+ return (json?.elements??[]).filter(keinVerkehrsmittel).map(e=>{
   const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon, tags=e.tags??{};
   if(typeof lat!=='number'||typeof lon!=='number')return null;
   const wc=tags.amenity==='toilets';

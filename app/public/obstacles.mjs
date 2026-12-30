@@ -47,7 +47,8 @@ export function parseObstacles(json){
 
 // Bewertung je Profil. Fehlende Angaben ergeben „unknown“, nie „ok“.
 export const PROFILE=['wheelchair','power','scooter','walker','vision'];
-export const BORD_STANDARD={gruen:1,rot:3};
+// Bordstein in cm, Steigung in Prozent, Breite in cm.
+export const BORD_STANDARD={gruen:1,rot:3,steigGruen:6,steigRot:10,breiteGruen:90,breiteRot:70};
 // OSM-Längen: ohne Einheit Meter. Unplausibles gilt als unbekannt.
 function meter(v,max){
  const m=/^([0-9]+(?:[.,][0-9]+)?)\s*(mm|cm|m)?$/.exec(txt(v));
@@ -61,6 +62,7 @@ const urteil=(stufe,...gruende)=>({stufe,gruende});
 
 export function bewerte(item,profil,grenzen=BORD_STANDARD){
  const tags=item.tags,art=item.art,kerb=txt(tags.kerb);
+ grenzen={...BORD_STANDARD,...grenzen};
  if(!PROFILE.includes(profil))return null;
  if(profil==='vision')return bewerteSehen(tags,art,kerb);
  const teile=[];
@@ -81,12 +83,13 @@ export function bewerte(item,profil,grenzen=BORD_STANDARD){
   return urteil('no','keineRampe');
  }
  const breite=meter(tags['door:width']||tags['maxwidth:physical']||tags.maxwidth||tags.width,30);
- if(breite!==null&&breite<0.9)teile.push([breite<0.7?'no':'warn','schmal']);
+ const cmBreit=breite===null?null:Math.round(breite*100);
+ if(cmBreit!==null&&cmBreit<grenzen.breiteGruen)teile.push([cmBreit<grenzen.breiteRot?'no':'warn','schmal']);
  if(art==='ramp'){
   const s=prozent(tags.incline),q=prozent(tags['incline:across']);
-  if(s!==null)teile.push([s<=6?'ok':s<=10?'warn':'no','steigung']);
+  if(s!==null)teile.push([s<=grenzen.steigGruen?'ok':s<=grenzen.steigRot?'warn':'no','steigung']);
   if(q!==null&&q>2.5)teile.push(['warn','quer']);
- }else if(breite!==null&&breite>=0.9)teile.push(['ok','breitGenug']);
+ }else if(cmBreit!==null&&cmBreit>=grenzen.breiteGruen)teile.push(['ok','breitGenug']);
  if(!teile.length)return urteil('unknown','ohneAngabe');
  const stufe=teile.reduce((a,[b])=>RANG[b]>RANG[a]?b:a,'unknown');
  return urteil(stufe,...teile.filter(([b])=>b===stufe).map(([,g])=>g));

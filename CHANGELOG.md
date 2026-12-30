@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.5.6 – Keine Toiletten in öffentlichen Verkehrsmitteln
+
+- Linien öffentlicher Verkehrsmittel (Zug, S-Bahn, U-Bahn, Straßenbahn, Bus, Fähre u. a.) und damit Toiletten in diesen erscheinen nicht mehr bei Orten und WCs.
+
+## 0.5.5 – Weitere einstellbare Profilwerte
+
+- Je Profil sind auch Steigung und Durchgangsbreite einstellbar. Gespeicherte Bordsteinwerte bleiben erhalten.
+
 ## 0.5.4 – WCs in Lokalen getrennt
 
 - WCs in Lokalen sind anfangs ausgeblendet. Das Häkchen „Auch WCs in Lokalen anzeigen“ blendet sie mit hellem Symbol ein.

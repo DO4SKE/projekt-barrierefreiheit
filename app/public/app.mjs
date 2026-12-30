@@ -20,7 +20,7 @@ try {
  const hiddenKinds=new Set(), bordGrenzen={};
  let profil='', letzteHindernisse=null;
  const ZEICHEN={ok:'✓',warn:'!',no:'✕',unknown:'?'};
- const grenzen=()=>bordGrenzen[profil]??BORD_STANDARD;
+ const grenzen=()=>({...BORD_STANDARD,...bordGrenzen[profil]});
  const badge=urteil=>{const b=document.createElement('span');b.className='mark mark-'+urteil.stufe;b.textContent=ZEICHEN[urteil.stufe];return b;};
  let wcMarkers=[], wcLokale=false, wcOn=true, wcTimer=null, wcGen=0, wcCtl=null;
  let obstacleMarkers=[], obstaclesOn=false, obstacleTimer=null, obstacleGen=0, obstacleCtl=null;
@@ -317,17 +317,21 @@ try {
  wcToggle.onchange=()=>{wcOn=wcToggle.checked;try{localStorage.setItem('toilets',wcOn?'on':'off');}catch{}$('#legend-wc').hidden=!wcOn;updateToilets();updateZones();};
  try{obstaclesOn=localStorage.getItem('obstacles')==='on';}catch{}
  const wahl=$('#profile'), bewertungBox=$('#rating-box'), grenzBox=$('#limits'), gruen=$('#limit-green'), rot=$('#limit-red');
- try{profil=localStorage.getItem('profile')||'';const g=JSON.parse(localStorage.getItem('bordLimits')||'{}');for(const p of PROFILE)if(Number.isFinite(g?.[p]?.gruen)&&Number.isFinite(g[p].rot))bordGrenzen[p]=g[p];}catch{}
+ try{profil=localStorage.getItem('profile')||'';const g=JSON.parse(localStorage.getItem('bordLimits')||'{}');for(const p of PROFILE)for(const k of Object.keys(BORD_STANDARD))if(Number.isFinite(g?.[p]?.[k]))(bordGrenzen[p]??={})[k]=g[p][k];}catch{}
+ const felder={gruen,rot,steigGruen:$('#limit-slope-green'),steigRot:$('#limit-slope-red'),breiteGruen:$('#limit-width-green'),breiteRot:$('#limit-width-red')};
  if(!PROFILE.includes(profil))profil='';
- const profilZeigen=()=>{wahl.value=profil;grenzBox.hidden=!profil||profil==='vision';gruen.value=String(grenzen().gruen);rot.value=String(grenzen().rot);$('#legend-rating').hidden=!profil;};
+ const profilZeigen=()=>{wahl.value=profil;grenzBox.hidden=!profil||profil==='vision';for(const [k,feld] of Object.entries(felder))feld.value=String(grenzen()[k]);$('#legend-rating').hidden=!profil;};
  const neuZeichnen=()=>{if(obstacleMarkers.length&&letzteHindernisse)showObstacles(letzteHindernisse);};
  wahl.onchange=()=>{profil=PROFILE.includes(wahl.value)?wahl.value:'';try{localStorage.setItem('profile',profil);}catch{}$('#limit-error').hidden=true;profilZeigen();neuZeichnen();};
- gruen.onchange=rot.onchange=()=>{
-  const g=Number(gruen.value),r=Number(rot.value),gueltig=gruen.value!==''&&rot.value!==''&&g>=0&&r>=g&&r<=30;
+ const speichern=()=>{
+  const g={};
+  for(const [k,feld] of Object.entries(felder))g[k]=feld.value===''?NaN:Number(feld.value);
+  const gueltig=Object.values(g).every(v=>v>=0&&v<=300)&&g.rot>=g.gruen&&g.steigRot>=g.steigGruen&&g.breiteRot<=g.breiteGruen;
   $('#limit-error').hidden=gueltig;
   if(!gueltig)return;
-  bordGrenzen[profil]={gruen:g,rot:r};try{localStorage.setItem('bordLimits',JSON.stringify(bordGrenzen));}catch{}neuZeichnen();
+  bordGrenzen[profil]=g;try{localStorage.setItem('bordLimits',JSON.stringify(bordGrenzen));}catch{}neuZeichnen();
  };
+ for(const feld of Object.values(felder))feld.onchange=speichern;
  profilZeigen();
  bewertungBox.hidden=!obstaclesOn;
  const kinds=$('#obstacle-kinds');

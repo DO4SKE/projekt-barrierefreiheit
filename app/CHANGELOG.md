@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.5.6
+
+- Linien öffentlicher Verkehrsmittel (Zug, S-Bahn, U-Bahn, Straßenbahn, Bus, Fähre u. a.) und damit Toiletten in diesen erscheinen nicht mehr bei Orten und WCs.
+
+## 0.5.5
+
+- Neben den Bordsteinwerten sind je Profil auch Steigung und Durchgangsbreite einstellbar (Voreinstellung 6 % und 10 %, 90 cm und 70 cm). Gespeicherte Bordsteinwerte bleiben erhalten.
+
 ## 0.5.4
 
 - WCs in Lokalen sind anfangs ausgeblendet. Das Häkchen „Auch WCs in Lokalen anzeigen“ blendet sie mit hellem Symbol ein.

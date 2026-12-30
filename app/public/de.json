@@ -223,7 +223,7 @@
   "profile_vision": "Sehbeeinträchtigung",
   "limitGreen": "Bordstein passt bis (cm)",
   "limitRed": "Bordstein nicht passierbar über (cm)",
-  "limitError": "Bitte zwei Werte von 0 bis 30 eingeben, der erste nicht größer als der zweite. Es gelten weiter die alten Werte.",
+  "limitError": "Bitte Werte von 0 bis 300 eingeben. „Passt“ und „nicht passierbar“ dürfen sich nicht überkreuzen. Es gelten weiter die alten Werte.",
   "profileSame": "Die Profile mit Rädern starten mit gleichen Werten. Sie sind keine gerätegenaue Bewertung. Eine vorhandene Angabe in OpenStreetMap ersetzt nicht den Blick vor Ort.",
   "legend_ok": "passt",
   "legend_warn": "eingeschränkt",
@@ -285,5 +285,9 @@
   "wcLoading": "WCs werden geladen.",
   "wcLokaleToggle": "Auch WCs in Lokalen anzeigen",
   "wcNurGaeste": "Im Lokal, möglicherweise nur für Gäste",
-  "wcLokalLegend": "Helles WC: Angabe zu einem Lokal, möglicherweise nur für Gäste"
+  "wcLokalLegend": "Helles WC: Angabe zu einem Lokal, möglicherweise nur für Gäste",
+  "limitSlopeGreen": "Steigung passt bis (%)",
+  "limitSlopeRed": "Steigung nicht passierbar über (%)",
+  "limitWidthGreen": "Durchgang passt ab (cm)",
+  "limitWidthRed": "Durchgang nicht passierbar unter (cm)"
 }
