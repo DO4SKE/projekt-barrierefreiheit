@@ -54,11 +54,16 @@ export function createServer({ingress=false,suchUrl=SUCH_URL,suche=suchUrl?creat
     const r=await suche(new URL(req.url,'http://localhost').searchParams.get('q'));
     return send(r.status,JSON.stringify(r.body),types.json);
   }
+  if(pathname==='/adresse'&&suche?.adresse&&req.method==='GET'){
+    const p=new URL(req.url,'http://localhost').searchParams;
+    const r=await suche.adresse(p.get('lat'),p.get('lon'));
+    return send(r.status,JSON.stringify(r.body),types.json);
+  }
   const file=files[pathname];
   if(!file) return send(404,'Nicht gefunden.');
   try {
     let body=await readFile(new URL(file,root));
-    if(file==='settings.json'&&(MELDE_URL||OVERPASS_URL||suche)){const settings=JSON.parse(body);if(suche)settings.suche=true;if(MELDE_URL)settings.meldeUrl=MELDE_URL;if(OVERPASS_URL){settings.overpassFallbackUrl=settings.overpassUrl;settings.overpassUrl=OVERPASS_URL;}body=JSON.stringify(settings,null,2);}
+    if(file==='settings.json'&&(MELDE_URL||OVERPASS_URL||suche)){const settings=JSON.parse(body);if(suche)settings.suche=true;if(suche?.adresse)settings.adresse=true;if(MELDE_URL)settings.meldeUrl=MELDE_URL;if(OVERPASS_URL){settings.overpassFallbackUrl=settings.overpassUrl;settings.overpassUrl=OVERPASS_URL;}body=JSON.stringify(settings,null,2);}
     send(200,body,types[file.split('.').pop()]);
   }
   catch {send(500,'Datei konnte nicht geladen werden.');}

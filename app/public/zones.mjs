@@ -153,6 +153,12 @@ export function toiletLabel(item,t){
  const texte=[g['toilets:wheelchair:description'],item.wc?g['wheelchair:description']:'',item.wc?g.description:''].map(clean).filter(Boolean);
  return [...teile,...new Set(texte)].join('. ');
 }
+// Anschrift aus den addr-Angaben in OpenStreetMap; leer, wenn weder Straße noch Ortsteil ohne Straße eingetragen ist.
+export function toiletAddress(tags){
+ const strasse=clean(tags['addr:street'])||clean(tags['addr:place']);
+ if(!strasse)return '';
+ return [[strasse,clean(tags['addr:housenumber'])].filter(Boolean).join(' '),[clean(tags['addr:postcode']),clean(tags['addr:city'])].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+}
 export function fetchToilets(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,lokale=false){
  return fetchOverpass(buildToiletQuery(bbox,lokale),signal,overpassUrl,fallbackUrl).then(({json,incomplete})=>({items:parseToilets(json).filter(i=>lokale||i.wc),capped:(json?.elements??[]).length>=WC_LIMIT,incomplete}));
 }

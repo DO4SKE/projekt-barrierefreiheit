@@ -263,6 +263,12 @@
     "nutzerSperre": "gemeldete Sperre oder Engstelle"
   },
   "zonesMore": "Nicht alle Orte werden gezeigt. Näher heranzoomen zeigt mehr.",
+  "wcAdresse": "Adresse anzeigen",
+  "wcAdresseOsm": "Adresse: {a}",
+  "wcAdresseNah": "Nächstgelegene Adresse: {a}",
+  "wcAdresseLaeuft": "Adresse wird gesucht …",
+  "wcAdresseNichts": "Keine Adresse gefunden.",
+  "wcAdresseFehler": "Die Adresse ist gerade nicht abrufbar.",
   "wcKurz": "WC",
   "wcToggle": "Rollstuhl-WCs anzeigen",
   "wcTitle": "WCs im Ausschnitt",

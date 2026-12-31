@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.7.2
+
+- Suchtreffer sind kürzer: Name, Straße mit Hausnummer, PLZ und Ort.
+- Die WC-Liste zeigt die Adresse aus OpenStreetMap; fehlt sie, holt „Adresse anzeigen“ die nächstgelegene Adresse.
+
+## 0.7.1
+
+- Am Handy zeigt Antippen eines Symbols (WC, Ort, Hindernis) seine Beschreibung; erneutes Antippen oder Tippen daneben schließt sie.
+
 ## 0.7.0
 
 - Orts- und Adresssuche über der Karte. Neue Option `such_url` (leer = aus; die Bremse von einer Anfrage je Sekunde gilt nur für den öffentlichen Dienst), für den öffentlichen Dienst `https://nominatim.openstreetmap.org/search`. Regeln: https://operations.osmfoundation.org/policies/nominatim/

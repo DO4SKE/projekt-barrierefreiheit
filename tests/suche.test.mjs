@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createSuche} from '../app/suche.mjs';
+import {createSuche,kurzName} from '../app/suche.mjs';
+import {toiletAddress} from '../app/public/zones.mjs';
 import {createServer} from '../app/server.mjs';
 
 test('Suche: Kennung, Zwischenspeicher, Abstand, Eingabeprüfung',async()=>{
@@ -32,4 +33,32 @@ test('Suche: gleichnamige Treffer am selben Ort erscheinen einmal, entfernte ble
  const t=(display_name,lat)=>({display_name,lat:String(lat),lon:'7.01'});
  const s=createSuche('http://192.0.2.5/search',{fetchImpl:async()=>({ok:true,json:async()=>[t('Hbf',51.451),t('Markt',51.46),t('Hbf',51.4512),t('Hbf',52.5)]})});
  assert.deepEqual((await s('Hbf')).body.treffer.map(x=>x.lat),[51.451,51.46,52.5]);
+});
+
+test('Suche: kurze Treffer mit Straße, PLZ und Ort; Stadtteil bei gleichen Namen',async()=>{
+ const adr={road:'Am Hauptbahnhof',postcode:'45127',city:'Essen',state:'Nordrhein-Westfalen'};
+ assert.equal(kurzName({name:'Essen Hauptbahnhof',display_name:'lang',address:adr}),'Essen Hauptbahnhof, Am Hauptbahnhof, 45127 Essen');
+ assert.equal(kurzName({name:'',address:{road:'Markt',house_number:'3',town:'Kettwig'}}),'Markt 3, Kettwig');
+ assert.equal(kurzName({name:'Essen',address:{city:'Essen',state:'Nordrhein-Westfalen'}}),'Essen, Nordrhein-Westfalen');
+ assert.equal(kurzName({display_name:'lang'}),'lang');
+ const t=(suburb,lat)=>({name:'Markt',lat:String(lat),lon:'7.01',address:{road:'Markt',city:'Essen',suburb}});
+ const s=createSuche('http://192.0.2.5/search',{fetchImpl:async()=>({ok:true,json:async()=>[t('Kettwig',51.36),t('Borbeck',51.47)]})});
+ assert.deepEqual((await s('Markt')).body.treffer.map(x=>x.name),['Markt, Essen (Kettwig)','Markt, Essen (Borbeck)']);
+});
+
+test('Adresse: Rückwärtssuche nur auf Anfrage, mit Bremse, Zwischenspeicher und Prüfung',async()=>{
+ const rufe=[];
+ const s=createSuche('https://nominatim.openstreetmap.org/search',{abstand:200,fetchImpl:async u=>{rufe.push([Date.now(),u.pathname]);return {ok:true,json:async()=>u.pathname==='/reverse'?{address:{road:'Markt',house_number:'1',postcode:'45127',city:'Essen'}}:[]};}});
+ const [,a]=await Promise.all([s('Essen'),s.adresse('51.45','7.01')]);
+ assert.equal(a.body.adresse,'Markt 1, 45127 Essen');
+ assert.deepEqual(rufe.map(r=>r[1]),['/search','/reverse']);assert.ok(rufe[1][0]-rufe[0][0]>=190);
+ await s.adresse('51.450000','7.01');assert.equal(rufe.length,2);
+ assert.equal((await s.adresse('91','7')).status,400);
+ assert.equal((await s.adresse(null,'7')).status,400);
+ assert.equal(createSuche('http://192.0.2.5/api').adresse,undefined);
+});
+
+test('WC-Adresse aus OpenStreetMap',()=>{
+ assert.equal(toiletAddress({'addr:street':'Markt','addr:housenumber':'1','addr:postcode':'45127','addr:city':'Essen'}),'Markt 1, 45127 Essen');
+ assert.equal(toiletAddress({'addr:city':'Essen'}),'');
 });

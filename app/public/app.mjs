@@ -1,5 +1,5 @@
 import {MapView,pointPosition,viewBBox} from './map.mjs';
-import {toiletLabel,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
+import {toiletLabel,toiletAddress,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
 import {mitNutzerangaben,PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
 import {createSucheUi} from './suche.mjs';
 import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
@@ -23,6 +23,7 @@ try {
  const ZEICHEN={ok:'✓',warn:'!',no:'✕',unknown:'?'};
  const grenzen=()=>({...BORD_STANDARD,...bordGrenzen[profil]});
  const badge=urteil=>{const b=document.createElement('span');b.className='mark mark-'+urteil.stufe;b.textContent=ZEICHEN[urteil.stufe];return b;};
+ const adressen=new Map();
  let wcMarkers=[], wcLokale=false, wcOn=true, wcTimer=null, wcGen=0, wcCtl=null;
  let obstacleMarkers=[], obstaclesOn=false, obstacleTimer=null, obstacleGen=0, obstacleCtl=null;
  const obstacleCache=new Map();
@@ -32,23 +33,39 @@ try {
  let tileError=false;
 
  let activeZoneHint=null;
+ const hinweise=new WeakMap();
  function hideZoneHint(){
   if(!activeZoneHint)return;
   activeZoneHint.tip.hidden=true;activeZoneHint.el.classList.remove('zone-hint-open');activeZoneHint=null;
  }
+ function showZoneHint(el,tip){
+  hideZoneHint();activeZoneHint={el,tip};el.classList.add('zone-hint-open');tip.hidden=false;
+  const area=mapEl.getBoundingClientRect();
+  tip.style.maxWidth=Math.max(1,Math.min(320,area.width-16))+'px';tip.style.left='50%';tip.style.top='100%';tip.style.bottom='auto';
+  const box=tip.getBoundingClientRect();
+  const shift=Math.max(area.left+8-box.left,Math.min(0,area.right-8-box.right));
+  tip.style.left='calc(50% + '+shift+'px)';
+  if(box.bottom>area.bottom-8){tip.style.top='auto';tip.style.bottom='100%';}
+ }
+ // Antippen (Touch/Stift): Die Karte fängt den Zeiger ein, deshalb wird das Loslassen an der Karte ausgewertet.
+ // Wer dabei schiebt, bewegt nur die Karte; Tippen daneben schließt das Infofeld.
+ let tipp=null;
+ mapEl.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'){tipp=null;return;}
+  tipp={x:e.clientX,y:e.clientY,id:e.pointerId,ziel:hinweise.get(e.target.closest('.zone,.wc,.obstacle')??e.target.parentElement)};
+ });
+ mapEl.addEventListener('pointermove',e=>{if(tipp?.id===e.pointerId&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)>10){tipp=null;hideZoneHint();}});
+ mapEl.addEventListener('pointercancel',()=>{tipp=null;});
+ mapEl.addEventListener('pointerup',e=>{
+  if(tipp?.id!==e.pointerId)return;
+  const z=tipp.ziel;tipp=null;
+  if(!z||activeZoneHint?.el===z.el)hideZoneHint();else showZoneHint(z.el,z.tip);
+ });
  function attachZoneHint(el,label){
   const tip=document.createElement('span');tip.className='zone-tooltip';tip.textContent=label;tip.hidden=true;tip.setAttribute('aria-hidden','true');el.append(tip);
-  el.addEventListener('pointerenter',e=>{
-   if(e.pointerType==='touch')return;
-   hideZoneHint();activeZoneHint={el,tip};el.classList.add('zone-hint-open');tip.hidden=false;
-   const area=mapEl.getBoundingClientRect();
-   tip.style.maxWidth=Math.max(1,Math.min(320,area.width-16))+'px';tip.style.left='50%';tip.style.top='100%';tip.style.bottom='auto';
-   const box=tip.getBoundingClientRect();
-   const shift=Math.max(area.left+8-box.left,Math.min(0,area.right-8-box.right));
-   tip.style.left='calc(50% + '+shift+'px)';
-   if(box.bottom>area.bottom-8){tip.style.top='auto';tip.style.bottom='100%';}
-  });
-  el.addEventListener('pointerleave',()=>{if(activeZoneHint?.el===el)hideZoneHint();});
+  hinweise.set(el,{el,tip});
+  el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')showZoneHint(el,tip);});
+  el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&activeZoneHint?.el===el)hideZoneHint();});
  }
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideZoneHint();});
 
@@ -69,6 +86,32 @@ try {
  }
  // Ein Live-Bereich ohne Rolle „status“: gleiche Meldung wird nicht wiederholt.
  function ansage(text){const el=$('#ansage');if(el.textContent!==text)el.textContent=text;}
+ // Adresse je WC: aus OpenStreetMap, sonst auf Knopfdruck die nächstgelegene vom Suchdienst.
+ function adresseAn(li,item){
+  const zeile=text=>{const el=document.createElement('span');el.className='wc-adresse';el.textContent=text;el.tabIndex=-1;return el;};
+  const osm=toiletAddress(item.tags), key=item.type+'/'+item.id;
+  if(osm)return li.append(zeile(t.wcAdresseOsm.replace('{a}',osm)));
+  if(!settings.adresse)return;
+  if(adressen.has(key))return li.append(zeile(adressen.get(key)));
+  const knopf=document.createElement('button');
+  knopf.type='button';knopf.className='wc-adresse';knopf.textContent=t.wcAdresse;
+  knopf.onclick=async()=>{
+   if(knopf.getAttribute('aria-disabled')==='true')return;
+   knopf.setAttribute('aria-disabled','true');knopf.textContent=t.wcAdresseLaeuft;
+   try{
+    const r=await fetch('./adresse?'+new URLSearchParams({lat:item.lat.toFixed(6),lon:item.lon.toFixed(6)}),{signal:AbortSignal.timeout(15000)});
+    if(!r.ok)throw Error();
+    const {adresse}=await r.json();
+    const text=adresse?t.wcAdresseNah.replace('{a}',adresse):t.wcAdresseNichts;
+    adressen.set(key,text);
+    const el=zeile(text), fokus=document.activeElement===knopf;
+    knopf.replaceWith(el);if(fokus)el.focus();else ansage(text);
+   }catch{knopf.removeAttribute('aria-disabled');knopf.textContent=t.wcAdresse;ansage(t.wcAdresseFehler);li.append(fehler);}
+  };
+  const fehler=zeile(t.wcAdresseFehler);
+  knopf.addEventListener('click',()=>fehler.remove());
+  li.append(knopf);
+ }
  function showZones({items,capped,incomplete}){
   hideZoneHint();
   for(const m of markers)m.el.remove();
@@ -250,7 +293,7 @@ try {
    const li=document.createElement('li'),chip=document.createElement('span'),link=document.createElement('a');
    chip.className=item.wc?'wc wc-chip':'wc wc-chip wc-lokal';chip.setAttribute('aria-hidden','true');chip.textContent=t.wcKurz;chip.append(marke());
    link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;
-   li.append(chip,' ',label,' ',link);$('#wc-list').append(li);
+   li.append(chip,' ',label,' ',link);adresseAn(li,item);$('#wc-list').append(li);
   }
   placeMarkers();
   const hinweis=[capped?t.wcMore:'',incomplete?t.wcIncomplete:''].filter(Boolean).join(' ');
