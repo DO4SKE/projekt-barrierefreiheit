@@ -45,34 +45,57 @@ export function createMeldung({settings, t, dialog, form, map, mapEl, storage, o
   const nameLabel = form.querySelector('[data-name-label]');
   const sendeKnopf = form.querySelector('[data-submit]');
   let ziel = null; // {art, objekt_typ, objekt_id, lat, lon}
+  let hindernisZiel = null;
+  const teil = n => form.querySelector(n);
+  const gewaehltIn = name => form.querySelector('input[name=' + name + ']:checked')?.value;
 
-  function oeffnen(lat, lon, ort) {
+  // Zeigt nur die Felder, die zur Wahl „Ort“ oder „Hindernis“ passen.
+  function umschalten() {
+    const h = gewaehltIn('was') === 'hindernis';
+    teil('[data-ort]').hidden = h;
+    teil('[data-hindernis-neu]').hidden = !h || hindernisZiel.art !== 'neu';
+    teil('[data-hindernis-osm]').hidden = !h || hindernisZiel.art !== 'osm';
+    nameFeld.hidden = nameLabel.hidden = h || ziel.art !== 'neu';
+  }
+  form.querySelectorAll('input[name=was]').forEach(i => i.addEventListener('change', umschalten));
+
+  function oeffnen(lat, lon, ort, hindernis) {
     ziel = ort
       ? {art: 'osm', objekt_typ: ort.type, objekt_id: ort.id, lat: ort.lat, lon: ort.lon, name: ort.name}
       : {art: 'neu', lat, lon, name: null};
-    nameFeld.hidden = nameLabel.hidden = ziel.art !== 'neu';
+    hindernisZiel = hindernis
+      ? {art: 'osm', objekt_typ: hindernis.type, objekt_id: hindernis.id, lat: hindernis.lat, lon: hindernis.lon}
+      : {art: 'neu', lat, lon};
     nameFeld.value = '';
-    form.querySelectorAll('input[name=stufe]').forEach(i => i.checked = false);
+    form.querySelectorAll('input[type=radio]').forEach(i => i.checked = false);
+    // Trifft der Doppelklick nur ein Hindernis, ist „Hindernis“ vorgewählt.
+    form.querySelector('input[name=was][value=' + (hindernis && !ort ? 'hindernis' : 'ort') + ']').checked = true;
+    teil('[data-hindernis-name]').textContent = hindernis ? (t.hindernis?.[hindernis.art] ?? '') : '';
+    teil('[data-defekt]').hidden = hindernis?.art !== 'elevator';
+    umschalten();
     status.textContent = meldeUrl ? '' : t.meldeKeineUrl;
     sendeKnopf.disabled = !meldeUrl;
     dialog.showModal();
-    form.querySelector('input[name=stufe]').focus();
+    form.querySelector('input[name=was]:checked').focus();
   }
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if(!ziel)return; // Formular ist nicht geöffnet
     if(!meldeUrl){status.textContent = t.meldeKeineUrl; return;}
-    const gewaehlt = form.querySelector('input[name=stufe]:checked');
-    if (!gewaehlt) { status.textContent = t.meldeWahl; return; }
+    const hindernis = gewaehltIn('was') === 'hindernis';
+    const z = hindernis ? hindernisZiel : ziel;
+    const feld = !hindernis ? 'stufe' : z.art === 'neu' ? 'typ' : 'angabe';
+    const wahl = gewaehltIn(feld);
+    if (!wahl) { status.textContent = t.meldeWahl; return; }
     const token = melderKennzeichen(storage);
     if (!token) { status.textContent = t.meldeSpeicher; return; }
-    const body = {token, stufe: gewaehlt.value, lat: ziel.lat, lon: ziel.lon, art: ziel.art};
-    if (ziel.art === 'osm') { body.objekt_typ = ziel.objekt_typ; body.objekt_id = ziel.objekt_id; }
-    if (ziel.art === 'neu' && nameFeld.value.trim()) body.name = nameFeld.value.trim();
+    const body = {token, [feld]: wahl, lat: z.lat, lon: z.lon, art: z.art};
+    if (z.art === 'osm') { body.objekt_typ = z.objekt_typ; body.objekt_id = z.objekt_id; }
+    if (!hindernis && z.art === 'neu' && nameFeld.value.trim()) body.name = nameFeld.value.trim();
     status.textContent = t.meldeSende;
     try {
-      const r = await fetch(meldeUrl + '/api/meldungen', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+      const r = await fetch(meldeUrl + (hindernis ? '/api/hindernisse' : '/api/meldungen'), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
       const antwort = await r.json().catch(() => ({}));
       if (r.status === 201) { status.textContent = t.meldeDank; onErfolg?.(); setTimeout(() => dialog.close(), 1800); }
       else if (r.status === 429) status.textContent = t.meldeLimit;

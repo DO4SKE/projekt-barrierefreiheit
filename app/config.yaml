@@ -1,5 +1,5 @@
 name: Projekt Barrierefreiheit
-version: "0.5.6"
+version: "0.7.0"
 slug: projekt_barrierefreiheit
 description: Experimentelles, lesendes Kartengrundgerüst für alle Menschen
 arch:
@@ -16,6 +16,8 @@ panel_admin: false
 options:
   melde_url: ""
   overpass_url: ""
+  such_url: ""
 schema:
   melde_url: "str?"
   overpass_url: "str?"
+  such_url: "str?"

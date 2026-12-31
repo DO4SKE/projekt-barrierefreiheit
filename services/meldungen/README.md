@@ -16,6 +16,10 @@ Gespeichert wird in PostgreSQL. Die Datenbank darf nur aus dem internen Netz err
 - Nicht gespeichert werden: IP-Adressen, Konten, eigene Standortdaten. Die Anfragezähler für Missbrauchsschutz liegen nur im Arbeitsspeicher.
 - Das Melde-Kennzeichen erzeugt der Browser zufällig. Der Hash nutzt einen Geheimwert (`MELDE_PEPPER`).
 
+## Als lokale Home-Assistant-App
+
+Diesen Ordner nach `local_apps` kopieren, installieren, unter „Konfiguration“ `admin_passwort` setzen und starten. Daten liegen als SQLite unter `/data`. Admin-Seite: Port 8100, Pfad `/admin`. `karten_adresse` nur eintragen, wenn die Karte unter einem anderen Namen bzw. einer anderen IP läuft.
+
 ## Start
 
 Umgebungsvariablen:

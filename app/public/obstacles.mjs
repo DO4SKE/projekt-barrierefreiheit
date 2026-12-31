@@ -64,6 +64,10 @@ export function bewerte(item,profil,grenzen=BORD_STANDARD){
  const tags=item.tags,art=item.art,kerb=txt(tags.kerb);
  grenzen={...BORD_STANDARD,...grenzen};
  if(!PROFILE.includes(profil))return null;
+ // Freigegebene Nutzerangaben gehen den OSM-Angaben vor.
+ if(item.gemeldet==='weg')return urteil('unknown','nutzerWeg');
+ if(item.gemeldet==='defekt'||item.meldeTyp==='elevator_broken')return profil==='vision'?urteil('unknown','keineRegel'):urteil('no','aufzugDefekt');
+ if(item.meldeTyp==='barrier')return urteil('warn','nutzerSperre');
  if(profil==='vision')return bewerteSehen(tags,art,kerb);
  const teile=[];
  if(art==='crossing'||art==='kerb'||(art==='ramp'&&kerb)){
@@ -165,8 +169,9 @@ export function obstacleLabel(item,t,profil=''){
   if(text)parts.push(text);
  }
  const name=txt(tags.name);
- const kopf=name?haupt+' „'+name+'“':haupt;
- return [kopf,...parts].join(', ');
+ const kopf=item.meldeTyp?t.typ[item.meldeTyp]:name?haupt+' „'+name+'“':haupt;
+ const hinweis=item.gemeldet?t.gemeldet[item.gemeldet]:item.meldeTyp?t.nutzerLabel:'';
+ return [kopf,...parts,...(hinweis?[hinweis]:[])].join(', ');
 }
 
 export async function fetchObstacles(bbox,signal,overpassUrl,fallbackUrl,optionen={}){
@@ -175,4 +180,21 @@ export async function fetchObstacles(bbox,signal,overpassUrl,fallbackUrl,optione
  const alle=parseObstacles(json);
  const items=alle.filter(i=>arten.includes(i.art));
  return {items,capped:alle.length>=OBSTACLE_LIMIT,incomplete};
+}
+
+// Art und Merkmale eines von Nutzern gemeldeten neuen Hindernisses.
+const GEMELDET={kerb_high:['kerb',{kerb:'raised'}],steps_no_ramp:['steps',{ramp:'no'}],barrier:['barrier',{}],elevator_broken:['elevator',{}]};
+
+// Freigegebene Nutzerangaben in die OSM-Hindernisse einfügen, ohne die Eingabe zu verändern.
+export function mitNutzerangaben(items,meldungen,arten=OBSTACLE_ARTEN){
+ const liste=items.map(i=>{
+  const m=meldungen.find(m=>m.art==='osm'&&m.objekt_typ===i.type&&Number(m.objekt_id)===i.id);
+  return m?{...i,gemeldet:m.angabe}:i;
+ });
+ for(const m of meldungen){
+  if(m.art!=='neu'||m.angabe!=='da'||!Object.hasOwn(GEMELDET,m.typ))continue;
+  const [art,tags]=GEMELDET[m.typ];
+  if(arten.includes(art))liste.push({type:'neu',id:m.schluessel,lat:m.lat,lon:m.lon,art,tags,meldeTyp:m.typ});
+ }
+ return liste;
 }

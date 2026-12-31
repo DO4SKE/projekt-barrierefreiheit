@@ -45,3 +45,21 @@ export function pruefeBox(query) {
   if (nord <= sued || ost <= west || nord - sued > 0.2 || ost - west > 0.3) return {fehler: 'Ausschnitt ist zu groß.'};
   return {wert: {sued, nord, west, ost}};
 }
+
+export const HINDERNIS_TYPEN = ['kerb_high', 'steps_no_ramp', 'barrier', 'elevator_broken'];
+export const HINDERNIS_WERTE = ['da', 'weg', 'defekt'];
+
+// Hindernis-Meldung: neues Hindernis (feste Art) oder Angabe zu einem vorhandenen aus OpenStreetMap. Kein Freitext.
+export function pruefeHindernis(body) {
+  if (!body || typeof body !== 'object') return {fehler: 'Ungültige Eingabe.'};
+  // Token, Lage und Objekt werden wie bei Ortsmeldungen geprüft.
+  const basis = pruefeMeldung({token: body.token, stufe: STUFEN[0], lat: body.lat, lon: body.lon, art: body.art, objekt_typ: body.objekt_typ, objekt_id: body.objekt_id});
+  if (basis.fehler) return basis;
+  const {token, lat, lon, art, objektTyp, objektId} = basis.wert;
+  if (art === 'neu') {
+    if (!HINDERNIS_TYPEN.includes(body.typ)) return {fehler: 'Unbekannte Art des Hindernisses.'};
+    return {wert: {token, lat, lon, art, objektTyp, objektId, typ: body.typ, angabe: 'da', schluessel: `neu:${body.typ}:${lat.toFixed(4)}:${lon.toFixed(4)}`}};
+  }
+  if (!HINDERNIS_WERTE.includes(body.angabe)) return {fehler: 'Unbekannte Angabe.'};
+  return {wert: {token, lat, lon, art, objektTyp, objektId, typ: null, angabe: body.angabe, schluessel: basis.wert.schluessel}};
+}

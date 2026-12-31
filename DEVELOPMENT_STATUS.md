@@ -1,3 +1,5 @@
+Stand: 30.12.2026, Version 0.6.0 lokal (Hindernisse melden). Offen: Abnahme, TalkBack, PostgreSQL-Test, GitHub-Prüfung (Schwachstellenscan).
+
 Stand: 30.12.2026, Version 0.5.6 lokal (keine Toiletten in öffentlichen Verkehrsmitteln). Offen: Abnahme, TalkBack, GitHub-Prüfung (Schwachstellenscan).
 
 Stand: 27.12.2026, Version 0.5.3 lokal (Rollstuhl-WCs). Offen: Abnahme (WC Essen Hbf), TalkBack, GitHub-Prüfung (Schwachstellenscan).

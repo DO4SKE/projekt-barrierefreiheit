@@ -1,6 +1,7 @@
 import {MapView,pointPosition,viewBBox} from './map.mjs';
 import {toiletLabel,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
-import {PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
+import {mitNutzerangaben,PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
+import {createSucheUi} from './suche.mjs';
 import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
 const $=s=>document.querySelector(s);
 try {
@@ -182,8 +183,8 @@ try {
    const li=document.createElement('li'),link=document.createElement('a');
    const chip=document.createElement('span');chip.className='chip obstacle obstacle-'+item.art;chip.setAttribute('aria-hidden','true');chip.innerHTML=icon;if(urteil)chip.append(badge(urteil));
    const text=document.createElement('span');text.textContent=' '+label+' ';
-   link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;
-   li.append(chip);li.append(text);li.append(link);
+   li.append(chip);li.append(text);
+   if(item.type!=='neu'){link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;li.append(link);}
    obstacleList.append(li);
   }
   placeMarkers();
@@ -205,12 +206,22 @@ try {
     result=await fetchObstacles(box,ctl.signal,settings.overpassUrl,settings.overpassFallbackUrl,{arten:arten()});
     if(!result.incomplete){obstacleCache.set(key,result);if(obstacleCache.size>20)obstacleCache.delete(obstacleCache.keys().next().value);}
    }
+   // Nutzerangaben werden nicht zwischengespeichert, damit neue Freigaben gleich erscheinen.
+   const meldungen=await fetchNutzerHindernisse(box);
    if(gen!==obstacleGen)return;
-   showObstacles(result);
+   showObstacles({...result,items:mitNutzerangaben(result.items,meldungen,arten())});
   }catch{
    if(gen!==obstacleGen)return;
    obstacleStatus.textContent=t.obstaclesError;ansage(t.obstaclesError);obstacleRetry.hidden=false;
   }finally{clearTimeout(timer);}
+ }
+ async function fetchNutzerHindernisse(box){
+  if(!settings.meldeUrl)return [];
+  try{
+   const q=new URLSearchParams({sued:box.south,nord:box.north,west:box.west,ost:box.east});
+   const r=await fetch(settings.meldeUrl+'/api/hindernisse?'+q,{signal:AbortSignal.timeout(8000)});
+   return r.ok?(await r.json()).hindernisse||[]:[];
+  }catch{return [];}
  }
  function arten(){return OBSTACLE_ARTEN.filter(art=>!hiddenKinds.has(art));}
  function updateObstacles(){
@@ -278,7 +289,7 @@ try {
  $('#enable').disabled=false;$('#enable').textContent=t.enable;
  const hint=$('#map-hint');
  const meldeStandort=$('#standort');
- const meldung=createMeldung({settings,t,dialog:$('#meldung'),form:$('#meldung-form'),map,mapEl,storage:localStorage,onErfolg:()=>{zoneCache.clear();if(map.enabled)loadZones();}});
+ const meldung=createMeldung({settings,t,dialog:$('#meldung'),form:$('#meldung-form'),map,mapEl,storage:localStorage,onErfolg:()=>{zoneCache.clear();if(map.enabled){loadZones();updateObstacles();}}});
  {
   mapEl.addEventListener('dblclick',e=>{
    // Keine stille Ablehnung: der Grund steht im Statusbereich.
@@ -288,7 +299,8 @@ try {
    const r=mapEl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
    const hit=naechsterOrt(markers.map(m=>m.item).filter(i=>!i.nutzer),{x,y},map.center,map.z,mapEl.clientWidth,mapEl.clientHeight,pointPosition);
    const pos=pixelZuKoordinate(map.center,map.z,x,y,mapEl.clientWidth,mapEl.clientHeight);
-   meldung.oeffnen(pos.lat,pos.lon,hit);
+   const hindernis=naechsterOrt(obstacleMarkers.map(m=>m.item).filter(i=>i.type!=='neu'),{x,y},map.center,map.z,mapEl.clientWidth,mapEl.clientHeight,pointPosition);
+   meldung.oeffnen(pos.lat,pos.lon,hit,hindernis);
   });
   meldeStandort.onclick=()=>{
    if(!navigator.geolocation){zoneStatus.textContent=t.meldeStandortFehler;ansage(t.meldeStandortFehler);return;}
@@ -299,6 +311,7 @@ try {
   };
  }
  $('#enable').onclick=()=>{map.enabled=!map.enabled;hint.hidden=map.enabled;tileError=false;$('#tile-error').textContent='';$('#enable').textContent=map.enabled?t.disable:t.enable;$('#enable').setAttribute('aria-pressed',String(map.enabled));map.render();};
+ if(settings.suche)createSucheUi({t,box:$('#suche'),map,mapEl,ansage});
  $('#in').onclick=()=>map.zoom(1);$('#out').onclick=()=>map.zoom(-1);$('#home').onclick=()=>map.home();
   const theme=$('#theme');try{theme.value=localStorage.getItem('theme')||'auto';}catch{}
  const apply=()=>{document.documentElement.dataset.theme=theme.value;try{localStorage.setItem('theme',theme.value);}catch{}};

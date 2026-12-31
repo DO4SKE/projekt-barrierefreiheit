@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.7.0 – Orts- und Adresssuche
+
+- Orts- und Adresssuche über der Karte. Neue Option `such_url` (leer = aus), für den öffentlichen Dienst `https://nominatim.openstreetmap.org/search`. Regeln: https://operations.osmfoundation.org/policies/nominatim/
+
+## 0.6.0 – Hindernisse melden
+
+- Hindernisse melden: feste Arten (hoher Bordstein, Treppe ohne Rampe, Sperre oder Engstelle, Aufzug defekt) oder Angabe zu einem vorhandenen Hindernis. Freigabe ab drei Meldern oder über die neue Admin-Seite /admin des Meldedienstes. Der Meldedienst läuft jetzt auch als eigene lokale Home-Assistant-App.
+
 ## 0.5.6 – Keine Toiletten in öffentlichen Verkehrsmitteln
 
 - Linien öffentlicher Verkehrsmittel (Zug, S-Bahn, U-Bahn, Straßenbahn, Bus, Fähre u. a.) und damit Toiletten in diesen erscheinen nicht mehr bei Orten und WCs.

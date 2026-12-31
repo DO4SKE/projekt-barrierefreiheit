@@ -121,7 +121,7 @@
   "legendTitle": "Was die Farben bedeuten",
   "legendRole": "Legende",
   "standort": "Mein Standort",
-  "meldeTitle": "Angabe zu diesem Ort",
+  "meldeTitle": "Etwas melden",
   "meldeHinweis": "Ihre Angabe hilft anderen. Sie erscheint, sobald mehrere Angaben übereinstimmen oder geprüft wurde. Ihre IP-Adresse wird nicht gespeichert.",
   "meldeFrage": "Wie ist der Ort zugänglich?",
   "meldeName": "Name des Ortes (optional)",
@@ -257,7 +257,10 @@
     "kanteFehlt": "keine tastbare Kante",
     "leitFehlt": "kein Leitstreifen",
     "tonFehlt": "kein Tonsignal",
-    "orientierung": "Orientierungshilfe vorhanden"
+    "orientierung": "Orientierungshilfe vorhanden",
+    "nutzerWeg": "laut Nutzerangabe nicht mehr da",
+    "aufzugDefekt": "Aufzug defekt",
+    "nutzerSperre": "gemeldete Sperre oder Engstelle"
   },
   "zonesMore": "Nicht alle Orte werden gezeigt. Näher heranzoomen zeigt mehr.",
   "wcKurz": "WC",
@@ -289,5 +292,35 @@
   "limitSlopeGreen": "Steigung passt bis (%)",
   "limitSlopeRed": "Steigung nicht passierbar über (%)",
   "limitWidthGreen": "Durchgang passt ab (cm)",
-  "limitWidthRed": "Durchgang nicht passierbar unter (cm)"
+  "limitWidthRed": "Durchgang nicht passierbar unter (cm)",
+  "meldeWas": "Was möchten Sie melden?",
+  "meldeOrt": "Ort",
+  "meldeHindernis": "Hindernis",
+  "meldeHindernisArt": "Welches Hindernis?",
+  "typ_kerb_high": "Hoher Bordstein",
+  "typ_steps_no_ramp": "Treppe ohne Rampe",
+  "typ_barrier": "Sperre oder Engstelle",
+  "typ_elevator_broken": "Aufzug defekt",
+  "angabe_da": "Stimmt, ist vorhanden",
+  "angabe_weg": "Ist nicht mehr da",
+  "angabe_defekt": "Aufzug ist defekt",
+  "typ": {
+    "kerb_high": "Hoher Bordstein",
+    "steps_no_ramp": "Treppe ohne Rampe",
+    "barrier": "Sperre oder Engstelle",
+    "elevator_broken": "Aufzug defekt"
+  },
+  "gemeldet": {
+    "da": "von Nutzern bestätigt",
+    "weg": "laut Nutzerangabe nicht mehr da",
+    "defekt": "laut Nutzerangabe defekt"
+  },
+  "sucheLabel": "Ort oder Adresse suchen",
+  "sucheKnopf": "Suchen",
+  "sucheHinweis": "Der Suchbegriff wird beim Absenden an den Suchdienst von OpenStreetMap (Nominatim) übertragen. Bitte keine persönlichen Daten eingeben. Ergebnisse © OpenStreetMap-Mitwirkende.",
+  "sucheKurz": "Bitte mindestens zwei Zeichen eingeben.",
+  "sucheLaeuft": "Suche läuft …",
+  "sucheTreffer": "Treffer",
+  "sucheNichts": "Nichts gefunden.",
+  "sucheFehler": "Die Suche ist gerade nicht erreichbar."
 }

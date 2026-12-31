@@ -34,9 +34,35 @@ function speicherVon(db) {
     async ortNameSetzen(schluessel, name) {
       db.prepare('UPDATE orte SET name = COALESCE(name, ?) WHERE schluessel = ?').run(name, schluessel);
     },
+    async hindernisMelden(m) {
+      db.prepare(`INSERT OR IGNORE INTO hindernisse (schluessel, art, objekt_typ, objekt_id, lat, lon, typ, aktualisiert_ms) VALUES (?,?,?,?,?,?,?,?)`)
+        .run(m.schluessel, m.art, m.objektTyp, m.objektId, m.lat, m.lon, m.typ, m.jetzt);
+      db.prepare(`INSERT INTO hindernis_meldungen (ort_schluessel, melder_hash, angabe, erstellt_ms) VALUES (?,?,?,?)
+        ON CONFLICT (ort_schluessel, melder_hash) DO UPDATE SET angabe = excluded.angabe, erstellt_ms = excluded.erstellt_ms`)
+        .run(m.schluessel, m.melderHash, m.angabe, m.jetzt);
+    },
+    async hindernisStimmen(schluessel) {
+      return db.prepare('SELECT melder_hash AS melder, angabe AS stufe, erstellt_ms FROM hindernis_meldungen WHERE ort_schluessel = ?').all(schluessel);
+    },
+    async hindernisLesen(schluessel) {
+      return db.prepare('SELECT status, quelle, angabe FROM hindernisse WHERE schluessel = ?').get(schluessel) ?? null;
+    },
+    async hindernisSetzen(schluessel, {status, stufe, quelle, jetzt}) {
+      db.prepare('UPDATE hindernisse SET status = ?, angabe = ?, quelle = ?, aktualisiert_ms = ? WHERE schluessel = ?')
+        .run(status, stufe, quelle, jetzt, schluessel);
+    },
   };
   return {
     ...tx,
+    async freigegebeneHindernisse({sued, nord, west, ost}) {
+      return db.prepare(`SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status FROM hindernisse WHERE status = 'freigegeben' AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
+        ORDER BY aktualisiert_ms DESC LIMIT 300`).all(sued, nord, west, ost);
+    },
+    async verwaltungHindernisse() {
+      const liste = db.prepare(`SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status FROM hindernisse WHERE status <> 'abgelehnt' ORDER BY status DESC, aktualisiert_ms DESC LIMIT 200`).all();
+      const stimmen = db.prepare('SELECT angabe, count(*) AS n FROM hindernis_meldungen WHERE ort_schluessel = ? GROUP BY angabe');
+      return liste.map(o => ({...o, stimmen: Object.fromEntries(stimmen.all(o.schluessel).map(r => [r.angabe, Number(r.n)]))}));
+    },
     async transaktion(fn) {
       db.exec('BEGIN');
       try { const r = await fn(tx); db.exec('COMMIT'); return r; }
