@@ -1,4 +1,4 @@
-# Projekt Barrierefreiheit 0.7.7
+# Projekt Barrierefreiheit 0.7.8
 
 Experimentelles Grundgerüst für eine separate AMD64-Testinstanz. Installieren, starten, „In Seitenleiste anzeigen“ aktivieren und über „Weboberfläche öffnen“ aufrufen. Karte mit „OSM-Karte laden“ bewusst aktivieren. Pfeiltasten, Ziehen und Richtungsschaltflächen verschieben; +/− zoomen. System/Hell/Dunkel ist auswählbar.
 

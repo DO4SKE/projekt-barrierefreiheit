@@ -1,4 +1,4 @@
-import {MapView,pointPosition,viewBBox} from './map.mjs';
+import {MapView,pointPosition,viewBBox,zoomLevel} from './map.mjs';
 import {toiletLabel,toiletAddress,vorlesetext,passtZuFiltern,entfernung,meterText,ohnePlz,zeigeAnschrift,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
 import {mitNutzerangaben,PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
 import {createSucheUi} from './suche.mjs';
@@ -344,9 +344,16 @@ try {
   status.textContent=t.wcLoading;
   wcTimer=setTimeout(loadToilets,700);
  }
+ // Letzter Kartenausschnitt: bleibt nur in diesem Browser und ist abschaltbar.
+ let merken=true;
+ try{merken=localStorage.getItem('rememberView')!=='off';}catch{}
+ function merkeAusschnitt(){
+  if(!merken||!map.enabled)return;
+  try{localStorage.setItem('view',JSON.stringify({lat:map.center.lat,lon:map.center.lon,z:map.z}));}catch{}
+ }
  const map=new MapView(mapEl,{tileUrl:settings.tileUrl,onChange:(c,z)=>{
   $('#position').textContent=viewText(z);clearTimeout(statusTimer);if(!tileError)statusTimer=setTimeout(()=>{$('#status').textContent=viewText(z);},600);
-  placeMarkers();updateZones();updateObstacles();updateToilets();
+  merkeAusschnitt();placeMarkers();updateZones();updateObstacles();updateToilets();
   if(meldeStandort)meldeStandort.hidden=!(map.enabled&&map.z>=MELDE_MIN_ZOOM);
  },onError:()=>{clearTimeout(statusTimer);if(!tileError){tileError=true;$('#tile-error').textContent=t.error;}}});
 
@@ -433,5 +440,12 @@ try {
  kinds.hidden=!obstaclesOn;
  obstacleToggle.checked=obstaclesOn;obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;
  obstacleToggle.onchange=()=>{obstaclesOn=obstacleToggle.checked;kinds.hidden=!obstaclesOn;bewertungBox.hidden=!obstaclesOn;try{localStorage.setItem('obstacles',obstaclesOn?'on':'off');}catch{}obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;updateObstacles();};
- theme.onchange=apply;apply();map.render();$('#status').textContent=t.ready;
+ theme.onchange=apply;apply();
+ const merkenFeld=$('#merken');merkenFeld.checked=merken;
+ merkenFeld.onchange=()=>{merken=merkenFeld.checked;try{localStorage.setItem('rememberView',merken?'on':'off');if(!merken)localStorage.removeItem('view');}catch{}merkeAusschnitt();};
+ if(merken)try{
+  const v=JSON.parse(localStorage.getItem('view'));
+  if(Number.isFinite(v?.lat)&&Number.isFinite(v?.lon)&&Number.isInteger(v?.z)){map.center={lat:v.lat,lon:v.lon};map.z=zoomLevel(v.z);}
+ }catch{}
+ map.render();$('#status').textContent=t.ready;
 } catch {$('#status').setAttribute?.('role','alert');$('#status').textContent='Anwendung konnte nicht geladen werden. Bitte erneut öffnen.';}

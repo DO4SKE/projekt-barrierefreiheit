@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.8
+
+- Die Karte öffnet beim letzten Ausschnitt; das lässt sich abschalten.
+
 ## 0.7.7
 
 - Neue WC-Filter: nur rollstuhlgeeignete WCs und nur WCs mit Euroschlüssel.
