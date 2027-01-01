@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createSuche,kurzName} from '../app/suche.mjs';
-import {toiletAddress} from '../app/public/zones.mjs';
+import {toiletAddress,ohnePlz} from '../app/public/zones.mjs';
 import {createServer} from '../app/server.mjs';
 
 test('Suche: Kennung, Zwischenspeicher, Abstand, Eingabeprüfung',async()=>{
@@ -61,4 +61,10 @@ test('Adresse: Rückwärtssuche nur auf Anfrage, mit Bremse, Zwischenspeicher un
 test('WC-Adresse aus OpenStreetMap',()=>{
  assert.equal(toiletAddress({'addr:street':'Markt','addr:housenumber':'1','addr:postcode':'45127','addr:city':'Essen'}),'Markt 1, 45127 Essen');
  assert.equal(toiletAddress({'addr:city':'Essen'}),'');
+});
+
+test('Vorlesen: Anschrift ohne Postleitzahl',()=>{
+ assert.equal(ohnePlz('Am Hauptbahnhof 10, 45127 Essen'),'Am Hauptbahnhof 10, Essen');
+ assert.equal(ohnePlz('45127, Essen'),'45127, Essen');
+ assert.equal(ohnePlz('Hausnummer 12345'),'Hausnummer 12345');
 });

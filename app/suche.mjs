@@ -1,7 +1,7 @@
 // Orts- und Adresssuche über Nominatim, nur beim Absenden. Regeln für den öffentlichen Dienst
 // (https://operations.osmfoundation.org/policies/nominatim/): höchstens eine Anfrage je Sekunde für alle Nutzer
 // zusammen, Kennung der Anwendung, Ergebnisse zwischenspeichern, keine Vorschläge beim Tippen.
-export const KENNUNG='ProjektBarrierefreiheit/0.7.3 (+https://github.com/DO4SKE/projekt-barrierefreiheit)';
+export const KENNUNG='ProjektBarrierefreiheit/0.7.4 (+https://github.com/DO4SKE/projekt-barrierefreiheit)';
 // Die Bremse gilt nur für den öffentlichen Dienst. Ein eigener oder gebuchter Server wird ohne Warteschlange gefragt.
 export const OEFFENTLICH='nominatim.openstreetmap.org';
 // Kurze Anschrift aus den Adressteilen von Nominatim: „Straße Hausnummer“ und „PLZ Ort“.

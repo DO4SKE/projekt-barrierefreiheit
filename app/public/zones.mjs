@@ -159,6 +159,17 @@ export function toiletAddress(tags){
  if(!strasse)return '';
  return [[strasse,clean(tags['addr:housenumber'])].filter(Boolean).join(' '),[clean(tags['addr:postcode']),clean(tags['addr:city'])].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
+// Vorgelesen wird eine Anschrift ohne Postleitzahl: Screenreader sprechen sie sonst als große Zahl aus.
+export function ohnePlz(text){return String(text).replace(/\b\d{5}\s+(?=\p{L})/gu,'');}
+// Am Bildschirm der volle Text, für den Screenreader die Fassung ohne Postleitzahl.
+export function zeigeAnschrift(el,text){
+ const kurz=ohnePlz(text);
+ if(kurz===text){el.textContent=text;return;}
+ const sicht=document.createElement('span'),sprech=document.createElement('span');
+ sicht.setAttribute('aria-hidden','true');sicht.textContent=text;
+ sprech.className='sr-only';sprech.textContent=kurz;
+ el.textContent='';el.append(sicht);el.append(sprech);
+}
 export function fetchToilets(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,lokale=false){
  return fetchOverpass(buildToiletQuery(bbox,lokale),signal,overpassUrl,fallbackUrl).then(({json,incomplete})=>({items:parseToilets(json).filter(i=>lokale||i.wc),capped:(json?.elements??[]).length>=WC_LIMIT,incomplete}));
 }

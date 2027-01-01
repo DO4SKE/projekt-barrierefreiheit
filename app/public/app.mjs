@@ -1,5 +1,5 @@
 import {MapView,pointPosition,viewBBox} from './map.mjs';
-import {toiletLabel,toiletAddress,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
+import {toiletLabel,toiletAddress,ohnePlz,zeigeAnschrift,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
 import {mitNutzerangaben,PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
 import {createSucheUi} from './suche.mjs';
 import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
@@ -95,7 +95,7 @@ try {
  function ansage(text){const el=$('#ansage');if(el.textContent!==text)el.textContent=text;}
  // Adresse je WC: aus OpenStreetMap, sonst auf Knopfdruck die nächstgelegene vom Suchdienst.
  function adresseAn(li,item){
-  const zeile=text=>{const el=document.createElement('span');el.className='wc-adresse';el.textContent=text;el.tabIndex=-1;return el;};
+  const zeile=text=>{const el=document.createElement('span');el.className='wc-adresse';zeigeAnschrift(el,text);el.tabIndex=-1;return el;};
   const osm=toiletAddress(item.tags), key=item.type+'/'+item.id;
   if(osm)return li.append(zeile(t.wcAdresseOsm.replace('{a}',osm)));
   if(!settings.adresse)return;
@@ -112,7 +112,7 @@ try {
     const text=adresse?t.wcAdresseNah.replace('{a}',adresse):t.wcAdresseNichts;
     adressen.set(key,text);
     const el=zeile(text), fokus=document.activeElement===knopf;
-    knopf.replaceWith(el);if(fokus)el.focus();else ansage(text);
+    knopf.replaceWith(el);if(fokus)el.focus();else ansage(ohnePlz(text));
    }catch{knopf.removeAttribute('aria-disabled');knopf.textContent=t.wcAdresse;ansage(t.wcAdresseFehler);li.append(fehler);}
   };
   const fehler=zeile(t.wcAdresseFehler);
@@ -292,7 +292,7 @@ try {
   for(const item of items){
    const label=toiletLabel(item,t);
    const marke=()=>{const b=document.createElement('span');b.className='mark mark-'+item.stufe;b.textContent=ZEICHEN[item.stufe];return b;};
-   const el=document.createElement('span');el.className=item.wc?'wc':'wc wc-lokal';el.setAttribute('aria-hidden','true');el.textContent=t.wcKurz;el.append(marke());
+   const el=document.createElement('span');el.className=item.wc?'wc':'wc wc-lokal';el.setAttribute('role','img');el.setAttribute('aria-label',label);el.textContent=t.wcKurz;el.append(marke());
    attachZoneHint(el,label,'wc:'+item.type+'/'+item.id);el.style.pointerEvents='auto';
    mapEl.append(el);wcMarkers.push({el,item});
    const li=document.createElement('li'),chip=document.createElement('span'),link=document.createElement('a');

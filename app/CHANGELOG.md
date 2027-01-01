@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.7.4
+
+- WC-Symbole auf der Karte lassen sich mit TalkBack antippen und werden vorgelesen.
+- Adressen werden ohne Postleitzahl vorgelesen; am Bildschirm bleibt sie stehen.
+
 ## 0.7.3
 
 - Am Handy bleibt die angetippte Beschreibung offen, auch wenn die Karte neu lädt oder der Finger leicht wackelt.
