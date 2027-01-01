@@ -122,7 +122,7 @@
   "legendRole": "Legende",
   "standort": "Mein Standort",
   "meldeTitle": "Etwas melden",
-  "meldeHinweis": "Ihre Angabe hilft anderen. Sie erscheint, sobald mehrere Angaben übereinstimmen oder geprüft wurde. Ihre IP-Adresse wird nicht gespeichert.",
+  "meldeHinweis": "Ihre Angabe hilft anderen. Sie erscheint, sobald mehrere Angaben übereinstimmen oder geprüft wurde. Ein defekter Aufzug erscheint sofort als unbestätigt. Ihre IP-Adresse wird nicht gespeichert.",
   "meldeFrage": "Wie ist der Ort zugänglich?",
   "meldeMitte": "An der Kartenmitte melden",
   "meldeName": "Name des Ortes (optional)",
@@ -163,7 +163,7 @@
   "obstacleNameKerb": "Bordstein",
   "obstacleNameElevator": "Aufzug",
   "obstacleNameRamp": "Rampe",
-  "obstacleNameBarrier": "Sperre",
+  "obstacleNameBarrier": "Sperre, Baustelle",
   "hindernis": {
     "steps": "Treppe",
     "crossing": "Übergang",
@@ -263,7 +263,9 @@
     "nutzerWeg": "laut Nutzerangabe nicht mehr da",
     "aufzugDefekt": "Aufzug defekt",
     "nutzerSperre": "gemeldete Sperre oder Engstelle",
-    "aufzugAus": "Aufzug außer Betrieb"
+    "aufzugAus": "Aufzug außer Betrieb",
+    "aufzugUnbestaetigt": "laut Nutzerangabe defekt, noch nicht sicher",
+    "nutzerBaustelle": "gemeldete Baustelle"
   },
   "zonesMore": "Nicht alle Orte werden gezeigt. Näher heranzoomen zeigt mehr.",
   "wcAdresse": "Adresse anzeigen",
@@ -326,7 +328,8 @@
     "kerb_high": "Hoher Bordstein",
     "steps_no_ramp": "Treppe ohne Rampe",
     "barrier": "Sperre oder Engstelle",
-    "elevator_broken": "Aufzug defekt"
+    "elevator_broken": "Aufzug defekt",
+    "construction": "Baustelle"
   },
   "gemeldet": {
     "da": "von Nutzern bestätigt",
@@ -344,7 +347,7 @@
   "quelleBahn": "Aufzugszustand: DB InfraGO AG, CC BY 4.0, übersetzt und aufbereitet",
   "aufzugToggle": "Aufzüge anzeigen",
   "aufzugTitel": "Aufzüge im Ausschnitt",
-  "aufzugLegende": "Aufzug: Zeichen ✓ in Betrieb, ✕ außer Betrieb oder defekt gemeldet, ! Angaben widersprechen sich, ? Zustand unbekannt",
+  "aufzugLegende": "Aufzug: Zeichen ✓ in Betrieb, ✕ außer Betrieb oder defekt, ! Angabe unbestätigt oder widersprüchlich, ? Zustand unbekannt",
   "aufzugLaedt": "Aufzüge werden geladen.",
   "aufzugKarte": "Aufzüge erscheinen, sobald die Karte geladen ist.",
   "aufzugZoom": "Aufzüge werden ab Zoomstufe 14 angezeigt. Bitte näher heranzoomen.",
@@ -373,7 +376,6 @@
     },
     "nutzerDefekt": "Laut Nutzerangabe defekt",
     "nutzerWeg": "Laut Nutzerangabe nicht mehr da",
-    "nutzerDa": "Von Nutzern bestätigt",
     "tuer": "Türbreite {v}",
     "breite": "Breite {v}",
     "rollstuhl": {
@@ -433,5 +435,15 @@
       ]
     },
     "hoehe": "Einfahrtshöhe {v}"
-  }
+  },
+  "typ_construction": "Baustelle",
+  "angabe_laeuft": "Aufzug läuft",
+  "meldeUnbestaetigt": "unbestätigt",
+  "meldeWiderspruch": "Angaben widersprechen sich",
+  "meldeDatum": "gemeldet am {d}",
+  "antwortDank": "Danke. Ihre Angabe ist gespeichert.",
+  "nochDa": "Ist noch da",
+  "istWeg": "Ist weg",
+  "nochDefekt": "Immer noch defekt",
+  "laeuftWieder": "Läuft wieder"
 }

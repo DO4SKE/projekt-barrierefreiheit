@@ -10,6 +10,8 @@ export async function oeffnePostgres(url) {
 }
 
 function speicherVon(pool) {
+  // bigint kommt als Text an.
+  const zahlen = o => ({...o, aktualisiert_ms: Number(o.aktualisiert_ms), objekt_id: o.objekt_id === null ? null : Number(o.objekt_id)});
   const q = (conn, text, values) => conn.query(text, values);
   const tx = conn => ({
     async anlegen(o) {
@@ -48,30 +50,33 @@ function speicherVon(pool) {
       const r = await q(conn, 'SELECT melder_hash AS melder, angabe AS stufe, erstellt_ms FROM hindernis_meldungen WHERE ort_schluessel = $1', [schluessel]);
       return r.rows.map(x => ({...x, erstellt_ms: Number(x.erstellt_ms)}));
     },
+    async hindernisStimmenLoeschen(schluessel) {
+      await q(conn, 'DELETE FROM hindernis_meldungen WHERE ort_schluessel = $1', [schluessel]);
+    },
     async hindernisLesen(schluessel) {
-      const r = await q(conn, 'SELECT status, quelle, angabe FROM hindernisse WHERE schluessel = $1 FOR UPDATE', [schluessel]);
-      return r.rows[0] ?? null;
+      const r = await q(conn, 'SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status, aktualisiert_ms, quelle FROM hindernisse WHERE schluessel = $1 FOR UPDATE', [schluessel]);
+      return r.rows[0] ? zahlen(r.rows[0]) : null;
     },
     async hindernisSetzen(schluessel, {status, stufe, quelle, jetzt}) {
       await q(conn, 'UPDATE hindernisse SET status = $2, angabe = $3, quelle = $4, aktualisiert_ms = $5 WHERE schluessel = $1',
         [schluessel, status, stufe, quelle, jetzt]);
     },
   });
+  async function mitStimmen(r) {
+    const liste = r.rows.map(o => ({...zahlen(o), stimmen: []})), nach = new Map(liste.map(o => [o.schluessel, o]));
+    const s = await q(pool, 'SELECT ort_schluessel, melder_hash AS melder, angabe AS stufe, erstellt_ms FROM hindernis_meldungen WHERE ort_schluessel = ANY($1)', [[...nach.keys()]]);
+    for (const {ort_schluessel, ...x} of s.rows) nach.get(ort_schluessel).stimmen.push({...x, erstellt_ms: Number(x.erstellt_ms)});
+    return liste;
+  }
   return {
     ...tx(pool),
-    async freigegebeneHindernisse({sued, nord, west, ost}) {
-      const r = await q(pool, `SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status FROM hindernisse WHERE status = 'freigegeben' AND lat BETWEEN $1 AND $2 AND lon BETWEEN $3 AND $4
-        ORDER BY aktualisiert_ms DESC LIMIT 300`, [sued, nord, west, ost]);
-      return r.rows.map(x => ({...x, objekt_id: x.objekt_id === null ? null : Number(x.objekt_id)}));
+    // Einträge im Bereich samt Stimmen; was davon sichtbar ist, entscheidet lib/regeln.mjs.
+    async hindernisseImBereich({sued, nord, west, ost}) {
+      return mitStimmen(await q(pool, `SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status, aktualisiert_ms FROM hindernisse WHERE status <> 'abgelehnt' AND lat BETWEEN $1 AND $2 AND lon BETWEEN $3 AND $4
+        ORDER BY aktualisiert_ms DESC LIMIT 2000`, [sued, nord, west, ost]));
     },
     async verwaltungHindernisse() {
-      const r = await q(pool, `SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status FROM hindernisse WHERE status <> 'abgelehnt' ORDER BY status DESC, aktualisiert_ms DESC LIMIT 200`);
-      const liste = [];
-      for (const o of r.rows) {
-        const s = await q(pool, 'SELECT angabe, count(*) AS n FROM hindernis_meldungen WHERE ort_schluessel = $1 GROUP BY angabe', [o.schluessel]);
-        liste.push({...o, stimmen: Object.fromEntries(s.rows.map(x => [x.angabe, Number(x.n)]))});
-      }
-      return liste;
+      return mitStimmen(await q(pool, `SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status, aktualisiert_ms FROM hindernisse WHERE status <> 'abgelehnt' ORDER BY status DESC, aktualisiert_ms DESC LIMIT 500`));
     },
     async transaktion(fn) {
       const client = await pool.connect();

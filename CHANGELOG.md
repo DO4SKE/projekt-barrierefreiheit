@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.8.1
+
+- Nutzermeldungen laufen ab: „Aufzug defekt“ nach 7 Tagen, Baustellen, Sperren und Engstellen nach 4 Wochen. Hohe Bordsteine und Treppen bleiben. Jede Bestätigung startet die Frist neu.
+- Ein defekt gemeldeter Aufzug erscheint schon nach einer Meldung, mit „!“ und dem Zusatz „unbestätigt“, für 24 Stunden. Nach drei Meldungen oder einer Freigabe gilt er als defekt.
+- Neue Knöpfe in den Listen: „Ist noch da“ und „Ist weg“, bei Aufzügen „Immer noch defekt“ und „Läuft wieder“. Eine unbestätigte Meldung verschwindet nach einer Rücknahme, eine bestätigte nach drei.
+- Neue Meldeart „Baustelle“. Meldungen derselben Art ganz in der Nähe zählen als Bestätigung.
+- Anzeige und Vorlesetext nennen den Tag der letzten Meldung; vorgelesen wird „am ersten Januar“.
+- Meldedienst 0.8.1 nötig. Die Admin-Seite zeigt, bis wann eine Meldung sichtbar ist, und hat den Knopf „Erledigt“.
+
 ## 0.8.0
 
 - Neue Ebene „Aufzüge“ ab Zoomstufe 14, anfangs aus: Aufzüge aus OpenStreetMap, an Bahnhöfen der DB InfraGO mit aktuellem Zustand, Störungsgrund und Uhrzeit. Dafür neue Optionen `fasta_client_id` und `fasta_api_key`. Der Zugang bleibt auf dem Server; abgefragt wird höchstens alle fünf Minuten und nur, wenn jemand Aufzüge ansieht.

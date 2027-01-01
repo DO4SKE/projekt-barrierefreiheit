@@ -43,9 +43,9 @@
 <section class="block" aria-labelledby="zones-title"><h3 id="zones-title" data-i18n="zonesTitle"></h3><p id="zone-status"></p><button id="zone-retry" type="button" hidden data-i18n="zoneRetry"></button><ul id="zone-list"></ul>
 </section>
 <section class="block" id="wc-block" aria-labelledby="wc-title"><h3 id="wc-title" data-i18n="wcTitle"></h3><p id="wc-status"></p><button id="wc-retry" type="button" data-i18n="zoneRetry" hidden></button><ul id="wc-list"></ul></section>
-<section class="block" id="aufzug-block" aria-labelledby="aufzug-title" hidden><h3 id="aufzug-title" data-i18n="aufzugTitel"></h3><p id="aufzug-status"></p><button id="aufzug-retry" type="button" data-i18n="zoneRetry" hidden></button><ul id="aufzug-list" class="punkt-liste"></ul></section>
-<section class="block" id="parken-block" aria-labelledby="parken-title" hidden><h3 id="parken-title" data-i18n="parkenTitel"></h3><p id="parken-status"></p><button id="parken-retry" type="button" data-i18n="zoneRetry" hidden></button><ul id="parken-list" class="punkt-liste"></ul></section>
-<section class="block" id="obstacles-block" aria-labelledby="obstacles-title" hidden><h3 id="obstacles-title" data-i18n="obstaclesTitle"></h3><p id="obstacle-status"></p><button id="obstacle-retry" type="button" hidden data-i18n="zoneRetry"></button><ul id="obstacle-list"></ul>
+<section class="block" id="aufzug-block" aria-labelledby="aufzug-title" hidden><h3 id="aufzug-title" tabindex="-1" data-i18n="aufzugTitel"></h3><p id="aufzug-status"></p><button id="aufzug-retry" type="button" data-i18n="zoneRetry" hidden></button><ul id="aufzug-list" class="punkt-liste"></ul></section>
+<section class="block" id="parken-block" aria-labelledby="parken-title" hidden><h3 id="parken-title" tabindex="-1" data-i18n="parkenTitel"></h3><p id="parken-status"></p><button id="parken-retry" type="button" data-i18n="zoneRetry" hidden></button><ul id="parken-list" class="punkt-liste"></ul></section>
+<section class="block" id="obstacles-block" aria-labelledby="obstacles-title" hidden><h3 id="obstacles-title" tabindex="-1" data-i18n="obstaclesTitle"></h3><p id="obstacle-status"></p><button id="obstacle-retry" type="button" hidden data-i18n="zoneRetry"></button><ul id="obstacle-list"></ul>
 </section>
 <dialog id="meldung" aria-labelledby="meldung-title">
 <form id="meldung-form" novalidate>
@@ -59,10 +59,11 @@
 <label class="radio"><input type="radio" name="typ" value="kerb_high"> <span data-i18n="typ_kerb_high"></span></label>
 <label class="radio"><input type="radio" name="typ" value="steps_no_ramp"> <span data-i18n="typ_steps_no_ramp"></span></label>
 <label class="radio"><input type="radio" name="typ" value="barrier"> <span data-i18n="typ_barrier"></span></label>
+<label class="radio"><input type="radio" name="typ" value="construction"> <span data-i18n="typ_construction"></span></label>
 <label class="radio"><input type="radio" name="typ" value="elevator_broken"> <span data-i18n="typ_elevator_broken"></span></label>
 </fieldset>
 <fieldset class="stufen" data-hindernis-osm hidden aria-labelledby="melde-gruppe-3"><legend id="melde-gruppe-3" aria-hidden="true" data-hindernis-name></legend>
-<label class="radio"><input type="radio" name="angabe" value="da"> <span data-i18n="angabe_da"></span></label>
+<label class="radio"><input type="radio" name="angabe" value="da"> <span data-angabe-da data-i18n="angabe_da"></span></label>
 <label class="radio"><input type="radio" name="angabe" value="weg"> <span data-i18n="angabe_weg"></span></label>
 <label class="radio" data-defekt><input type="radio" name="angabe" value="defekt"> <span data-i18n="angabe_defekt"></span></label>
 </fieldset>

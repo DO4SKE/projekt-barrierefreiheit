@@ -1,4 +1,4 @@
-# Meldedienst (Version 0.3.0)
+# Meldedienst (Version 0.8.1)
 
 Nimmt Angaben von Nutzern zur Zugänglichkeit eines Ortes entgegen und liefert freigegebene Angaben aus.
 Gespeichert wird in PostgreSQL. Die Datenbank darf nur aus dem internen Netz erreichbar sein, niemals aus dem Internet.
@@ -8,7 +8,23 @@ Gespeichert wird in PostgreSQL. Die Datenbank darf nur aus dem internen Netz err
 - **Automatisch:** Drei verschiedene Melder geben dieselbe Angabe an, und es gibt keinen Widerspruch. Die Zahl steht in `lib/regeln.mjs` (`AUTO_FREIGABE_ANZAHL`).
 - **Durch einen Admin:** Alle übrigen Angaben bleiben offen, bis ein Admin sie freigibt oder ablehnt.
 - Meldungen zählen 180 Tage (`MELDUNG_GUELTIG_TAGE`).
-- Eine abgelehnte oder von einem Admin entschiedene Angabe wird durch neue Meldungen nicht wieder geöffnet.
+- Eine abgelehnte oder von einem Admin entschiedene Angabe zu einem Ort wird durch neue Meldungen nicht wieder geöffnet.
+
+## Ablauf von Hindernis-Meldungen (ab 0.8.1)
+
+Die Fristen stehen in `lib/regeln.mjs` und zählen ab der letzten Meldung, Bestätigung oder Freigabe.
+
+| Meldung | verschwindet nach |
+| --- | --- |
+| Aufzug defekt, freigegeben | 7 Tagen |
+| Aufzug defekt, noch keine drei Melder | 24 Stunden, sofort sichtbar mit dem Zusatz „unbestätigt“ |
+| Baustelle, Sperre oder Engstelle | 28 Tagen |
+| hoher Bordstein, Treppe ohne Rampe | gar nicht |
+
+- „Ist weg“ oder „Läuft wieder“: Eine unbestätigte Meldung fällt sofort weg, eine freigegebene nach drei verschiedenen Meldern. Bis dahin steht dort „Angaben widersprechen sich“.
+- Eine Ablehnung sperrt Hindernisse mit Frist nur für deren Dauer, die übrigen dauerhaft. „Erledigt“ beendet eine Meldung ohne Sperre.
+- Eine neue Meldung derselben Art ganz in der Nähe (10 oder 25 Meter) zählt als Bestätigung.
+- Abgelaufene Einträge bleiben in der Datenbank, bis an derselben Stelle neu gemeldet wird.
 
 ## Datenschutz
 

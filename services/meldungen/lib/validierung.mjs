@@ -46,7 +46,7 @@ export function pruefeBox(query) {
   return {wert: {sued, nord, west, ost}};
 }
 
-export const HINDERNIS_TYPEN = ['kerb_high', 'steps_no_ramp', 'barrier', 'elevator_broken'];
+export const HINDERNIS_TYPEN = ['kerb_high', 'steps_no_ramp', 'barrier', 'construction', 'elevator_broken'];
 export const HINDERNIS_WERTE = ['da', 'weg', 'defekt'];
 
 // Hindernis-Meldung: neues Hindernis (feste Art) oder Angabe zu einem vorhandenen aus OpenStreetMap. Kein Freitext.
@@ -58,7 +58,9 @@ export function pruefeHindernis(body) {
   const {token, lat, lon, art, objektTyp, objektId} = basis.wert;
   if (art === 'neu') {
     if (!HINDERNIS_TYPEN.includes(body.typ)) return {fehler: 'Unbekannte Art des Hindernisses.'};
-    return {wert: {token, lat, lon, art, objektTyp, objektId, typ: body.typ, angabe: 'da', schluessel: `neu:${body.typ}:${lat.toFixed(4)}:${lon.toFixed(4)}`}};
+    // „weg“ nimmt eine vorhandene Nutzermeldung zurück.
+    if (body.angabe !== undefined && !['da', 'weg'].includes(body.angabe)) return {fehler: 'Unbekannte Angabe.'};
+    return {wert: {token, lat, lon, art, objektTyp, objektId, typ: body.typ, angabe: body.angabe ?? 'da', schluessel: `neu:${body.typ}:${lat.toFixed(4)}:${lon.toFixed(4)}`}};
   }
   if (!HINDERNIS_WERTE.includes(body.angabe)) return {fehler: 'Unbekannte Angabe.'};
   return {wert: {token, lat, lon, art, objektTyp, objektId, typ: null, angabe: body.angabe, schluessel: basis.wert.schluessel}};

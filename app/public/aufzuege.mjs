@@ -1,5 +1,6 @@
 // Aufzüge: Lage aus OpenStreetMap, dazu an Bahnhöfen der DB InfraGO der aktuelle Zustand (über den eigenen Server).
 import {clean,entfernung,fetchOverpass,vorlesetext} from './zones.mjs';
+import {meldeZusatz} from './obstacles.mjs';
 
 export const AUFZUG_LIMIT=200;
 // Höchstens so weit (Meter) dürfen ein OSM- und ein Bahn-Eintrag desselben Aufzugs auseinanderliegen.
@@ -23,8 +24,8 @@ export function aufzuegeEinmal(items,istAufzug=i=>i.art==='elevator'){
   if(!['way','relation'].includes(flaeche.type)||!istAufzug(flaeche))continue;
   const p=punkte.filter(x=>!ersatz.has(x)&&x.stateKey===flaeche.stateKey&&entfernung(x,flaeche)<=AUFZUG_DECKUNG).sort((x,y)=>entfernung(x,flaeche)-entfernung(y,flaeche))[0];
   if(!p)continue;
-  const gemeldet=p.gemeldet??flaeche.gemeldet;
-  ersatz.set(p,{...p,...(p.tags?{tags:{...flaeche.tags,...p.tags}}:{}),...(gemeldet?{gemeldet}:{})});
+  const quelle=p.gemeldet?p:flaeche,{gemeldet,bestaetigt,widerspruch,gemeldetAm,meldeObjekt}=quelle;
+  ersatz.set(p,{...p,...(p.tags?{tags:{...flaeche.tags,...p.tags}}:{}),...(gemeldet?{gemeldet,bestaetigt,widerspruch,gemeldetAm,meldeObjekt:meldeObjekt??{type:quelle.type,id:quelle.id}}:{})});
   weg.add(flaeche);
  }
  return items.filter(i=>!weg.has(i)).map(i=>ersatz.get(i)??i);
@@ -55,7 +56,7 @@ const nutzerDefekt=i=>i.gemeldet==='defekt'||i.meldeTyp==='elevator_broken';
 export function aufzugStufe(i){
  if(i.db?.zustand==='INACTIVE')return 'no';
  if(i.db?.zustand==='ACTIVE')return nutzerDefekt(i)?'warn':'ok';
- return nutzerDefekt(i)?'no':'unknown';
+ return !nutzerDefekt(i)?'unknown':i.bestaetigt===false?'warn':'no';
 }
 const meterAngabe=v=>/^\d+([.,]\d+)?$/.test(v)?v.replace('.',',')+' m':v.replace('.',',');
 // „0;-1“ → „Ebenen -1 und 0“; hilft beim Unterscheiden, wenn weder Gleis noch Name eingetragen ist.
@@ -79,7 +80,8 @@ export function aufzugLabel(i,t,uhrzeit=''){
  }else teile.push(a.UNKNOWN);
  if(uhrzeit&&(zustand==='ACTIVE'||zustand==='INACTIVE'))teile.push(a.stand.replace('{z}',uhrzeit));
  if(i.lat===null)teile.push(a.ohneLage);
- if(nutzerDefekt(i))teile.push(a.nutzerDefekt);else if(i.gemeldet==='weg')teile.push(a.nutzerWeg);else if(i.gemeldet==='da')teile.push(a.nutzerDa);
+ const nutzer=nutzerDefekt(i)?a.nutzerDefekt:i.gemeldet==='weg'?a.nutzerWeg:'';
+ if(nutzer)teile.push([nutzer,...meldeZusatz(i,t)].join(', '));
  const tuer=clean(g['door:width']),kabine=clean(g.width),r=clean(g.wheelchair);
  if(tuer)teile.push(a.tuer.replace('{v}',meterAngabe(tuer)));
  if(kabine)teile.push(a.breite.replace('{v}',meterAngabe(kabine)));

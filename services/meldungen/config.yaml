@@ -1,5 +1,5 @@
 name: Barrierefreiheit Meldedienst
-version: "0.6.0"
+version: "0.8.1"
 slug: projekt_barrierefreiheit_meldedienst
 description: Nimmt Meldungen zur Barrierefreiheit entgegen (Admin-Seite unter /admin)
 arch:

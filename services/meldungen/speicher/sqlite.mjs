@@ -44,24 +44,28 @@ function speicherVon(db) {
     async hindernisStimmen(schluessel) {
       return db.prepare('SELECT melder_hash AS melder, angabe AS stufe, erstellt_ms FROM hindernis_meldungen WHERE ort_schluessel = ?').all(schluessel);
     },
+    async hindernisStimmenLoeschen(schluessel) {
+      db.prepare('DELETE FROM hindernis_meldungen WHERE ort_schluessel = ?').run(schluessel);
+    },
     async hindernisLesen(schluessel) {
-      return db.prepare('SELECT status, quelle, angabe FROM hindernisse WHERE schluessel = ?').get(schluessel) ?? null;
+      return db.prepare('SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status, aktualisiert_ms, quelle FROM hindernisse WHERE schluessel = ?').get(schluessel) ?? null;
     },
     async hindernisSetzen(schluessel, {status, stufe, quelle, jetzt}) {
       db.prepare('UPDATE hindernisse SET status = ?, angabe = ?, quelle = ?, aktualisiert_ms = ? WHERE schluessel = ?')
         .run(status, stufe, quelle, jetzt, schluessel);
     },
   };
+  const stimmenVon = db.prepare('SELECT melder_hash AS melder, angabe AS stufe, erstellt_ms FROM hindernis_meldungen WHERE ort_schluessel = ?');
+  const mitStimmen = o => ({...o, stimmen: stimmenVon.all(o.schluessel)});
   return {
     ...tx,
-    async freigegebeneHindernisse({sued, nord, west, ost}) {
-      return db.prepare(`SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status FROM hindernisse WHERE status = 'freigegeben' AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
-        ORDER BY aktualisiert_ms DESC LIMIT 300`).all(sued, nord, west, ost);
+    // Einträge im Bereich samt Stimmen; was davon sichtbar ist, entscheidet lib/regeln.mjs.
+    async hindernisseImBereich({sued, nord, west, ost}) {
+      return db.prepare(`SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status, aktualisiert_ms FROM hindernisse WHERE status <> 'abgelehnt' AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
+        ORDER BY aktualisiert_ms DESC LIMIT 2000`).all(sued, nord, west, ost).map(mitStimmen);
     },
     async verwaltungHindernisse() {
-      const liste = db.prepare(`SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status FROM hindernisse WHERE status <> 'abgelehnt' ORDER BY status DESC, aktualisiert_ms DESC LIMIT 200`).all();
-      const stimmen = db.prepare('SELECT angabe, count(*) AS n FROM hindernis_meldungen WHERE ort_schluessel = ? GROUP BY angabe');
-      return liste.map(o => ({...o, stimmen: Object.fromEntries(stimmen.all(o.schluessel).map(r => [r.angabe, Number(r.n)]))}));
+      return db.prepare(`SELECT schluessel, art, objekt_typ, objekt_id, lat, lon, typ, angabe, status, aktualisiert_ms FROM hindernisse WHERE status <> 'abgelehnt' ORDER BY status DESC, aktualisiert_ms DESC LIMIT 500`).all().map(mitStimmen);
     },
     async transaktion(fn) {
       db.exec('BEGIN');

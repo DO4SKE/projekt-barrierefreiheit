@@ -182,7 +182,13 @@ export function sprechZeiten(text){
     wort||t1===':'&&t2===':'?(m1==='00'?Number(h1):uhr(h1,m1))+' bis '+uhr(h2,m2):alles)
   .replace(new RegExp(ZEIT+'(\\s*Uhr\\b)?','g'),(alles,h,trenner,m,wort)=>wort||trenner===':'?uhr(h,m):alles);
 }
-export function vorlesetext(text){return sprechZeiten(ohnePlz(text));}
+// „am 1. Januar“ → „am ersten Januar“: Screenreader übergehen sonst den Punkt.
+const ORDNUNG=['ersten','zweiten','dritten','vierten','fünften','sechsten','siebten','achten','neunten','zehnten','elften','zwölften','dreizehnten','vierzehnten','fünfzehnten','sechzehnten','siebzehnten','achtzehnten','neunzehnten','zwanzigsten',
+ ...['ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun'].map(z=>z+'undzwanzigsten'),'dreißigsten','einunddreißigsten'];
+export function sprechDatum(text){
+ return String(text).replace(/\bam (\d{1,2})\. (?=Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)/g,(alles,n)=>ORDNUNG[n-1]?'am '+ORDNUNG[n-1]+' ':alles);
+}
+export function vorlesetext(text){return sprechDatum(sprechZeiten(ohnePlz(text)));}
 // Am Bildschirm der volle Text, für den Screenreader die gesprochene Fassung.
 export function zeigeAnschrift(el,text,kurz=vorlesetext(text)){
  if(kurz===text){el.textContent=text;return;}

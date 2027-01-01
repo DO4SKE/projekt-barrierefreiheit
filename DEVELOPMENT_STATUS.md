@@ -1,4 +1,6 @@
-Stand: 01.01.2027, Version 0.8.0 lokal (Aufzüge mit Zustand der Bahn, Behindertenparkplätze). Mit nachgestellten Antworten geprüft. Offen: Abruf mit echtem Bahn-Zugang, TalkBack, GitHub-Prüfung (Schwachstellenscan).
+Stand: 01.01.2027, Version 0.8.1 lokal (Meldungen laufen ab; Karte und Meldedienst). Offen: Abnahme, TalkBack, PostgreSQL-Test, GitHub-Prüfung (Schwachstellenscan).
+
+Stand: 01.01.2027, Version 0.8.0 lokal (Aufzüge mit Zustand der Bahn, Behindertenparkplätze). Mit nachgestellten Antworten geprüft. Abruf mit echtem Bahn-Zugang und TalkBack vom Benutzer bestätigt. Offen: GitHub-Prüfung (Schwachstellenscan).
 
 Stand: 30.12.2026, Version 0.6.0 lokal (Hindernisse melden). Offen: Abnahme, TalkBack, PostgreSQL-Test, GitHub-Prüfung (Schwachstellenscan).
 

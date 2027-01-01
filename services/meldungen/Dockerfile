@@ -6,5 +6,5 @@ COPY lib ./lib
 COPY schema ./schema
 COPY speicher ./speicher
 COPY admin ./admin
-LABEL io.hass.version="0.6.0" io.hass.type="app" io.hass.arch="amd64"
+LABEL io.hass.version="0.8.1" io.hass.type="app" io.hass.arch="amd64"
 CMD ["node", "start.mjs"]

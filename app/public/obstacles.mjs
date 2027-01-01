@@ -67,7 +67,9 @@ export function bewerte(item,profil,grenzen=BORD_STANDARD){
  // Freigegebene Nutzerangaben gehen den OSM-Angaben vor.
  if(item.gemeldet==='weg')return urteil('unknown','nutzerWeg');
  if(item.db?.zustand==='INACTIVE'&&profil!=='vision')return urteil('no','aufzugAus');
+ if((item.gemeldet==='defekt'||item.meldeTyp==='elevator_broken')&&item.bestaetigt===false)return profil==='vision'?urteil('unknown','keineRegel'):urteil('warn','aufzugUnbestaetigt');
  if(item.gemeldet==='defekt'||item.meldeTyp==='elevator_broken')return profil==='vision'?urteil('unknown','keineRegel'):urteil('no','aufzugDefekt');
+ if(item.meldeTyp==='construction')return urteil('warn','nutzerBaustelle');
  if(item.meldeTyp==='barrier')return urteil('warn','nutzerSperre');
  if(profil==='vision')return bewerteSehen(tags,art,kerb);
  const teile=[];
@@ -171,8 +173,17 @@ export function obstacleLabel(item,t,profil=''){
  }
  const name=txt(tags.name);
  const kopf=item.meldeTyp?t.typ[item.meldeTyp]:name?haupt+' „'+name+'“':haupt;
- const hinweis=item.gemeldet?t.gemeldet[item.gemeldet]:item.meldeTyp?t.nutzerLabel:'';
- return [kopf,...parts,...(hinweis?[hinweis]:[])].join(', ');
+ const hinweis=item.gemeldet?t.gemeldet[item.gemeldet]:item.meldeTyp?t.nutzerLabel:'',zusatz=hinweis?meldeZusatz(item,t):[];
+ return [kopf,...parts,...(hinweis?[hinweis,...zusatz]:[])].join(', ');
+}
+
+// Wie sicher und wie alt eine Nutzermeldung ist. Ältere Meldedienste liefern nur geprüfte Meldungen ohne Datum.
+export function meldeZusatz(item,t){
+ const teile=[];
+ if(item.widerspruch)teile.push(t.meldeWiderspruch);else if(item.bestaetigt===false)teile.push(t.meldeUnbestaetigt);
+ const tag=new Date(item.gemeldetAm??NaN);
+ if(!Number.isNaN(tag.getTime()))teile.push(t.meldeDatum.replace('{d}',tag.toLocaleDateString('de-DE',{day:'numeric',month:'long'})));
+ return teile;
 }
 
 export async function fetchObstacles(bbox,signal,overpassUrl,fallbackUrl,optionen={}){
@@ -184,18 +195,21 @@ export async function fetchObstacles(bbox,signal,overpassUrl,fallbackUrl,optione
 }
 
 // Art und Merkmale eines von Nutzern gemeldeten neuen Hindernisses.
-const GEMELDET={kerb_high:['kerb',{kerb:'raised'}],steps_no_ramp:['steps',{ramp:'no'}],barrier:['barrier',{}],elevator_broken:['elevator',{}]};
+const GEMELDET={kerb_high:['kerb',{kerb:'raised'}],steps_no_ramp:['steps',{ramp:'no'}],barrier:['barrier',{}],construction:['barrier',{}],elevator_broken:['elevator',{}]};
+
+const herkunft=m=>({bestaetigt:m.bestaetigt??true,widerspruch:Boolean(m.widerspruch),gemeldetAm:m.gemeldet??''});
 
 // Freigegebene Nutzerangaben in die OSM-Hindernisse einfügen, ohne die Eingabe zu verändern.
 export function mitNutzerangaben(items,meldungen,arten=OBSTACLE_ARTEN){
  const liste=items.map(i=>{
   const m=meldungen.find(m=>m.art==='osm'&&m.objekt_typ===i.type&&Number(m.objekt_id)===i.id);
-  return m?{...i,gemeldet:m.angabe}:i;
+  // „Läuft“ an einem Aufzug macht ihn nicht grün: Der Zustand gilt danach wieder als unbekannt.
+  return m&&!(i.art==='elevator'&&m.angabe==='da')?{...i,gemeldet:m.angabe,...herkunft(m)}:i;
  });
  for(const m of meldungen){
   if(m.art!=='neu'||m.angabe!=='da'||!Object.hasOwn(GEMELDET,m.typ))continue;
   const [art,tags]=GEMELDET[m.typ];
-  if(arten.includes(art))liste.push({type:'neu',id:m.schluessel,lat:m.lat,lon:m.lon,art,tags,meldeTyp:m.typ});
+  if(arten.includes(art))liste.push({type:'neu',id:m.schluessel,lat:m.lat,lon:m.lon,art,tags,meldeTyp:m.typ,...herkunft(m)});
  }
  return liste;
 }

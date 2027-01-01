@@ -4,7 +4,7 @@ import {mitNutzerangaben,PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_M
 import {aufzuegeEinmal,aufzugLabel,aufzugStufe,aufzuegeZusammen,fetchBahn,fetchElevators,sprechAufzug} from './aufzuege.mjs';
 import {fetchParking,parkplatzLabel} from './parken.mjs';
 import {createSucheUi} from './suche.mjs';
-import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
+import {antworten,sendeMeldung,createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
 const $=s=>document.querySelector(s);
 try {
  const [settings,t]=await Promise.all(['settings.json','de.json'].map(async url=>{const r=await fetch('./'+url);if(!r.ok)throw Error();return r.json();}));
@@ -225,6 +225,7 @@ try {
   // Die eigene Ebene zeigt Aufzüge mit Zustand; doppelt sollen sie nicht erscheinen.
   items=aufzuegeEinmal(items);
   if(aufzuege.an())items=items.filter(i=>i.art!=='elevator');
+  const fokus=fokusMerken(obstacleList);
   for(const m of obstacleMarkers)m.el.remove();hintAufraeumen();
   obstacleMarkers=[];obstacleList.replaceChildren();
   for(const item of items){
@@ -238,16 +239,49 @@ try {
    mapEl.append(el);obstacleMarkers.push({el,item});
    const li=document.createElement('li'),link=document.createElement('a');
    const chip=document.createElement('span');chip.className='chip obstacle obstacle-'+item.art;chip.setAttribute('aria-hidden','true');chip.innerHTML=icon;if(urteil)chip.append(badge(urteil));
-   const text=document.createElement('span');text.textContent=' '+label+' ';
+   const text=document.createElement('span');zeigeAnschrift(text,' '+label+' ');
    li.append(chip);li.append(text);
    if(item.type!=='neu'){link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;li.append(link);}
+   li.dataset.key=item.type+'/'+item.id;text.tabIndex=-1;antwortKnoepfe(li,item,text);
    obstacleList.append(li);
   }
-  placeMarkers();
+  fokus($('#obstacles-title'));placeMarkers();
   const anzahl=items.length?(items.length===1?t.obstaclesCountOne:t.obstaclesCount.replace('{n}',items.length))+(capped?' '+t.obstaclesCapped:''):'';
   obstacleStatus.textContent=incomplete?(anzahl?anzahl+' ':'')+t.obstaclesIncomplete:(anzahl||t.obstaclesNone);
   ansage(incomplete?t.obstaclesIncomplete:capped?t.obstaclesCapped:'');
   obstacleRetry.hidden=!incomplete;
+ }
+ // Liste wird neu aufgebaut: Lag der Fokus darin, springt er zum selben Eintrag, sonst zur Überschrift.
+ function fokusMerken(liste){
+  const aktiv=document.activeElement;
+  if(!aktiv||!liste.contains?.(aktiv))return ()=>{};
+  const key=aktiv.closest('li')?.dataset.key;
+  return titel=>{const li=[...liste.children].find(x=>x.dataset.key===key);(li?.querySelector('[tabindex="-1"]')??titel).focus();};
+ }
+ // „Ist noch da“ und „Ist weg“ an Nutzermeldungen, bei Aufzügen „Immer noch defekt“ und „Läuft wieder“.
+ function antwortKnoepfe(li,item,ziel){
+  const wahl=settings.meldeUrl?antworten(item,t):null;
+  if(!wahl)return null;
+  const box=document.createElement('div');box.className='row antworten';
+  const meldung=document.createElement('span');
+  let laeuft=false;
+  for(const [name,body] of wahl){
+   const b=document.createElement('button');b.type='button';b.textContent=name;
+   b.onclick=async()=>{
+    if(laeuft)return;
+    laeuft=true;meldung.textContent=t.meldeSende;
+    const r=await sendeMeldung({meldeUrl:settings.meldeUrl,storage:localStorage,t,pfad:'/api/hindernisse',body});
+    const text=r.ok?t.antwortDank:r.text;
+    laeuft=false;meldung.textContent=text;ansage(text);
+    if(!r.ok&&!r.weg)return;
+    // Erst die Rückmeldung, dann die Liste auffrischen.
+    ziel.focus({preventScroll:true});box.replaceChildren(meldung);box.dataset.fertig='1';
+    setTimeout(()=>{updateObstacles();aufzuege.aktualisieren();},2500);
+   };
+   box.append(b);
+  }
+  box.append(meldung);li.append(box);
+  return box;
  }
  async function loadObstacles(){
   const gen=++obstacleGen;
@@ -381,6 +415,7 @@ try {
     knopf.onclick=()=>aufKarteZeigen(z.item,sprechen(label(z.item)),marken);
     li.append(knopf);
    }
+   li.dataset.key=z.key;inhalt.tabIndex=-1;z.li=li;
    fuellen(z,item,mitte);liste.append(li);zeilen.push(z);
   }
   // Nur Texte und Zeichen austauschen: so verliert TalkBack beim Auffrischen nicht die Stelle in der Liste.
@@ -388,6 +423,9 @@ try {
    const l=label(item);z.item=item;
    zeichne(z.chip,item);z.chip.className+=' punkt-chip';
    const voll=text(item,mitte,l);zeigeAnschrift(z.inhalt,voll,sprechen(voll));
+   // Antwortknöpfe nur erneuern, wenn sich an der Meldung etwas geändert hat.
+   const stand=[item.gemeldet,item.meldeTyp,item.bestaetigt,item.widerspruch,item.gemeldetAm].join('|');
+   if(stand!==z.stand||z.antwort?.dataset.fertig){if(z.antwort?.contains?.(document.activeElement))z.inhalt.focus({preventScroll:true});z.antwort?.remove();z.antwort=antwortKnoepfe(z.li,item,z.inhalt);z.stand=stand;}
    if(!z.marke)return;
    z.marke.item=item;
    const offenKlasse=z.marke.el.classList?.contains('zone-hint-open');
@@ -400,7 +438,7 @@ try {
    const weit=i=>i.lat===null?Infinity:entfernung(mitte,i);
    const items=[...ergebnis.items].sort((a,b)=>weit(a)-weit(b)||0);
    if(items.length===zeilen.length&&items.length&&items.every((i,n)=>zeilen[n].key===schluessel(i)&&(i.lat===null)===(zeilen[n].item.lat===null)))items.forEach((i,n)=>fuellen(zeilen[n],i,mitte));
-   else{leeren();for(const i of items)zeile(i,mitte);}
+   else{const fokus=fokusMerken(liste);leeren();for(const i of items)zeile(i,mitte);fokus(el('title'));}
    letzte=ergebnis;placeMarkers();
    status.textContent=[ergebnis.hinweis,items.length?'':leer,ergebnis.fuss].filter(Boolean).join(' ');if(ergebnis.hinweis)ansage(ergebnis.hinweis);
    nochmal.hidden=!ergebnis.fehler;

@@ -3,7 +3,7 @@
 import http from 'node:http';
 import {createHash, timingSafeEqual} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {bewerte} from './lib/regeln.mjs';
+import {bewerte, anzeige, gesperrt, verlauf, AUTO_FREIGABE_ANZAHL, RUECKNAHME_ANZAHL, UMKREIS} from './lib/regeln.mjs';
 import {pruefeMeldung, pruefeHindernis, pruefeBox, HINDERNIS_WERTE} from './lib/validierung.mjs';
 import {readFileSync} from 'node:fs';
 
@@ -15,6 +15,12 @@ const SEITEN = {
 const MAX_BODY = 4096;
 const LIMITS = {token: {max: 20, fenster: 3600_000}, ip: {max: 60, fenster: 3600_000}};
 const TAG_MS = 86400_000;
+
+// Luftlinie in Metern, für kurze Abstände.
+function meter(a, b) {
+  const g = Math.PI / 180;
+  return Math.hypot((b.lon - a.lon) * g * Math.cos(a.lat * g), (b.lat - a.lat) * g) * 6371000;
+}
 
 // Zähler je Schlüssel im Arbeitsspeicher; IP-Adressen werden nirgends gespeichert.
 export function bucket(map, key, {max, fenster}, now = Date.now()) {
@@ -63,16 +69,50 @@ export function createApp({speicher, pepper, adminToken, origin, gleicherHost = 
     });
   }
 
+  const OFFEN = {status: 'offen', stufe: null, quelle: null};
+  // Liegt ganz in der Nähe schon eine sichtbare oder wartende Meldung derselben Art, zählt die neue als Bestätigung.
+  async function naheMeldung(m, jetzt) {
+    const r = UMKREIS[m.typ], d = 0.001;
+    const nah = (await speicher.hindernisseImBereich({sued: m.lat - d, nord: m.lat + d, west: m.lon - d, ost: m.lon + d}))
+      .filter(h => h.art === 'neu' && h.typ === m.typ && !verlauf(h, h.stimmen, jetzt).zuEnde)
+      .map(h => [meter(h, m), h]).filter(([weit]) => weit <= r).sort((x, y) => x[0] - y[0])[0];
+    return nah?.[1].schluessel;
+  }
+
+  // Liefert false, wenn eine Meldung zurückgenommen werden soll, die es nicht (mehr) gibt.
   async function hindernisSpeichern(m) {
     const jetzt = now();
-    await speicher.transaktion(async tx => {
-      await tx.hindernisMelden({...m, jetzt});
-      const aktuell = await tx.hindernisLesen(m.schluessel);
-      if (aktuell && aktuell.quelle !== 'admin' && aktuell.status === 'offen') {
-        const alle = await tx.hindernisStimmen(m.schluessel);
-        const neu = bewerte(alle.map(r => ({melder: r.melder, stufe: r.stufe, alter_tage: (jetzt - Number(r.erstellt_ms)) / TAG_MS})), HINDERNIS_WERTE);
-        await tx.hindernisSetzen(m.schluessel, {...neu, jetzt});
+    if (m.art === 'neu') m = {...m, schluessel: await naheMeldung(m, jetzt) ?? m.schluessel};
+    return speicher.transaktion(async tx => {
+      const vorher = await tx.hindernisLesen(m.schluessel);
+      if (!vorher && m.art === 'neu' && m.angabe === 'weg') return false;
+      if (vorher) {
+        const alt = await tx.hindernisStimmen(m.schluessel), v = verlauf(vorher, alt, jetzt);
+        if (gesperrt(vorher, alt, jetzt)) return true;
+        if (m.art === 'neu' && m.angabe === 'weg' && (v.zuEnde || vorher.status === 'abgelehnt')) return false;
+        if (m.angabe === 'defekt' && vorher.status === 'freigegeben' && vorher.angabe === 'weg') return true;
+        // Abgelaufener Verlauf, abgelaufene Sperre oder erste Störung an einem bisher unauffälligen Aufzug: neu zählen.
+        if (vorher.status === 'abgelehnt' || v?.zuEnde || !v && m.angabe === 'defekt') {
+          await tx.hindernisStimmenLoeschen(m.schluessel);
+          await tx.hindernisSetzen(m.schluessel, {...OFFEN, jetzt});
+        }
       }
+      await tx.hindernisMelden({...m, jetzt});
+      const zeile = await tx.hindernisLesen(m.schluessel), stimmen = await tx.hindernisStimmen(m.schluessel);
+      const v = verlauf(zeile, stimmen, jetzt);
+      if (!v) {
+        // Angaben zu OSM-Hindernissen ohne Störung („da“, „weg“): wie bisher, ohne Ablauf.
+        if (zeile.quelle !== 'admin' && zeile.status === 'offen') {
+          const neu = bewerte(stimmen.map(r => ({melder: r.melder, stufe: r.stufe, alter_tage: (jetzt - r.erstellt_ms) / TAG_MS})), HINDERNIS_WERTE);
+          if (neu.status !== 'offen') await tx.hindernisSetzen(m.schluessel, {...neu, jetzt});
+        }
+      } else if (v.gegen >= (v.frei ? RUECKNAHME_ANZAHL : 1)) {
+        await tx.hindernisStimmenLoeschen(m.schluessel);
+        await tx.hindernisSetzen(m.schluessel, {...OFFEN, jetzt});
+      } else if (!v.frei && v.melder >= AUTO_FREIGABE_ANZAHL) {
+        await tx.hindernisSetzen(m.schluessel, {status: 'freigegeben', stufe: v.pro, quelle: 'auto', jetzt});
+      }
+      return true;
     });
   }
 
@@ -105,7 +145,8 @@ export function createApp({speicher, pepper, adminToken, origin, gleicherHost = 
       if (req.method === 'GET' && url.pathname === '/api/hindernisse') {
         const box = pruefeBox(url.searchParams);
         if (box.fehler) return json(res, 400, {fehler: box.fehler});
-        return json(res, 200, {hindernisse: await speicher.freigegebeneHindernisse(box.wert)});
+        const jetzt = now();
+        return json(res, 200, {hindernisse: (await speicher.hindernisseImBereich(box.wert)).map(h => anzeige(h, h.stimmen, jetzt)).filter(Boolean).slice(0, 300)});
       }
       if (req.method === 'GET' && Object.hasOwn(SEITEN, url.pathname)) {
         const [datei, typ] = SEITEN[url.pathname];
@@ -123,7 +164,8 @@ export function createApp({speicher, pepper, adminToken, origin, gleicherHost = 
         if (!bucket(tokenZaehler, m.token, LIMITS.token, now()) || !bucket(ipZaehler, ip, LIMITS.ip, now())) {
           return json(res, 429, {fehler: 'Zu viele Meldungen. Bitte später erneut versuchen.'});
         }
-        await (hindernis ? hindernisSpeichern : meldungSpeichern)({...m, melderHash: melderHash(m.token, pepper)});
+        const gespeichert = await (hindernis ? hindernisSpeichern : meldungSpeichern)({...m, melderHash: melderHash(m.token, pepper)});
+        if (gespeichert === false) return json(res, 404, {fehler: 'Diese Meldung gibt es nicht mehr.'});
         return json(res, 201, {ok: true, hinweis: 'Danke. Ihre Angabe wird geprüft, sobald genug Angaben vorliegen.'});
       }
       if (url.pathname.startsWith('/admin/')) {
@@ -132,7 +174,15 @@ export function createApp({speicher, pepper, adminToken, origin, gleicherHost = 
           return json(res, 200, {orte: await speicher.offeneOrte()});
         }
         if (req.method === 'GET' && url.pathname === '/admin/hindernisse') {
-          return json(res, 200, {hindernisse: await speicher.verwaltungHindernisse()});
+          const jetzt = now();
+          const liste = (await speicher.verwaltungHindernisse()).filter(h => h.status === 'freigegeben' || h.stimmen.length).map(h => {
+            const v = verlauf(h, h.stimmen, jetzt), zahl = {};
+            for (const s of h.stimmen) zahl[s.stufe] = (zahl[s.stufe] ?? 0) + 1;
+            return {...h, stimmen: zahl, aufzug: v?.typ === 'elevator_broken', letzte_ms: v?.letzte || null, ablauf_ms: v?.ablauf ?? null,
+              sichtbar: Boolean(anzeige(h, h.stimmen, jetzt)), abgelaufen: Boolean(v) && (v.zuEnde || v.frei && v.ablauf !== null && jetzt > v.ablauf)};
+          });
+          // Abgelaufene stehen am Ende.
+          return json(res, 200, {hindernisse: [...liste.filter(h => !h.abgelaufen), ...liste.filter(h => h.abgelaufen)]});
         }
         const h = url.pathname.match(/^\/admin\/hindernisse\/([^/]+)$/);
         if (req.method === 'POST' && h) {
@@ -142,7 +192,17 @@ export function createApp({speicher, pepper, adminToken, origin, gleicherHost = 
           const eintrag = await speicher.hindernisLesen(schluessel);
           if (!eintrag) return json(res, 404, {fehler: 'Hindernis unbekannt.'});
           const jetzt = now();
+          const erledigen = async () => {
+            await speicher.hindernisStimmenLoeschen(schluessel);
+            await speicher.hindernisSetzen(schluessel, {...OFFEN, jetzt});
+            return json(res, 200, {ok: true});
+          };
+          // „Erledigt“ beendet eine Meldung, ohne neue zu sperren.
+          if (body.aktion === 'erledigt') return await erledigen();
           if (body.aktion === 'freigeben' && HINDERNIS_WERTE.includes(body.angabe)) {
+            if (eintrag.art === 'neu' && body.angabe !== 'da') return await erledigen();
+            // Entscheidet der Admin gegen „defekt“, zählen die alten Störungsmeldungen nicht mehr.
+            if (eintrag.art === 'osm' && body.angabe !== 'defekt') await speicher.hindernisStimmenLoeschen(schluessel);
             await speicher.hindernisSetzen(schluessel, {status: 'freigegeben', stufe: body.angabe, quelle: 'admin', jetzt});
             return json(res, 200, {ok: true});
           }

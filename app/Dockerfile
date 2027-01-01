@@ -7,6 +7,6 @@ WORKDIR /opt/app
 COPY server.mjs suche.mjs aufzuege.mjs ./
 COPY public ./public
 ENV HA_INGRESS=1 HOST=0.0.0.0 PORT=8099
-LABEL io.hass.version="0.8.0" io.hass.type="app" io.hass.arch="amd64"
+LABEL io.hass.version="0.8.1" io.hass.type="app" io.hass.arch="amd64"
 # Als Root die Optionen melde_url, overpass_url, such_url und den Bahn-Zugang aus /data/options.json lesen, dann als "nobody" starten.
 CMD ["/command/with-contenv", "/bin/sh", "-c", "if [ -z \"$MELDE_URL\" ]; then MELDE_URL=$(node -e 'try{process.stdout.write(String(JSON.parse(require(`fs`).readFileSync(`/data/options.json`,`utf8`)).melde_url||``))}catch(e){}'); fi; if [ -z \"$OVERPASS_URL\" ]; then OVERPASS_URL=$(node -e 'try{process.stdout.write(String(JSON.parse(require(`fs`).readFileSync(`/data/options.json`,`utf8`)).overpass_url||``))}catch(e){}'); fi; if [ -z \"$SUCH_URL\" ]; then SUCH_URL=$(node -e 'try{process.stdout.write(String(JSON.parse(require(`fs`).readFileSync(`/data/options.json`,`utf8`)).such_url||``))}catch(e){}'); fi; if [ -z \"$FASTA_CLIENT_ID\" ]; then FASTA_CLIENT_ID=$(node -e 'try{process.stdout.write(String(JSON.parse(require(`fs`).readFileSync(`/data/options.json`,`utf8`)).fasta_client_id||``))}catch(e){}'); fi; if [ -z \"$FASTA_API_KEY\" ]; then FASTA_API_KEY=$(node -e 'try{process.stdout.write(String(JSON.parse(require(`fs`).readFileSync(`/data/options.json`,`utf8`)).fasta_api_key||``))}catch(e){}'); fi; export MELDE_URL OVERPASS_URL SUCH_URL FASTA_CLIENT_ID FASTA_API_KEY; exec /usr/bin/s6-setuidgid nobody node server.mjs"]
