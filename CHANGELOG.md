@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.7.6
+
+- Statt „24/7“ steht bei WCs „rund um die Uhr“, damit es richtig vorgelesen wird.
+- Uhrzeiten und Wochentagskürzel bei WCs werden natürlich vorgelesen; am Bildschirm bleibt der Text.
+
+## 0.7.5
+
+- Gebührenpflichtige WCs lassen sich ausblenden.
+- Die WC-Liste ist nach Entfernung zur Kartenmitte sortiert und nennt die Meter.
+- „Auf der Karte zeigen“ zentriert die Karte auf das WC und öffnet die Beschreibung.
+
 ## 0.7.4
 
 - WC-Symbole auf der Karte lassen sich mit TalkBack antippen und werden vorgelesen.

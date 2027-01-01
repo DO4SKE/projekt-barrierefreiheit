@@ -148,10 +148,12 @@ export function toiletLabel(item,t){
  if(g.access==='private'||g.access==='no')teile.push(t.wcPrivat);
  if(item.wc&&g.fee==='yes')teile.push(t.wcGebuehr);
  if(item.wc&&g.fee==='no')teile.push(t.wcFrei);
- if(item.wc&&clean(g.opening_hours))teile.push(t.wcZeiten+' '+clean(g.opening_hours));
+ // „24/7“ lesen Screenreader als Bruch vor.
+ const zeiten=item.wc?clean(g.opening_hours):'';
+ if(zeiten)teile.push(zeiten==='24/7'?t.wcImmer:t.wcZeiten+' '+zeiten);
  // Freitext aus OpenStreetMap, z. B. wo es den Schlüssel gibt.
  const texte=[g['toilets:wheelchair:description'],item.wc?g['wheelchair:description']:'',item.wc?g.description:''].map(clean).filter(Boolean);
- return [...teile,...new Set(texte)].join('. ');
+ return [...teile,...new Set(texte)].join('. ').replace(/\b24\/7\b/g,t.wcImmerText);
 }
 // Anschrift aus den addr-Angaben in OpenStreetMap; leer, wenn weder Straße noch Ortsteil ohne Straße eingetragen ist.
 export function toiletAddress(tags){
@@ -161,15 +163,38 @@ export function toiletAddress(tags){
 }
 // Vorgelesen wird eine Anschrift ohne Postleitzahl: Screenreader sprechen sie sonst als große Zahl aus.
 export function ohnePlz(text){return String(text).replace(/\b\d{5}\s+(?=\p{L})/gu,'');}
-// Am Bildschirm der volle Text, für den Screenreader die Fassung ohne Postleitzahl.
+// Uhrzeiten und Wochentagskürzel so, wie man sie spricht: „8.00 bis 16.00 Uhr“ → „8 bis 16 Uhr“.
+const TAGE={Mo:'Montag',Di:'Dienstag',Tu:'Dienstag',Mi:'Mittwoch',We:'Mittwoch',Do:'Donnerstag',Th:'Donnerstag',Fr:'Freitag',Sa:'Samstag',So:'Sonntag',Su:'Sonntag',PH:'Feiertag'};
+const TAG='(Mo|Di|Tu|Mi|We|Do|Th|Fr|Sa|So|Su|PH)', ZEIT='\\b([01]?\\d|2[0-4])([.:])([0-5]\\d)';
+const uhr=(h,m)=>Number(h)+' Uhr'+(m==='00'?'':' '+Number(m));
+export function sprechZeiten(text){
+ return String(text)
+  .replace(new RegExp('\\b'+TAG+'\\s*-\\s*'+TAG+'\\b','g'),(_,a,b)=>TAGE[a]+' bis '+TAGE[b])
+  .replace(new RegExp('\\b'+TAG+'(?=\\s+(?:off\\b|\\d{1,2}:\\d\\d))','g'),(_,a)=>TAGE[a])
+  .replace(/((?:tag|woch)) off\b/g,'$1 geschlossen')
+  // Zeitspanne: nur mit „Uhr“ oder Doppelpunkt, damit Preise wie „2.50-3.00 Euro“ bleiben.
+  .replace(new RegExp(ZEIT+'(?:\\s*Uhr)?\\s*(?:-|–|bis)\\s*'+ZEIT+'(\\s*Uhr\\b)?','g'),(alles,h1,t1,m1,h2,t2,m2,wort)=>
+    wort||t1===':'&&t2===':'?(m1==='00'?Number(h1):uhr(h1,m1))+' bis '+uhr(h2,m2):alles)
+  .replace(new RegExp(ZEIT+'(\\s*Uhr\\b)?','g'),(alles,h,trenner,m,wort)=>wort||trenner===':'?uhr(h,m):alles);
+}
+export function vorlesetext(text){return sprechZeiten(ohnePlz(text));}
+// Am Bildschirm der volle Text, für den Screenreader die gesprochene Fassung.
 export function zeigeAnschrift(el,text){
- const kurz=ohnePlz(text);
+ const kurz=vorlesetext(text);
  if(kurz===text){el.textContent=text;return;}
  const sicht=document.createElement('span'),sprech=document.createElement('span');
  sicht.setAttribute('aria-hidden','true');sicht.textContent=text;
  sprech.className='sr-only';sprech.textContent=kurz;
  el.textContent='';el.append(sicht);el.append(sprech);
 }
+// Gebührenpflichtig nur, wenn es so eingetragen ist; WCs ohne Angabe bleiben sichtbar.
+export function gebuehrenpflichtig(item){return (item.wc?item.tags.fee:item.tags['toilets:fee'])==='yes';}
+// Luftlinie in Metern, für die kurzen Abstände im Kartenausschnitt genau genug.
+export function entfernung(a,b){
+ const grad=Math.PI/180, x=(b.lon-a.lon)*grad*Math.cos((a.lat+b.lat)/2*grad), y=(b.lat-a.lat)*grad;
+ return Math.hypot(x,y)*6371000;
+}
+export function meterText(m){return m<995?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';}
 export function fetchToilets(bbox,signal,overpassUrl,fallbackUrl=OVERPASS_FALLBACK,lokale=false){
  return fetchOverpass(buildToiletQuery(bbox,lokale),signal,overpassUrl,fallbackUrl).then(({json,incomplete})=>({items:parseToilets(json).filter(i=>lokale||i.wc),capped:(json?.elements??[]).length>=WC_LIMIT,incomplete}));
 }

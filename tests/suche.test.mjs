@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createSuche,kurzName} from '../app/suche.mjs';
-import {toiletAddress,ohnePlz} from '../app/public/zones.mjs';
+import {toiletAddress,ohnePlz,gebuehrenpflichtig,entfernung,meterText,toiletLabel,sprechZeiten} from '../app/public/zones.mjs';
 import {createServer} from '../app/server.mjs';
 
 test('Suche: Kennung, Zwischenspeicher, Abstand, Eingabeprüfung',async()=>{
@@ -67,4 +67,26 @@ test('Vorlesen: Anschrift ohne Postleitzahl',()=>{
  assert.equal(ohnePlz('Am Hauptbahnhof 10, 45127 Essen'),'Am Hauptbahnhof 10, Essen');
  assert.equal(ohnePlz('45127, Essen'),'45127, Essen');
  assert.equal(ohnePlz('Hausnummer 12345'),'Hausnummer 12345');
+});
+
+test('WCs: Gebührenfilter und Entfernung',()=>{
+ assert.equal(gebuehrenpflichtig({wc:true,tags:{fee:'yes'}}),true);
+ assert.equal(gebuehrenpflichtig({wc:true,tags:{}}),false);
+ assert.equal(gebuehrenpflichtig({wc:false,tags:{fee:'yes'}}),false,'Eintritt eines Lokals ist keine WC-Gebühr');
+ assert.ok(Math.abs(entfernung({lat:51,lon:7},{lat:51.001,lon:7})-111)<2);
+ assert.equal(meterText(123),'120 m');assert.equal(meterText(1240),'1,2 km');
+});
+
+test('WCs: 24/7 wird ausgeschrieben',()=>{
+ const t={wcName:'Toilette',wcStufe:{ok:'geeignet'},wcImmer:'Rund um die Uhr geöffnet',wcImmerText:'rund um die Uhr',wcZeiten:'Geöffnet:'};
+ assert.equal(toiletLabel({wc:true,stufe:'ok',tags:{opening_hours:'24/7',description:'Schlüssel 24/7'}},t),'Toilette. geeignet. Rund um die Uhr geöffnet. Schlüssel rund um die Uhr');
+});
+
+test('Vorlesen: Uhrzeiten und Wochentage',()=>{
+ for(const [roh,gesprochen] of [
+  ['Montag bis Donnerstag: 8.00 bis 16.00 Uhr Freitag: 8.00 bis 14.00 Uhr','Montag bis Donnerstag: 8 bis 16 Uhr Freitag: 8 bis 14 Uhr'],
+  ['Mo-Fr 06:00-22:00; Sa 09:30-18:00; PH off','Montag bis Freitag 6 bis 22 Uhr; Samstag 9 Uhr 30 bis 18 Uhr; Feiertag geschlossen'],
+  ['ab 7.15 Uhr','ab 7 Uhr 15'],
+  ['Kosten 2.50-3.00 Euro. So 2 Türen','Kosten 2.50-3.00 Euro. So 2 Türen'],
+ ])assert.equal(sprechZeiten(roh),gesprochen);
 });

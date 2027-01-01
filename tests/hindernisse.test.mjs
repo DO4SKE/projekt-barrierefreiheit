@@ -140,6 +140,6 @@ test('Rollstuhl-WC: Abfrage, Stufe und Beschreibung mit Schlüsselhinweis',async
  assert.doesNotMatch(buildToiletQuery(box),/toilets:wheelchair/,'Lokale sind anfangs aus');
  assert.match(buildToiletQuery(box,true),/toilets:wheelchair/);
  const [wc,lokal]=parseToilets({elements:[{type:'way',id:1,center:{lat:1,lon:2},tags:{amenity:'toilets',wheelchair:'yes',description:'Schlüssel am Schalter',opening_hours:'24/7'}},{type:'node',id:2,lat:1,lon:2,tags:{amenity:'restaurant',name:'Beispiel',wheelchair:'no','toilets:wheelchair':'yes'}}]});
- assert.equal(wc.stufe,'ok');assert.match(toiletLabel(wc,t),/geeignet.*24\/7.*Schlüssel am Schalter/);
+ assert.equal(wc.stufe,'ok');assert.match(toiletLabel(wc,t),/geeignet.*Rund um die Uhr geöffnet.*Schlüssel am Schalter/);
  assert.equal(lokal.stufe,'ok');assert.match(toiletLabel(lokal,t),/WC in: Beispiel.*nur für Gäste/);
 });
