@@ -1,0 +1,21 @@
+name: Barrierefreiheit Meldedienst
+version: "0.8.1"
+slug: projekt_barrierefreiheit_meldedienst
+description: Nimmt Meldungen zur Barrierefreiheit entgegen (Admin-Seite unter /admin)
+arch:
+  - amd64
+startup: application
+boot: auto
+stage: experimental
+init: false
+ports:
+  8100/tcp: 8100
+ports_description:
+  8100/tcp: Meldedienst und Admin-Seite
+webui: "http://[HOST]:[PORT:8100]/admin"
+options:
+  admin_passwort: ""
+  karten_adresse: ""
+schema:
+  admin_passwort: password
+  karten_adresse: "str?"

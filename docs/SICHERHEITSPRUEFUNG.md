@@ -1,5 +1,7 @@
 # Sicherheitsprüfung – Projekt Barrierefreiheit 0.1.0
 
+> **Hinweis 19.12.2026 (0.3.1):** Der eigene BusyBox-Backport ist entfallen, weil Alpine den Fix ab 1.37.0-r35 selbst liefert. Befunde und Nachweise unten beschreiben den Stand bis 0.3.0. Für 0.3.1 liegen noch keine neuen Scan-Ergebnisse vor.
+
 Prüfzeitraum: 10.–11.12.2026. **Prüfungen durchgeführt, keine uneingeschränkte Sicherheitsfreigabe.** Der korrigierte Quellstand und sein unabhängiger AMD64-CI-Build bestehen die unten beschriebenen Prüfungen. Im ursprünglichen Scan-Schritt blieb die HA-Testinstallation unverändert. Am 11.12.2026 wurden die Sicherheitskorrekturen auf ausdrücklichen Auftrag installiert und nachgetestet; siehe Nachtrag unten. Der konkrete Image-Stand dieser Installation wurde nicht über Host-/Dockerzugriff ausgelesen.
 
 ## Ergebnisse

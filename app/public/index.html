@@ -1,12 +1,86 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projekt Barrierefreiheit</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
-<body><a class="skip" href="#controls">Zur Kartenbedienung</a><header><h1 id="name">Projekt Barrierefreiheit</h1><p id="version">Version 0.1.0</p></header>
-<main><p data-i18n="intro"></p><section aria-labelledby="map-title"><h2 id="map-title">Karte</h2>
-<p id="privacy" data-i18n="privacy"></p><button id="enable" aria-controls="map" aria-pressed="false" disabled>OSM-Karte laden</button>
-<div id="controls" tabindex="-1"><label for="theme">Erscheinungsbild</label> <select id="theme"><option value="auto">System</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
-<button id="in" aria-label="Karte vergrößern">+</button><button id="out" aria-label="Karte verkleinern">−</button>
-<button data-pan="0,-100">Norden</button><button data-pan="0,100">Süden</button><button data-pan="-100,0">Westen</button><button data-pan="100,0">Osten</button></div>
-<p id="help" data-i18n="help"></p><p id="tile-error" role="status" aria-live="polite" aria-atomic="true"></p><div id="map" role="region" aria-label="Interaktive Karte" aria-describedby="help" tabindex="0"></div>
-<p class="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> · ODbL · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Kartenfehler melden</a></p>
-<output id="position" aria-label="Kartenmittelpunkt und Zoom"></output><p id="status" role="status" aria-live="polite">Anwendung wird geladen.</p></section>
-<noscript>Für die interaktive Karte ist JavaScript erforderlich.</noscript></main><footer>Version 0.1.0 · Testversion · Keine OSM-Bearbeitung</footer></body></html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projekt Barrierefreiheit</title><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
+<body><a class="skip" href="#controls" data-i18n="skip"></a>
+<header class="appbar"><img class="logo" src="./favicon.svg" width="36" height="36" alt="" aria-hidden="true"><h1 id="name">Projekt Barrierefreiheit</h1><span id="version" class="badge"></span><div class="legal"><a href="./impressum.html" data-i18n="linkImprint"></a><a href="./datenschutz.html" data-i18n="linkPrivacy"></a></div></header>
+<main class="layout">
+<div class="panel panel-top">
+<p class="intro" data-i18n="intro"></p>
+<section class="block" aria-labelledby="map-title"><h2 id="map-title" data-i18n="mapTitle"></h2>
+<p id="privacy" class="small" data-i18n="privacy"></p>
+<button id="enable" class="primary" aria-controls="map" aria-pressed="false" disabled></button>
+<div class="tool merken"><label class="check" for="merken"><input type="checkbox" id="merken" checked> <span data-i18n="merkenToggle"></span></label></div>
+<div class="tool places"><label class="check" for="places-toggle"><input type="checkbox" id="places-toggle" checked> <span data-i18n="placesToggle"></span></label></div>
+<div class="tool toilets"><label class="check" for="wc-toggle"><input type="checkbox" id="wc-toggle" checked> <span data-i18n="wcToggle"></span></label></div>
+<div id="wc-frei-box" class="tool wc-lokale"><label class="check" for="wc-frei"><input type="checkbox" id="wc-frei"> <span data-i18n="wcFreiToggle"></span></label></div><div id="wc-geeignet-box" class="tool wc-lokale"><label class="check" for="wc-geeignet"><input type="checkbox" id="wc-geeignet"> <span data-i18n="wcGeeignetToggle"></span></label></div><div id="wc-euro-box" class="tool wc-lokale"><label class="check" for="wc-euro"><input type="checkbox" id="wc-euro"> <span data-i18n="wcEuroToggle"></span></label></div><div id="wc-lokale-box" class="tool wc-lokale"><label class="check" for="wc-lokale"><input type="checkbox" id="wc-lokale"> <span data-i18n="wcLokaleToggle"></span></label></div>
+<div class="tool punkte"><label class="check" for="aufzug-toggle"><input type="checkbox" id="aufzug-toggle"> <span data-i18n="aufzugToggle"></span></label></div>
+<div class="tool punkte"><label class="check" for="parken-toggle"><input type="checkbox" id="parken-toggle"> <span data-i18n="parkenToggle"></span></label></div>
+<div class="tool obstacles"><label class="check" for="obstacles-toggle"><input type="checkbox" id="obstacles-toggle"> <span data-i18n="obstaclesToggle"></span></label></div>
+<div id="rating-box" class="rating-box" hidden><label for="profile" data-i18n="profileLabel"></label> <select id="profile"><option value="" data-i18n="profileNone"></option><option value="wheelchair" data-i18n="profile_wheelchair"></option><option value="power" data-i18n="profile_power"></option><option value="scooter" data-i18n="profile_scooter"></option><option value="walker" data-i18n="profile_walker"></option><option value="vision" data-i18n="profile_vision"></option></select><div id="limits" hidden><label><span data-i18n="limitGreen"></span> <input id="limit-green" type="number" min="0" max="300" step="0.5"></label><label><span data-i18n="limitRed"></span> <input id="limit-red" type="number" min="0" max="300" step="0.5"></label><label><span data-i18n="limitSlopeGreen"></span> <input id="limit-slope-green" type="number" min="0" max="300" step="0.5"></label><label><span data-i18n="limitSlopeRed"></span> <input id="limit-slope-red" type="number" min="0" max="300" step="0.5"></label><label><span data-i18n="limitWidthGreen"></span> <input id="limit-width-green" type="number" min="0" max="300" step="1"></label><label><span data-i18n="limitWidthRed"></span> <input id="limit-width-red" type="number" min="0" max="300" step="1"></label><p id="limit-error" role="alert" data-i18n="limitError" hidden></p><p data-i18n="profileSame"></p></div></div>
+<fieldset id="obstacle-kinds" class="kinds" hidden><legend data-i18n="obstacleKindsTitle"></legend><label class="check" for="obstacle-kind-steps"><input type="checkbox" id="obstacle-kind-steps" checked> <span id="kind-icon-steps" class="chip obstacle obstacle-steps" aria-hidden="true"></span><span data-i18n="obstacleNameSteps"></span></label><label class="check" for="obstacle-kind-crossing"><input type="checkbox" id="obstacle-kind-crossing" checked> <span id="kind-icon-crossing" class="chip obstacle obstacle-crossing" aria-hidden="true"></span><span data-i18n="obstacleNameCrossing"></span></label><label class="check" for="obstacle-kind-kerb"><input type="checkbox" id="obstacle-kind-kerb" checked> <span id="kind-icon-kerb" class="chip obstacle obstacle-kerb" aria-hidden="true"></span><span data-i18n="obstacleNameKerb"></span></label><label class="check" for="obstacle-kind-elevator"><input type="checkbox" id="obstacle-kind-elevator" checked> <span id="kind-icon-elevator" class="chip obstacle obstacle-elevator" aria-hidden="true"></span><span data-i18n="obstacleNameElevator"></span></label><label class="check" for="obstacle-kind-ramp"><input type="checkbox" id="obstacle-kind-ramp" checked> <span id="kind-icon-ramp" class="chip obstacle obstacle-ramp" aria-hidden="true"></span><span data-i18n="obstacleNameRamp"></span></label><label class="check" for="obstacle-kind-barrier"><input type="checkbox" id="obstacle-kind-barrier" checked> <span id="kind-icon-barrier" class="chip obstacle obstacle-barrier" aria-hidden="true"></span><span data-i18n="obstacleNameBarrier"></span></label></fieldset>
+<div class="tool punkte"><label class="check" for="luecken-toggle"><input type="checkbox" id="luecken-toggle"> <span data-i18n="lueckenToggle"></span></label></div>
+<fieldset id="luecken-arten" class="kinds" hidden><legend data-i18n="lueckenArten"></legend><label class="check" for="luecken-art-uebergang"><input type="checkbox" id="luecken-art-uebergang" checked> <span data-i18n="lueckenArt_uebergang"></span></label><label class="check" for="luecken-art-gesundheit"><input type="checkbox" id="luecken-art-gesundheit" checked> <span data-i18n="lueckenArt_gesundheit"></span></label><label class="check" for="luecken-art-toilette"><input type="checkbox" id="luecken-art-toilette" checked> <span data-i18n="lueckenArt_toilette"></span></label><label class="check" for="luecken-art-aufzug"><input type="checkbox" id="luecken-art-aufzug" checked> <span data-i18n="lueckenArt_aufzug"></span></label><label class="check" for="luecken-art-haltestelle"><input type="checkbox" id="luecken-art-haltestelle"> <span data-i18n="lueckenArt_haltestelle"></span></label><label class="check" for="luecken-art-laden"><input type="checkbox" id="luecken-art-laden"> <span data-i18n="lueckenArt_laden"></span></label></fieldset></section>
+</div>
+<p id="ansage" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+<section class="stage" aria-label="Kartenansicht">
+<p id="tile-error" role="status" aria-live="polite" aria-atomic="true"></p>
+<div id="suche" class="suche" role="search" hidden><form><label for="suche-feld" data-i18n="sucheLabel"></label><div class="row"><input id="suche-feld" type="search" maxlength="200" autocomplete="off"><button type="submit" data-i18n="sucheKnopf"></button></div></form>
+<p class="small" data-i18n="sucheHinweis"></p><p data-suche-status role="status"></p><ul></ul></div>
+<div class="map-wrap"><p id="map-hint" class="map-hint" data-i18n="mapHint"></p><div id="map" role="region" aria-label="Interaktive Karte" aria-describedby="help" tabindex="0"></div><div class="map-zoom"><button id="in" class="zoom-btn">+</button><button id="out" class="zoom-btn">−</button></div></div>
+<details class="map-legend"><summary data-i18n="legendTitle"></summary><ul class="legend"><li id="legend-places"><ul class="legend"><li><span class="zone zone-stateYes" aria-hidden="true">✓</span><span data-i18n="stateYes"></span></li><li><span class="zone zone-stateLimited" aria-hidden="true">!</span><span data-i18n="stateLimited"></span></li><li><span class="zone zone-stateNo" aria-hidden="true">✕</span><span data-i18n="stateNo"></span></li><li><span class="zone zone-stateUnknown" aria-hidden="true">?</span><span data-i18n="stateUnknown"></span></li></ul></li><li id="legend-wc"><span id="legend-wc-symbol" class="wc wc-chip" aria-hidden="true"></span><span data-i18n="wcLegend"></span></li><li id="legend-wc-lokal" hidden><span id="legend-wc-lokal-symbol" class="wc wc-chip wc-lokal" aria-hidden="true"></span><span data-i18n="wcLokalLegend"></span></li><li id="legend-aufzug" hidden><span id="legend-aufzug-symbol" aria-hidden="true"></span><span data-i18n="aufzugLegende"></span></li><li id="legend-parken" hidden><span id="legend-parken-symbol" aria-hidden="true"></span><span data-i18n="parkenLegende"></span></li><li id="legend-luecken" hidden><span id="legend-luecken-symbol" aria-hidden="true"></span><span data-i18n="lueckenLegende"></span></li><li id="legend-rating" hidden><span class="pair"><span class="mark mark-ok" aria-hidden="true">✓</span><span data-i18n="legend_ok"></span></span><span class="pair"><span class="mark mark-warn" aria-hidden="true">!</span><span data-i18n="legend_warn"></span></span><span class="pair"><span class="mark mark-no" aria-hidden="true">✕</span><span data-i18n="legend_no"></span></span><span class="pair"><span class="mark mark-unknown" aria-hidden="true">?</span><span data-i18n="legend_unknown"></span></span></li><li id="legend-obstacle" hidden><div><span class="legend-head"><span class="zone obstacle obstacle-legend" aria-hidden="true"></span><span data-i18n="obstacleLegend"></span></span><ul class="legend"><li><span id="legend-icon-steps" class="zone obstacle obstacle-steps" aria-hidden="true"></span><span data-i18n="obstacleNameSteps"></span></li><li><span id="legend-icon-crossing" class="zone obstacle obstacle-crossing" aria-hidden="true"></span><span data-i18n="obstacleNameCrossing"></span></li><li><span id="legend-icon-kerb" class="zone obstacle obstacle-kerb" aria-hidden="true"></span><span data-i18n="obstacleNameKerb"></span></li><li><span id="legend-icon-elevator" class="zone obstacle obstacle-elevator" aria-hidden="true"></span><span data-i18n="obstacleNameElevator"></span></li><li><span id="legend-icon-ramp" class="zone obstacle obstacle-ramp" aria-hidden="true"></span><span data-i18n="obstacleNameRamp"></span></li><li><span id="legend-icon-barrier" class="zone obstacle obstacle-barrier" aria-hidden="true"></span><span data-i18n="obstacleNameBarrier"></span></li></ul></div></li></ul></details>
+<div class="stage-foot">
+<p id="status" data-i18n="loading"></p>
+<p class="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> · ODbL · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" data-i18n="reportMapError"></a></p>
+<p id="quelle-bahn" class="attribution" hidden><a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener" data-i18n="quelleBahn"></a></p>
+</div>
+<output id="position" class="sr-only" aria-label="Kartenmittelpunkt und Zoom"></output>
+</section>
+<aside class="panel panel-bottom">
+<section class="block" aria-labelledby="controls-title"><h2 id="controls-title" data-i18n="controlsTitle"></h2>
+<div id="controls" tabindex="-1">
+<div class="tool theme"><label for="theme" data-i18n="themeLabel"></label><select id="theme"><option value="auto" data-i18n="themeAuto"></option><option value="light" data-i18n="themeLight"></option><option value="dark" data-i18n="themeDark"></option></select></div>
+<div class="tool zoom"><div class="row"><button id="home" data-i18n="home"></button><button id="melden-mitte" type="button" data-i18n="meldeMitte"></button><button id="standort" type="button" hidden data-i18n="standort"></button></div></div>
+
+</div>
+<p id="help" class="small" aria-hidden="true" data-i18n="help"></p></section>
+<section class="block" aria-labelledby="zones-title"><h3 id="zones-title" data-i18n="zonesTitle"></h3><p id="zone-status"></p><button id="zone-retry" type="button" hidden data-i18n="zoneRetry"></button><ul id="zone-list"></ul>
+</section>
+<section class="block" id="wc-block" aria-labelledby="wc-title"><h3 id="wc-title" data-i18n="wcTitle"></h3><p id="wc-status"></p><button id="wc-retry" type="button" data-i18n="zoneRetry" hidden></button><ul id="wc-list"></ul></section>
+<section class="block" id="aufzug-block" aria-labelledby="aufzug-title" hidden><h3 id="aufzug-title" tabindex="-1" data-i18n="aufzugTitel"></h3><p id="aufzug-status"></p><button id="aufzug-retry" type="button" data-i18n="zoneRetry" hidden></button><ul id="aufzug-list" class="punkt-liste"></ul></section>
+<section class="block" id="parken-block" aria-labelledby="parken-title" hidden><h3 id="parken-title" tabindex="-1" data-i18n="parkenTitel"></h3><p id="parken-status"></p><button id="parken-retry" type="button" data-i18n="zoneRetry" hidden></button><ul id="parken-list" class="punkt-liste"></ul></section>
+<section class="block" id="obstacles-block" aria-labelledby="obstacles-title" hidden><h3 id="obstacles-title" tabindex="-1" data-i18n="obstaclesTitle"></h3><p id="obstacle-status"></p><button id="obstacle-retry" type="button" hidden data-i18n="zoneRetry"></button><ul id="obstacle-list"></ul>
+</section>
+<section class="block" id="luecken-block" aria-labelledby="luecken-title" hidden><h3 id="luecken-title" tabindex="-1" data-i18n="lueckenTitel"></h3><p class="small" data-i18n="lueckenHinweis"></p><p id="luecken-status"></p><button id="luecken-retry" type="button" data-i18n="zoneRetry" hidden></button><button id="luecken-zurueck" type="button" data-i18n="lueckenZurueck" hidden></button><ul id="luecken-list" class="punkt-liste"></ul></section>
+<dialog id="meldung" aria-labelledby="meldung-title">
+<form id="meldung-form" novalidate>
+<h2 id="meldung-title" data-i18n="meldeTitle"></h2>
+<p class="small" data-i18n="meldeHinweis"></p>
+<fieldset class="stufen" aria-labelledby="melde-gruppe-1"><legend id="melde-gruppe-1" aria-hidden="true" data-i18n="meldeWas"></legend>
+<label class="radio"><input type="radio" name="was" value="ort" checked> <span data-i18n="meldeOrt"></span></label>
+<label class="radio"><input type="radio" name="was" value="hindernis"> <span data-i18n="meldeHindernis"></span></label>
+</fieldset>
+<fieldset class="stufen" data-hindernis-neu hidden aria-labelledby="melde-gruppe-2"><legend id="melde-gruppe-2" aria-hidden="true" data-i18n="meldeHindernisArt"></legend>
+<label class="radio"><input type="radio" name="typ" value="kerb_high"> <span data-i18n="typ_kerb_high"></span></label>
+<label class="radio"><input type="radio" name="typ" value="steps_no_ramp"> <span data-i18n="typ_steps_no_ramp"></span></label>
+<label class="radio"><input type="radio" name="typ" value="barrier"> <span data-i18n="typ_barrier"></span></label>
+<label class="radio"><input type="radio" name="typ" value="construction"> <span data-i18n="typ_construction"></span></label>
+<label class="radio"><input type="radio" name="typ" value="elevator_broken"> <span data-i18n="typ_elevator_broken"></span></label>
+</fieldset>
+<fieldset class="stufen" data-hindernis-osm hidden aria-labelledby="melde-gruppe-3"><legend id="melde-gruppe-3" aria-hidden="true" data-hindernis-name></legend>
+<label class="radio"><input type="radio" name="angabe" value="da"> <span data-angabe-da data-i18n="angabe_da"></span></label>
+<label class="radio"><input type="radio" name="angabe" value="weg"> <span data-i18n="angabe_weg"></span></label>
+<label class="radio" data-defekt><input type="radio" name="angabe" value="defekt"> <span data-i18n="angabe_defekt"></span></label>
+</fieldset>
+<fieldset class="stufen" data-ort aria-labelledby="melde-gruppe-4"><legend id="melde-gruppe-4" aria-hidden="true" data-i18n="meldeFrage"></legend>
+<label class="radio"><input type="radio" name="stufe" value="yes"> <span data-i18n="stateYes"></span></label>
+<label class="radio"><input type="radio" name="stufe" value="limited"> <span data-i18n="stateLimited"></span></label>
+<label class="radio"><input type="radio" name="stufe" value="no"> <span data-i18n="stateNo"></span></label>
+</fieldset>
+<label data-name-label hidden for="meldung-name" data-i18n="meldeName"></label>
+<input id="meldung-name" data-name type="text" maxlength="80" hidden autocomplete="off">
+<p data-status role="status" aria-live="polite" class="small"></p>
+<div class="row"><button type="submit" class="primary" data-submit data-i18n="meldeSenden"></button><button type="button" data-abbrechen data-i18n="meldeAbbrechen"></button></div>
+</form></dialog>
+</aside>
+</main>
+<noscript><p class="noscript">Für die interaktive Karte ist JavaScript erforderlich.</p></noscript>
+<footer class="appfoot"><span id="footer-version"></span> · <span data-i18n="footerNote"></span></footer></body></html>

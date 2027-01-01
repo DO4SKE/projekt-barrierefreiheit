@@ -73,6 +73,17 @@ Dieser alternative Store-Installationsweg ist dokumentiert, aber auf der bestehe
 
 Die lokale Testinstallation wurde mit den Sicherheitskorrekturen erfolgreich neu gebaut und nachgetestet. Dockerfile aktualisiert die Pakete innerhalb von Alpine 3.24 und entfernt ungenutztes tempio; server.mjs fängt ungültige Anfrageziele ab. Die endgültigen technischen Klartextfehler verwenden keine Umlaute, damit sie auch bei entfernten charset-Angaben korrekt erscheinen. Keine zusätzlichen Ports erforderlich. Ablauf und verbleibende Grenzen stehen im TESTBERICHT.md; Wiederaufnahmepunkt in DEVELOPMENT_STATUS.md.
 
+## App-Optionen ab 0.3.1
+
+In der Konfiguration der App (Reiter Konfiguration) gibt es zwei optionale Einträge:
+
+- `melde_url`: Adresse des Meldedienstes, mit `http://` oder `https://`. Ohne Eintrag lässt sich der Meldedialog nur ansehen.
+- `overpass_url`: eigener Overpass-Server, zum Beispiel `http://overpass.example.org:8080`. Der Pfad `/api/interpreter` wird ergänzt, wenn er fehlt. Ohne Eintrag fragt die App nur `overpass-api.de`.
+
+Die Adressen gehören nur in diese Optionen, nie in Dateien des Repositorys. Die Optionen werden beim Start der App gelesen. Erscheinen neue Optionen nach einer Aktualisierung nicht, hilft: App deinstallieren, im App-Store „Nach Updates suchen“, App neu installieren.
+
+> Hinweis ab 0.3.1: Der folgende Abschnitt zum BusyBox-Backport beschreibt den Stand von 0.1.0 bis 0.3.0. Seit 0.3.1 gibt es keinen Ordner `backport` mehr, siehe `docs/BUSYBOX-BACKPORT.md`.
+
 ## BusyBox-Backport innerhalb 0.1.0
 
 Der vollständige Ordner **app** umfasst jetzt auch **backport/** mit vier Dateien. Beim Übertragen keine davon auslassen: Dockerfile allein reicht nicht. Anschließend weiterhin **Neu aufbauen**, nicht nur neu starten. Der Quellbau dauert deutlich länger als der frühere reine Paketabruf und benötigt Internet für offizielle Quellen/Pakete. Zusätzliche Hostports, Laufzeitrechte oder HA-API-Freigaben werden nicht benötigt.
