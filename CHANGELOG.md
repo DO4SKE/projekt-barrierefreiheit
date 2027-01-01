@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.8.2
+
+- Neue Ansicht „Hier fehlen Angaben“ ab Zoomstufe 16, anfangs aus: Übergänge und Bordsteine, Praxen, Toiletten und Aufzüge, denen in OpenStreetMap eine wichtige Angabe fehlt. Haltestellen und Läden lassen sich dazuschalten.
+- „In Karten-App öffnen“ übergibt den Ort am Handy an eine App; dabei steht, welche für den Eintrag passt (Every Door, StreetComplete oder Vespucci). „In OpenStreetMap bearbeiten“ öffnet den Editor der Webseite. „Habe ich ergänzt“ blendet den Eintrag auf diesem Gerät für drei Tage aus.
+- Die Karte ändert weiterhin nichts in OpenStreetMap.
+
 ## 0.8.1
 
 - Nutzermeldungen laufen ab: „Aufzug defekt“ nach 7 Tagen, Baustellen, Sperren und Engstellen nach 4 Wochen. Hohe Bordsteine und Treppen bleiben. Jede Bestätigung startet die Frist neu.

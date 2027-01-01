@@ -3,6 +3,7 @@ import {toiletLabel,toiletAddress,vorlesetext,passtZuFiltern,entfernung,meterTex
 import {mitNutzerangaben,PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
 import {aufzuegeEinmal,aufzugLabel,aufzugStufe,aufzuegeZusammen,fetchBahn,fetchElevators,sprechAufzug} from './aufzuege.mjs';
 import {fetchParking,parkplatzLabel} from './parken.mjs';
+import {LUECKEN_ANFANGS,LUECKEN_ARTEN,LUECKEN_MIN_ZOOM,bearbeitenUrl,passendeApp,ergaenztListe,fetchLuecken,geoLink,lueckeLabel} from './luecken.mjs';
 import {createSucheUi} from './suche.mjs';
 import {antworten,sendeMeldung,createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
 const $=s=>document.querySelector(s);
@@ -87,7 +88,7 @@ try {
  }
  function placeMarkers(){
   const vorher=activeZoneHint;hideZoneHint();
-  for(const m of [...markers,...obstacleMarkers,...wcMarkers,...aufzuege.marken(),...parken.marken()]){
+  for(const m of [...markers,...obstacleMarkers,...wcMarkers,...aufzuege.marken(),...parken.marken(),...luecken.marken()]){
    const p=pointPosition(m.item.lat,m.item.lon,map.center,map.z,mapEl.clientWidth,mapEl.clientHeight);
    m.el.style.left=p.left+'px';m.el.style.top=p.top+'px';
    m.el.hidden=p.left<0||p.top<0||p.left>mapEl.clientWidth||p.top>mapEl.clientHeight;
@@ -387,7 +388,7 @@ try {
  }
  // Ebene mit eigenen Symbolen und Liste (Aufzüge, Behindertenparkplätze), wie die WCs auch mit TalkBack antippbar.
  // laden(box,signal) liefert {items,hinweis,fehler}; erneuern: Abstand in ms, in dem eine offene Ansicht neu lädt.
- function punktEbene({id,speicher,laden,label,sprechen=vorlesetext,zeichne,leer,texte,erneuern=0,beimSchalten=()=>{}}){
+ function punktEbene({id,speicher,laden,label,sprechen=vorlesetext,zeichne,leer,texte,erneuern=0,minZoom=ZONE_MIN_ZOOM,zusatz=()=>{},beimZeigen=()=>{},beimSchalten=()=>{}}){
   const el=s=>$('#'+id+'-'+s), toggle=el('toggle'), status=el('status'), liste=el('list'), nochmal=el('retry');
   let an=false, marken=[], zeilen=[], letzte=null, timer=null, wieder=null, gen=0, ctl=null;
   const schluessel=i=>i.type+'/'+i.id;
@@ -415,6 +416,7 @@ try {
     knopf.onclick=()=>aufKarteZeigen(z.item,sprechen(label(z.item)),marken);
     li.append(knopf);
    }
+   zusatz(li,item);
    li.dataset.key=z.key;inhalt.tabIndex=-1;z.li=li;
    fuellen(z,item,mitte);liste.append(li);zeilen.push(z);
   }
@@ -458,14 +460,14 @@ try {
   function aktualisieren(){
    stoppen();
    if(!an){leeren();status.textContent='';return;}
-   if(!map.enabled||map.z<ZONE_MIN_ZOOM){
+   if(!map.enabled||map.z<minZoom){
     leeren();const grund=map.enabled?texte.zoom:texte.karte;
     status.textContent=grund;ansage(grund);return;
    }
    if(!zeilen.length)status.textContent=texte.laedt;
    timer=setTimeout(holen,700);
   }
-  const sichtbar=()=>{el('block').hidden=!an;$('#legend-'+id).hidden=!an;};
+  const sichtbar=()=>{el('block').hidden=!an;$('#legend-'+id).hidden=!an;beimZeigen(an);};
   nochmal.onclick=aktualisieren;
   if(erneuern)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&an)aktualisieren();});
   return {
@@ -480,10 +482,10 @@ try {
   };
  }
  // Je Ausschnitt nur eine Overpass-Abfrage, auch wenn die Ansicht regelmäßig auffrischt.
- function mitSpeicher(hole){
+ function mitSpeicher(hole,dazu=()=>''){
   const gemerkt=new Map();
   return async(box,signal)=>{
-   const key=boxKey(box);
+   const key=boxKey(box)+dazu();
    if(gemerkt.has(key))return gemerkt.get(key);
    const r=await hole(box,signal,settings.overpassUrl,settings.overpassFallbackUrl);
    if(!r.incomplete){gemerkt.set(key,r);if(gemerkt.size>20)gemerkt.delete(gemerkt.keys().next().value);}
@@ -521,6 +523,47 @@ try {
    if(item?.anzahl>1){const n=document.createElement('span');n.className='mark mark-zahl';n.textContent=String(Math.min(item.anzahl,99));el.append(n);}
   }
  });
+ // „Hier fehlen Angaben“: Lücken in OpenStreetMap, um sie z. B. mit Every Door zu ergänzen.
+ const LUECKEN_ICON=svg('<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>');
+ const lueckenAn=new Set(LUECKEN_ANFANGS), ergaenzt=ergaenztListe(localStorage);
+ const gewaehlteLuecken=()=>LUECKEN_ARTEN.filter(a=>lueckenAn.has(a));
+ const osmLuecken=mitSpeicher((box,signal,url,reserve)=>fetchLuecken(box,signal,url,reserve,gewaehlteLuecken()),()=>'|'+gewaehlteLuecken().join(','));
+ // geo:-Links öffnen nur am Handy oder Tablet eine Karten-App.
+ const mitKartenApp=globalThis.matchMedia?.('(pointer: coarse)').matches??false;
+ const luecken=punktEbene({id:'luecken',speicher:'gaps',leer:t.lueckenLeer,minZoom:LUECKEN_MIN_ZOOM,
+  texte:{fehler:t.lueckenFehler,zoom:t.lueckenZoom,karte:t.lueckenKarte,laedt:t.lueckenLaedt},
+  async laden(box,signal){
+   if(!gewaehlteLuecken().length)return {items:[],hinweis:t.lueckenKeineArt,fuss:'',fehler:false};
+   const r=await osmLuecken(box,signal),items=r.items.filter(i=>!ergaenzt.hat(i)),weg=r.items.length-items.length;
+   $('#luecken-zurueck').hidden=!weg;
+   return {items,hinweis:[r.incomplete?t.lueckenUnvollstaendig:'',r.capped?t.lueckenMehr:''].filter(Boolean).join(' '),fuss:weg?(weg===1?t.lueckenWegEins:t.lueckenWeg.replace('{n}',weg)):'',fehler:r.incomplete};
+  },
+  label:item=>lueckeLabel(item,t),
+  zeichne(el){el.className='punkt punkt-luecke';el.innerHTML=LUECKEN_ICON;},
+  zusatz(li,item){
+   const box=document.createElement('div');box.className='antworten';
+   if(mitKartenApp){
+    const tipp=document.createElement('p');tipp.textContent=t.lueckenGehtMit.replace('{app}',passendeApp(item));li.append(tipp);
+    const a=document.createElement('a');a.className='knopf';a.href=geoLink(item);a.textContent=t.lueckenApp;box.append(a);
+   }
+   const web=document.createElement('a');web.className='knopf';web.href=bearbeitenUrl(item);web.target='_blank';web.rel='noopener';web.textContent=t.lueckenBearbeiten;box.append(web);
+   const b=document.createElement('button');b.type='button';b.textContent=t.lueckenErgaenzt;
+   b.onclick=()=>{
+    ergaenzt.merken(item);ansage(t.lueckenGemerkt);
+    // Weiter beim nächsten Eintrag, damit man die Liste der Reihe nach abarbeiten kann.
+    (li.nextElementSibling??li.previousElementSibling)?.querySelector('[tabindex="-1"]')?.focus();
+    luecken.aktualisieren();
+   };
+   box.append(b);li.append(box);
+  },
+  beimZeigen(an){$('#luecken-arten').hidden=!an;if(!an)$('#luecken-zurueck').hidden=true;}
+ });
+ $('#luecken-zurueck').onclick=()=>{ergaenzt.leeren();$('#luecken-title').focus();luecken.aktualisieren();};
+ try{const g=localStorage.getItem('gapKinds');if(typeof g==='string'){lueckenAn.clear();for(const a of g.split(','))if(LUECKEN_ARTEN.includes(a))lueckenAn.add(a);}}catch{}
+ for(const a of LUECKEN_ARTEN){
+  const feld=$('#luecken-art-'+a);feld.checked=lueckenAn.has(a);
+  feld.onchange=()=>{if(feld.checked)lueckenAn.add(a);else lueckenAn.delete(a);try{localStorage.setItem('gapKinds',gewaehlteLuecken().join(','));}catch{}luecken.aktualisieren();};
+ }
  // Letzter Kartenausschnitt: bleibt nur in diesem Browser und ist abschaltbar.
  let merken=true;
  try{merken=localStorage.getItem('rememberView')!=='off';}catch{}
@@ -530,7 +573,7 @@ try {
  }
  const map=new MapView(mapEl,{tileUrl:settings.tileUrl,onChange:(c,z)=>{
   $('#position').textContent=viewText(z);clearTimeout(statusTimer);if(!tileError)statusTimer=setTimeout(()=>{$('#status').textContent=viewText(z);},600);
-  merkeAusschnitt();placeMarkers();updateZones();updateObstacles();updateToilets();aufzuege.aktualisieren();parken.aktualisieren();
+  merkeAusschnitt();placeMarkers();updateZones();updateObstacles();updateToilets();aufzuege.aktualisieren();parken.aktualisieren();luecken.aktualisieren();
   if(meldeStandort)meldeStandort.hidden=!(map.enabled&&map.z>=MELDE_MIN_ZOOM);
   mapEl.classList?.toggle('mitte',map.enabled&&map.z>=MELDE_MIN_ZOOM);
  },onError:()=>{clearTimeout(statusTimer);if(!tileError){tileError=true;$('#tile-error').textContent=t.error;}}});
@@ -622,7 +665,7 @@ try {
  kinds.hidden=!obstaclesOn;
  obstacleToggle.checked=obstaclesOn;obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;
  obstacleToggle.onchange=()=>{obstaclesOn=obstacleToggle.checked;kinds.hidden=!obstaclesOn;bewertungBox.hidden=!obstaclesOn;try{localStorage.setItem('obstacles',obstaclesOn?'on':'off');}catch{}obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;updateObstacles();aufzuege.neuZeichnen();};
- aufzuege.start();parken.start();$('#quelle-bahn').hidden=!settings.aufzuege;
+ aufzuege.start();parken.start();luecken.start();$('#quelle-bahn').hidden=!settings.aufzuege;
  theme.onchange=apply;apply();
  const merkenFeld=$('#merken');merkenFeld.checked=merken;
  merkenFeld.onchange=()=>{merken=merkenFeld.checked;try{localStorage.setItem('rememberView',merken?'on':'off');if(!merken)localStorage.removeItem('view');}catch{}merkeAusschnitt();};

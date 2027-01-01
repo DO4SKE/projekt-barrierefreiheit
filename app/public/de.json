@@ -445,5 +445,50 @@
   "nochDa": "Ist noch da",
   "istWeg": "Ist weg",
   "nochDefekt": "Immer noch defekt",
-  "laeuftWieder": "Läuft wieder"
+  "laeuftWieder": "Läuft wieder",
+  "lueckenToggle": "Hier fehlen Angaben (zum Ergänzen in OpenStreetMap)",
+  "lueckenArten": "Welche Lücken anzeigen?",
+  "lueckenArt_uebergang": "Übergänge und Bordsteine",
+  "lueckenArt_gesundheit": "Praxen, Apotheken, Krankenhäuser",
+  "lueckenArt_toilette": "Toiletten",
+  "lueckenArt_aufzug": "Aufzüge",
+  "lueckenArt_haltestelle": "Haltestellen",
+  "lueckenArt_laden": "Läden, Lokale, Banken, Ämter",
+  "lueckenTitel": "Hier fehlen Angaben",
+  "lueckenHinweis": "Die Karte ändert nichts in OpenStreetMap. Ergänzen können Sie die Angaben am Handy mit Every Door (Praxen, Läden, Toiletten), StreetComplete (Übergänge, Haltestellen) oder Vespucci (alles, auch Aufzüge), sonst auf der Webseite von OpenStreetMap. Dafür brauchen Sie dort ein Konto. Was noch gar nicht eingetragen ist, erscheint hier nicht.",
+  "lueckenLegende": "Raute mit Stift: Hier fehlt eine Angabe in OpenStreetMap",
+  "lueckenLaedt": "Fehlende Angaben werden gesucht.",
+  "lueckenKarte": "Fehlende Angaben erscheinen, sobald die Karte geladen ist.",
+  "lueckenZoom": "Fehlende Angaben werden ab Zoomstufe 16 angezeigt. Bitte näher heranzoomen.",
+  "lueckenLeer": "Im Ausschnitt wurde bei den gewählten Arten keine Lücke gefunden.",
+  "lueckenFehler": "Fehlende Angaben konnten nicht geladen werden.",
+  "lueckenKeineArt": "Keine Art ausgewählt. Haken Sie oben über der Karte mindestens eine Art an.",
+  "lueckenMehr": "Nicht alle Lücken werden gezeigt. Näher heranzoomen zeigt mehr.",
+  "lueckenUnvollstaendig": "Die Liste ist möglicherweise unvollständig, weil der Dienst überlastet ist.",
+  "lueckenApp": "In Karten-App öffnen",
+  "lueckenErgaenzt": "Habe ich ergänzt",
+  "lueckenGemerkt": "Für drei Tage ausgeblendet.",
+  "lueckenZurueck": "Ausgeblendete wieder zeigen",
+  "lueckenWegEins": "Ein Eintrag ist ausgeblendet, weil Sie ihn ergänzt haben.",
+  "lueckenWeg": "{n} Einträge sind ausgeblendet, weil Sie sie ergänzt haben.",
+  "luecke": {
+    "esFehlt": "Es fehlt:",
+    "fehlt": {
+      "bordstein": "Bordstein",
+      "bordsteinArt": "Art des Bordsteins",
+      "leitstreifen": "Leitstreifen",
+      "ton": "Tonsignal",
+      "rollstuhl": "Rollstuhl-Angabe",
+      "tuerbreite": "Türbreite"
+    },
+    "art": {
+      "gesundheit": "Praxis",
+      "toilette": "Toilette",
+      "aufzug": "Aufzug",
+      "haltestelle": "Haltestelle",
+      "laden": "Laden oder Einrichtung"
+    }
+  },
+  "lueckenGehtMit": "Geht mit {app}.",
+  "lueckenBearbeiten": "In OpenStreetMap bearbeiten"
 }

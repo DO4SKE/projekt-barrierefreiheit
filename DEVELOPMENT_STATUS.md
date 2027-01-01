@@ -1,3 +1,5 @@
+Stand: 01.01.2027, Version 0.8.2 lokal (Hier fehlen Angaben; nur Karte). Offen: Abnahme, TalkBack, Übergabe an Every Door, GitHub-Prüfung (Schwachstellenscan).
+
 Stand: 01.01.2027, Version 0.8.1 lokal (Meldungen laufen ab; Karte und Meldedienst). Offen: Abnahme, TalkBack, PostgreSQL-Test, GitHub-Prüfung (Schwachstellenscan).
 
 Stand: 01.01.2027, Version 0.8.0 lokal (Aufzüge mit Zustand der Bahn, Behindertenparkplätze). Mit nachgestellten Antworten geprüft. Abruf mit echtem Bahn-Zugang und TalkBack vom Benutzer bestätigt. Offen: GitHub-Prüfung (Schwachstellenscan).
