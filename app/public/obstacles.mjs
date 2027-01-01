@@ -66,6 +66,7 @@ export function bewerte(item,profil,grenzen=BORD_STANDARD){
  if(!PROFILE.includes(profil))return null;
  // Freigegebene Nutzerangaben gehen den OSM-Angaben vor.
  if(item.gemeldet==='weg')return urteil('unknown','nutzerWeg');
+ if(item.db?.zustand==='INACTIVE'&&profil!=='vision')return urteil('no','aufzugAus');
  if(item.gemeldet==='defekt'||item.meldeTyp==='elevator_broken')return profil==='vision'?urteil('unknown','keineRegel'):urteil('no','aufzugDefekt');
  if(item.meldeTyp==='barrier')return urteil('warn','nutzerSperre');
  if(profil==='vision')return bewerteSehen(tags,art,kerb);

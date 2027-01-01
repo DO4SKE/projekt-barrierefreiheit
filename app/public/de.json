@@ -1,6 +1,6 @@
 {
   "skip": "Zur Kartenbedienung springen",
-  "intro": "Eine Karte für alle. Angaben zur Barrierefreiheit gibt es hier noch nicht. Was fehlt, gilt als unbekannt.",
+  "intro": "Eine Karte für alle. Sie zeigt Angaben zur Barrierefreiheit aus OpenStreetMap und von Nutzern. Was fehlt, gilt als unbekannt.",
   "mapTitle": "Karte",
   "privacy": "Beim Laden holt der Browser Kartenbilder von OpenStreetMap. Dabei sieht OpenStreetMap Ihre IP-Adresse und den gezeigten Ausschnitt. Ab Zoomstufe 14 fragt die Seite außerdem Orte bei einem Overpass-Dienst ab. Das ist der Server, den der Betreiber dieser App eingetragen hat, falls es einen gibt, sonst der Dienst overpass-api.de. Antwortet der eingetragene Server nicht, fragt die Seite ersatzweise overpass-api.de ab. Der jeweilige Dienst sieht den gezeigten Ausschnitt. Ohne Laden wird nichts abgefragt.",
   "zonesTitle": "Orte im Ausschnitt",
@@ -262,7 +262,8 @@
     "orientierung": "Orientierungshilfe vorhanden",
     "nutzerWeg": "laut Nutzerangabe nicht mehr da",
     "aufzugDefekt": "Aufzug defekt",
-    "nutzerSperre": "gemeldete Sperre oder Engstelle"
+    "nutzerSperre": "gemeldete Sperre oder Engstelle",
+    "aufzugAus": "Aufzug außer Betrieb"
   },
   "zonesMore": "Nicht alle Orte werden gezeigt. Näher heranzoomen zeigt mehr.",
   "wcAdresse": "Adresse anzeigen",
@@ -339,5 +340,98 @@
   "sucheLaeuft": "Suche läuft …",
   "sucheTreffer": "Treffer",
   "sucheNichts": "Nichts gefunden.",
-  "sucheFehler": "Die Suche ist gerade nicht erreichbar."
+  "sucheFehler": "Die Suche ist gerade nicht erreichbar.",
+  "quelleBahn": "Aufzugszustand: DB InfraGO AG, CC BY 4.0, übersetzt und aufbereitet",
+  "aufzugToggle": "Aufzüge anzeigen",
+  "aufzugTitel": "Aufzüge im Ausschnitt",
+  "aufzugLegende": "Aufzug: Zeichen ✓ in Betrieb, ✕ außer Betrieb oder defekt gemeldet, ! Angaben widersprechen sich, ? Zustand unbekannt",
+  "aufzugLaedt": "Aufzüge werden geladen.",
+  "aufzugKarte": "Aufzüge erscheinen, sobald die Karte geladen ist.",
+  "aufzugZoom": "Aufzüge werden ab Zoomstufe 14 angezeigt. Bitte näher heranzoomen.",
+  "aufzugLeer": "Im Ausschnitt ist kein Aufzug eingetragen. Das heißt nicht, dass es keinen gibt.",
+  "aufzugFehler": "Aufzüge konnten nicht geladen werden.",
+  "aufzugMehr": "Nicht alle Aufzüge werden gezeigt. Näher heranzoomen zeigt mehr.",
+  "aufzugUnvollstaendig": "Die Aufzüge aus OpenStreetMap fehlen gerade ganz oder teilweise.",
+  "aufzugBahnFehler": "Die Deutsche Bahn liefert gerade keinen Zustand. Er gilt deshalb als unbekannt.",
+  "aufzugZugang": "Die Deutsche Bahn hat die Zugangsdaten dieser App abgelehnt. Der Zustand gilt deshalb als unbekannt.",
+  "aufzugNurBahn": "Den aktuellen Zustand gibt es nur für Aufzüge an Bahnhöfen der Deutschen Bahn.",
+  "aufzugOhneBahn": "In dieser App ist kein Zugang zur Deutschen Bahn eingetragen. Der Zustand aller Aufzüge ist deshalb unbekannt.",
+  "aufzug": {
+    "name": "Aufzug",
+    "ACTIVE": "In Betrieb",
+    "INACTIVE": "Außer Betrieb",
+    "UNKNOWN": "Zustand unbekannt",
+    "stand": "Stand {z} Uhr",
+    "ebenen": "Ebenen {v}",
+    "ohneLage": "Genaue Lage nicht angegeben",
+    "gruende": {
+      "under construction": "Bauarbeiten",
+      "under maintenance": "Wartung",
+      "under repair": "Reparatur",
+      "monitoring disrupted": "Überwachung gestört",
+      "monitoring not available": "Überwachung nicht verfügbar"
+    },
+    "nutzerDefekt": "Laut Nutzerangabe defekt",
+    "nutzerWeg": "Laut Nutzerangabe nicht mehr da",
+    "nutzerDa": "Von Nutzern bestätigt",
+    "tuer": "Türbreite {v}",
+    "breite": "Breite {v}",
+    "rollstuhl": {
+      "yes": "Rollstuhlgeeignet",
+      "designated": "Rollstuhlgeeignet",
+      "limited": "Eingeschränkt rollstuhlgeeignet",
+      "no": "Nicht rollstuhlgeeignet"
+    },
+    "betreiber": "Betreiber {b}"
+  },
+  "parkenKurz": "P",
+  "parkenToggle": "Behindertenparkplätze anzeigen",
+  "parkenTitel": "Behindertenparkplätze im Ausschnitt",
+  "parkenLegende": "Behindertenparkplatz, die Zahl nennt mehrere Plätze",
+  "parkenLaedt": "Behindertenparkplätze werden geladen.",
+  "parkenKarte": "Behindertenparkplätze erscheinen, sobald die Karte geladen ist.",
+  "parkenZoom": "Behindertenparkplätze werden ab Zoomstufe 14 angezeigt. Bitte näher heranzoomen.",
+  "parkenLeer": "Im Ausschnitt ist kein Behindertenparkplatz eingetragen. Das heißt nicht, dass es keinen gibt.",
+  "parkenFehler": "Behindertenparkplätze konnten nicht geladen werden.",
+  "parkenMehr": "Nicht alle Behindertenparkplätze werden gezeigt. Näher heranzoomen zeigt mehr.",
+  "parkenUnvollstaendig": "Die Angaben zu Behindertenparkplätzen sind möglicherweise unvollständig.",
+  "parkplatz": {
+    "eins": "Behindertenparkplatz",
+    "viele": "{n} Behindertenparkplätze",
+    "ohneAnzahl": "Behindertenparkplätze, Anzahl unbekannt",
+    "anlage": "Parkplatz",
+    "mitEins": "mit einem Behindertenparkplatz",
+    "mit": "mit {n} Behindertenparkplätzen",
+    "mitUnbekannt": "mit Behindertenparkplätzen, Anzahl unbekannt",
+    "lage": {
+      "underground": "Tiefgarage",
+      "multi-storey": "Parkhaus",
+      "street_side": "Am Straßenrand",
+      "lane": "Am Straßenrand",
+      "on_kerb": "Auf dem Gehweg",
+      "half_on_kerb": "Halb auf dem Gehweg"
+    },
+    "privat": "Nicht öffentlich",
+    "kunden": "Nur für Kunden",
+    "gebuehr": "Gebührenpflichtig",
+    "gebuehrAllgemein": "Parkplatz allgemein gebührenpflichtig",
+    "frei": "Kostenlos",
+    "hoechstdauer": "Höchstparkdauer {d}",
+    "ohneHoechstdauer": "Ohne Höchstparkdauer",
+    "einheit": {
+      "h": [
+        "Stunde",
+        "Stunden"
+      ],
+      "m": [
+        "Minute",
+        "Minuten"
+      ],
+      "d": [
+        "Tag",
+        "Tage"
+      ]
+    },
+    "hoehe": "Einfahrtshöhe {v}"
+  }
 }

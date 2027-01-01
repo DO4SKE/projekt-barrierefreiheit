@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.8.0
+
+- Neue Ebene „Aufzüge“ ab Zoomstufe 14, anfangs aus: Aufzüge aus OpenStreetMap, an Bahnhöfen der DB InfraGO mit aktuellem Zustand, Störungsgrund und Uhrzeit. Dafür neue Optionen `fasta_client_id` und `fasta_api_key`. Der Zugang bleibt auf dem Server; abgefragt wird höchstens alle fünf Minuten und nur, wenn jemand Aufzüge ansieht.
+- Bei Aussetzern der Bahn-Schnittstelle gilt der letzte Zustand mit Uhrzeit bis zu 15 Minuten, danach „Zustand unbekannt“.
+- Ist die Ebene „Aufzüge“ an, erscheinen Aufzüge nicht zusätzlich bei den Hindernissen und Orten.
+- Aufzüge, die in OpenStreetMap als Punkt und zugleich als Raum eingetragen sind, erscheinen nur einmal, auch bei Hindernissen und Orten.
+- Neue Ebene „Behindertenparkplätze“ ab Zoomstufe 14, anfangs aus, mit Anzahl, Lage, Gebühr, Höchstparkdauer und Beschreibung. Benachbarte Einzelplätze mit gleichen Angaben sind zusammengefasst.
+- Symbole beider Ebenen lassen sich mit TalkBack antippen; die Listen sind nach Entfernung sortiert und haben „Auf der Karte zeigen“. „Gleis 3/4“ und „Hbf“ werden natürlich vorgelesen.
+- Einleitungssatz und Dokumentation an den heutigen Stand angepasst.
+
 ## 0.7.9
 
 - Neuer Knopf „An der Kartenmitte melden“ öffnet den Meldedialog auch ohne Doppelklick, etwa mit TalkBack.

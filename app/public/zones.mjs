@@ -15,7 +15,7 @@ export function buildQuery({south,west,north,east}){
  return `[out:json][timeout:20];nwr["wheelchair"]["route"!~"^(${OEPNV})$"](${box});out body center ${ZONE_LIMIT};`;
 }
 
-const clean=v=>String(v??'').trim();
+export const clean=v=>String(v??'').trim();
 // Arten (amenity), bei denen die Nummer aus ref zur Beschriftung gehört, weil sie am Objekt steht.
 const REF_ANZEIGEN=new Set(['parcel_locker']);
 
@@ -184,8 +184,7 @@ export function sprechZeiten(text){
 }
 export function vorlesetext(text){return sprechZeiten(ohnePlz(text));}
 // Am Bildschirm der volle Text, für den Screenreader die gesprochene Fassung.
-export function zeigeAnschrift(el,text){
- const kurz=vorlesetext(text);
+export function zeigeAnschrift(el,text,kurz=vorlesetext(text)){
  if(kurz===text){el.textContent=text;return;}
  const sicht=document.createElement('span'),sprech=document.createElement('span');
  sicht.setAttribute('aria-hidden','true');sicht.textContent=text;

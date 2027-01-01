@@ -6,7 +6,7 @@ import {runInNewContext} from 'node:vm';
 const read=p=>readFile(new URL('../app/public/'+p,import.meta.url),'utf8');
 async function setup(options={}){
  const [html,mapSource,appSource,translations,settings]=await Promise.all([
-  read('index.html'),Promise.all([read('map.mjs'),read('zones.mjs'),read('obstacles.mjs'),read('meldung.mjs')]).then(parts=>parts.map(p=>p.replace(/^import .*$/gm,'')).join('\n')),read('app.mjs'),read('de.json').then(JSON.parse),read('settings.json').then(JSON.parse)
+  read('index.html'),Promise.all([read('map.mjs'),read('zones.mjs'),read('obstacles.mjs'),read('meldung.mjs'),read('aufzuege.mjs'),read('parken.mjs')]).then(parts=>parts.map(p=>p.replace(/^import .*$/gm,'')).join('\n')),read('app.mjs'),read('de.json').then(JSON.parse),read('settings.json').then(JSON.parse)
  ]);
  const requests=[],timers=new Map(),resizes=[];let timerId=0;
  class Element{

@@ -1,6 +1,8 @@
 import {MapView,pointPosition,viewBBox,zoomLevel} from './map.mjs';
 import {toiletLabel,toiletAddress,vorlesetext,passtZuFiltern,entfernung,meterText,ohnePlz,zeigeAnschrift,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
 import {mitNutzerangaben,PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
+import {aufzuegeEinmal,aufzugLabel,aufzugStufe,aufzuegeZusammen,fetchBahn,fetchElevators,sprechAufzug} from './aufzuege.mjs';
+import {fetchParking,parkplatzLabel} from './parken.mjs';
 import {createSucheUi} from './suche.mjs';
 import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
 const $=s=>document.querySelector(s);
@@ -58,7 +60,7 @@ try {
  let tipp=null;
  mapEl.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'){tipp=null;return;}
-  tipp={x:e.clientX,y:e.clientY,id:e.pointerId,ziel:hinweise.get(e.target.closest('.zone,.wc,.obstacle')??e.target.parentElement)};
+  tipp={x:e.clientX,y:e.clientY,id:e.pointerId,ziel:hinweise.get(e.target.closest('.zone,.wc,.obstacle,.punkt')??e.target.parentElement)};
  });
  mapEl.addEventListener('pointermove',e=>{if(tipp?.id===e.pointerId&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)>10){tipp=null;schliesseHint();}});
  mapEl.addEventListener('pointercancel',()=>{tipp=null;});
@@ -85,7 +87,7 @@ try {
  }
  function placeMarkers(){
   const vorher=activeZoneHint;hideZoneHint();
-  for(const m of [...markers,...obstacleMarkers,...wcMarkers]){
+  for(const m of [...markers,...obstacleMarkers,...wcMarkers,...aufzuege.marken(),...parken.marken()]){
    const p=pointPosition(m.item.lat,m.item.lon,map.center,map.z,mapEl.clientWidth,mapEl.clientHeight);
    m.el.style.left=p.left+'px';m.el.style.top=p.top+'px';
    m.el.hidden=p.left<0||p.top<0||p.left>mapEl.clientWidth||p.top>mapEl.clientHeight;
@@ -124,6 +126,8 @@ try {
   for(const m of markers)m.el.remove();hintAufraeumen();
   markers=[];zoneList.replaceChildren();
   if(wcOn)items=items.filter(i=>i.kind!=='toilets'||i.nutzer);
+  items=aufzuegeEinmal(items,i=>i.kind==='highway=elevator'&&!i.nutzer);
+  if(aufzuege.an())items=items.filter(i=>i.kind!=='highway=elevator'||i.nutzer);
   for(const item of items){
    const el=document.createElement('span');
    el.className='zone zone-'+item.stateKey;el.setAttribute('aria-hidden','true');el.textContent=SYMBOLS[item.stateKey];
@@ -218,6 +222,9 @@ try {
  }
  function showObstacles({items,capped,incomplete}){
   letzteHindernisse={items,capped,incomplete};
+  // Die eigene Ebene zeigt Aufzüge mit Zustand; doppelt sollen sie nicht erscheinen.
+  items=aufzuegeEinmal(items);
+  if(aufzuege.an())items=items.filter(i=>i.art!=='elevator');
   for(const m of obstacleMarkers)m.el.remove();hintAufraeumen();
   obstacleMarkers=[];obstacleList.replaceChildren();
   for(const item of items){
@@ -309,7 +316,7 @@ try {
    li.append(chip,' ',text,' ',link);
    const zeigen=document.createElement('button');
    zeigen.type='button';zeigen.className='wc-zeigen';zeigen.textContent=t.wcZeigen;
-   zeigen.onclick=()=>aufKarteZeigen(item,label);
+   zeigen.onclick=()=>aufKarteZeigen(item,vorlesetext(label),wcMarkers);
    li.append(zeigen);adresseAn(li,item);$('#wc-list').append(li);
   }
   placeMarkers();
@@ -318,12 +325,12 @@ try {
   $('#wc-retry').hidden=!incomplete;
  }
  // Karte auf das WC zentrieren und seine Beschreibung öffnen; sie bleibt auch nach dem Nachladen offen.
- function aufKarteZeigen(item,label){
+ function aufKarteZeigen(item,gesprochen,marken){
   if(!map.enabled)return;
   map.center={lat:item.lat,lon:item.lon};map.z=Math.max(map.z,17);map.render();
-  const m=wcMarkers.find(x=>x.item.type===item.type&&x.item.id===item.id);
+  const m=marken.find(x=>x.item.type===item.type&&x.item.id===item.id);
   if(m)showZoneHint(m.el,m.el.querySelector('.zone-tooltip'));
-  mapEl.scrollIntoView({block:'center'});mapEl.focus({preventScroll:true});ansage(vorlesetext(label));
+  mapEl.scrollIntoView({block:'center'});mapEl.focus({preventScroll:true});ansage(gesprochen);
  }
  async function loadToilets(){
   const gen=wcGen, status=$('#wc-status');
@@ -344,6 +351,138 @@ try {
   status.textContent=t.wcLoading;
   wcTimer=setTimeout(loadToilets,700);
  }
+ // Ebene mit eigenen Symbolen und Liste (Aufzüge, Behindertenparkplätze), wie die WCs auch mit TalkBack antippbar.
+ // laden(box,signal) liefert {items,hinweis,fehler}; erneuern: Abstand in ms, in dem eine offene Ansicht neu lädt.
+ function punktEbene({id,speicher,laden,label,sprechen=vorlesetext,zeichne,leer,texte,erneuern=0,beimSchalten=()=>{}}){
+  const el=s=>$('#'+id+'-'+s), toggle=el('toggle'), status=el('status'), liste=el('list'), nochmal=el('retry');
+  let an=false, marken=[], zeilen=[], letzte=null, timer=null, wieder=null, gen=0, ctl=null;
+  const schluessel=i=>i.type+'/'+i.id;
+  function leeren(){
+   for(const m of marken)m.el.remove();hintAufraeumen();
+   marken=[];zeilen=[];letzte=null;liste.replaceChildren();nochmal.hidden=true;
+  }
+  function stoppen(){gen++;clearTimeout(timer);clearTimeout(wieder);ctl?.abort();}
+  const text=(item,mitte,l)=>(item.lat===null?'':t.wcEntfernung.replace('{m}',meterText(entfernung(mitte,item)))+'. ')+l;
+  function zeile(item,mitte){
+   const li=document.createElement('li'),chip=document.createElement('span'),inhalt=document.createElement('span');
+   chip.setAttribute('aria-hidden','true');li.append(chip);li.append(inhalt);
+   if(['node','way','relation'].includes(item.type)){
+    const link=document.createElement('a');link.href=osmUrl(item);link.target='_blank';link.rel='noopener';link.textContent=t.zoneOpen;
+    li.append(' ');li.append(link);
+   }
+   const z={key:schluessel(item),item,inhalt,chip,marke:null};
+   if(item.lat!==null){
+    const m=document.createElement('span');m.setAttribute('role','img');
+    z.marke={el:m,item};
+    zeichne(m,item);attachZoneHint(m,'',id+':'+z.key);z.tip=hinweise.get(m).tip;m.style.pointerEvents='auto';
+    mapEl.append(m);marken.push(z.marke);
+    const knopf=document.createElement('button');
+    knopf.type='button';knopf.className='wc-zeigen';knopf.textContent=t.wcZeigen;
+    knopf.onclick=()=>aufKarteZeigen(z.item,sprechen(label(z.item)),marken);
+    li.append(knopf);
+   }
+   fuellen(z,item,mitte);liste.append(li);zeilen.push(z);
+  }
+  // Nur Texte und Zeichen austauschen: so verliert TalkBack beim Auffrischen nicht die Stelle in der Liste.
+  function fuellen(z,item,mitte){
+   const l=label(item);z.item=item;
+   zeichne(z.chip,item);z.chip.className+=' punkt-chip';
+   const voll=text(item,mitte,l);zeigeAnschrift(z.inhalt,voll,sprechen(voll));
+   if(!z.marke)return;
+   z.marke.item=item;
+   const offenKlasse=z.marke.el.classList?.contains('zone-hint-open');
+   zeichne(z.marke.el,item);z.tip.textContent=l;z.marke.el.append(z.tip);
+   if(offenKlasse)z.marke.el.classList.add('zone-hint-open');
+   z.marke.el.setAttribute('aria-label',sprechen(l));
+  }
+  function zeigen(ergebnis){
+   const mitte=map.center;
+   const weit=i=>i.lat===null?Infinity:entfernung(mitte,i);
+   const items=[...ergebnis.items].sort((a,b)=>weit(a)-weit(b)||0);
+   if(items.length===zeilen.length&&items.length&&items.every((i,n)=>zeilen[n].key===schluessel(i)&&(i.lat===null)===(zeilen[n].item.lat===null)))items.forEach((i,n)=>fuellen(zeilen[n],i,mitte));
+   else{leeren();for(const i of items)zeile(i,mitte);}
+   letzte=ergebnis;placeMarkers();
+   status.textContent=[ergebnis.hinweis,items.length?'':leer,ergebnis.fuss].filter(Boolean).join(' ');if(ergebnis.hinweis)ansage(ergebnis.hinweis);
+   nochmal.hidden=!ergebnis.fehler;
+  }
+  async function holen(){
+   const g=gen;ctl=new AbortController();const c=ctl,ende=setTimeout(()=>c.abort(),45000);
+   try{
+    const ergebnis=await laden(viewBBox(map.center,map.z,mapEl.clientWidth,mapEl.clientHeight),c.signal);
+    if(g===gen)zeigen(ergebnis);
+   }catch{
+    if(g===gen){leeren();status.textContent=texte.fehler;ansage(texte.fehler);nochmal.hidden=false;}
+   }finally{
+    clearTimeout(ende);
+    if(erneuern&&g===gen)wieder=setTimeout(()=>{if(g===gen&&!document.hidden)holen();},erneuern);
+   }
+  }
+  function aktualisieren(){
+   stoppen();
+   if(!an){leeren();status.textContent='';return;}
+   if(!map.enabled||map.z<ZONE_MIN_ZOOM){
+    leeren();const grund=map.enabled?texte.zoom:texte.karte;
+    status.textContent=grund;ansage(grund);return;
+   }
+   if(!zeilen.length)status.textContent=texte.laedt;
+   timer=setTimeout(holen,700);
+  }
+  const sichtbar=()=>{el('block').hidden=!an;$('#legend-'+id).hidden=!an;};
+  nochmal.onclick=aktualisieren;
+  if(erneuern)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&an)aktualisieren();});
+  return {
+   an:()=>an, marken:()=>marken, aktualisieren,
+   neuZeichnen(){if(letzte)zeigen(letzte);},
+   start(){
+    try{an=localStorage.getItem(speicher)==='on';}catch{}
+    toggle.checked=an;sichtbar();
+    zeichne($('#legend-'+id+'-symbol'),null);$('#legend-'+id+'-symbol').className+=' punkt-chip';
+    toggle.onchange=()=>{an=toggle.checked;try{localStorage.setItem(speicher,an?'on':'off');}catch{}sichtbar();aktualisieren();beimSchalten();};
+   }
+  };
+ }
+ // Je Ausschnitt nur eine Overpass-Abfrage, auch wenn die Ansicht regelmäßig auffrischt.
+ function mitSpeicher(hole){
+  const gemerkt=new Map();
+  return async(box,signal)=>{
+   const key=boxKey(box);
+   if(gemerkt.has(key))return gemerkt.get(key);
+   const r=await hole(box,signal,settings.overpassUrl,settings.overpassFallbackUrl);
+   if(!r.incomplete){gemerkt.set(key,r);if(gemerkt.size>20)gemerkt.delete(gemerkt.keys().next().value);}
+   return r;
+  };
+ }
+ const zeichen=stufe=>{const b=document.createElement('span');b.className='mark mark-'+stufe;b.textContent=ZEICHEN[stufe];return b;};
+ const osmAufzuege=mitSpeicher(fetchElevators), osmParken=mitSpeicher(fetchParking);
+ let bahnStand='';
+ const aufzuege=punktEbene({id:'aufzug',speicher:'elevators',leer:t.aufzugLeer,erneuern:settings.aufzuege?5*60000:0,sprechen:sprechAufzug,
+  texte:{fehler:t.aufzugFehler,zoom:t.aufzugZoom,karte:t.aufzugKarte,laedt:t.aufzugLaedt},
+  async laden(box,signal){
+   const [osm,bahn,meldungen]=await Promise.all([osmAufzuege(box,signal).catch(()=>null),settings.aufzuege?fetchBahn(box,signal):null,fetchNutzerHindernisse(box)]);
+   if(signal.aborted||!osm&&!bahn?.aufzuege.length)throw Error();
+   bahnStand=bahn?.stand?new Date(bahn.stand).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
+   const hinweis=[bahn?.fehler==='zugang'?t.aufzugZugang:bahn?.fehler?t.aufzugBahnFehler:'',!osm||osm.incomplete?t.aufzugUnvollstaendig:'',osm?.capped?t.aufzugMehr:''].filter(Boolean).join(' ');
+   return {items:aufzuegeZusammen(mitNutzerangaben(osm?.items??[],meldungen,['elevator']),bahn?.aufzuege??[]),hinweis,fuss:bahn?t.aufzugNurBahn:t.aufzugOhneBahn,fehler:Boolean(bahn?.fehler)||!osm||osm.incomplete};
+  },
+  label(item){
+   const urteil=obstaclesOn?bewerte(item,profil,grenzen()):null;
+   return aufzugLabel(item,t,bahnStand)+(urteil?'. '+t.bewertungWort+' '+t.bewertung[urteil.stufe]+': '+urteil.gruende.map(g=>t.grund[g]).join(', '):'');
+  },
+  zeichne(el,item){el.className='punkt punkt-aufzug';el.innerHTML=OBSTACLE_ICONS.elevator;if(item)el.append(zeichen(aufzugStufe(item)));},
+  beimSchalten(){updateZones();if(obstaclesOn)updateObstacles();}
+ });
+ const parken=punktEbene({id:'parken',speicher:'parking',leer:t.parkenLeer,
+  texte:{fehler:t.parkenFehler,zoom:t.parkenZoom,karte:t.parkenKarte,laedt:t.parkenLaedt},
+  async laden(box,signal){
+   const r=await osmParken(box,signal);
+   return {items:r.items,hinweis:[r.incomplete?t.parkenUnvollstaendig:'',r.capped?t.parkenMehr:''].filter(Boolean).join(' '),fuss:'',fehler:r.incomplete};
+  },
+  label:item=>parkplatzLabel(item,t),
+  zeichne(el,item){
+   el.className='punkt punkt-parken';el.textContent=t.parkenKurz;
+   if(item?.anzahl>1){const n=document.createElement('span');n.className='mark mark-zahl';n.textContent=String(Math.min(item.anzahl,99));el.append(n);}
+  }
+ });
  // Letzter Kartenausschnitt: bleibt nur in diesem Browser und ist abschaltbar.
  let merken=true;
  try{merken=localStorage.getItem('rememberView')!=='off';}catch{}
@@ -353,7 +492,7 @@ try {
  }
  const map=new MapView(mapEl,{tileUrl:settings.tileUrl,onChange:(c,z)=>{
   $('#position').textContent=viewText(z);clearTimeout(statusTimer);if(!tileError)statusTimer=setTimeout(()=>{$('#status').textContent=viewText(z);},600);
-  merkeAusschnitt();placeMarkers();updateZones();updateObstacles();updateToilets();
+  merkeAusschnitt();placeMarkers();updateZones();updateObstacles();updateToilets();aufzuege.aktualisieren();parken.aktualisieren();
   if(meldeStandort)meldeStandort.hidden=!(map.enabled&&map.z>=MELDE_MIN_ZOOM);
   mapEl.classList?.toggle('mitte',map.enabled&&map.z>=MELDE_MIN_ZOOM);
  },onError:()=>{clearTimeout(statusTimer);if(!tileError){tileError=true;$('#tile-error').textContent=t.error;}}});
@@ -366,7 +505,7 @@ try {
  $('#enable').disabled=false;$('#enable').textContent=t.enable;
  const hint=$('#map-hint');
  const meldeStandort=$('#standort');
- const meldung=createMeldung({settings,t,dialog:$('#meldung'),form:$('#meldung-form'),map,mapEl,storage:localStorage,onErfolg:()=>{zoneCache.clear();if(map.enabled){loadZones();updateObstacles();}}});
+ const meldung=createMeldung({settings,t,dialog:$('#meldung'),form:$('#meldung-form'),map,mapEl,storage:localStorage,onErfolg:()=>{zoneCache.clear();if(map.enabled){loadZones();updateObstacles();aufzuege.aktualisieren();}}});
  {
   // Gemeinsam für Doppelklick und Knopf. Der Knopf ist der Weg für TalkBack und Tastatur.
   const meldenBei=(x,y)=>{
@@ -375,7 +514,7 @@ try {
    if(map.z<MELDE_MIN_ZOOM){zoneStatus.textContent=t.meldeZoom;ansage(t.meldeZoom);return;}
    const hit=naechsterOrt(markers.map(m=>m.item).filter(i=>!i.nutzer),{x,y},map.center,map.z,mapEl.clientWidth,mapEl.clientHeight,pointPosition);
    const pos=pixelZuKoordinate(map.center,map.z,x,y,mapEl.clientWidth,mapEl.clientHeight);
-   const hindernis=naechsterOrt(obstacleMarkers.map(m=>m.item).filter(i=>i.type!=='neu'),{x,y},map.center,map.z,mapEl.clientWidth,mapEl.clientHeight,pointPosition);
+   const hindernis=naechsterOrt([...obstacleMarkers,...aufzuege.marken()].map(m=>m.item).filter(i=>!['neu','db'].includes(i.type)),{x,y},map.center,map.z,mapEl.clientWidth,mapEl.clientHeight,pointPosition);
    meldung.oeffnen(pos.lat,pos.lon,hit,hindernis);
   };
   mapEl.addEventListener('dblclick',e=>{
@@ -423,7 +562,7 @@ try {
  const felder={gruen,rot,steigGruen:$('#limit-slope-green'),steigRot:$('#limit-slope-red'),breiteGruen:$('#limit-width-green'),breiteRot:$('#limit-width-red')};
  if(!PROFILE.includes(profil))profil='';
  const profilZeigen=()=>{wahl.value=profil;grenzBox.hidden=!profil||profil==='vision';for(const [k,feld] of Object.entries(felder))feld.value=String(grenzen()[k]);$('#legend-rating').hidden=!profil;};
- const neuZeichnen=()=>{if(obstacleMarkers.length&&letzteHindernisse)showObstacles(letzteHindernisse);};
+ const neuZeichnen=()=>{if(obstaclesOn&&obstacleList.children.length&&letzteHindernisse)showObstacles(letzteHindernisse);aufzuege.neuZeichnen();};
  wahl.onchange=()=>{profil=PROFILE.includes(wahl.value)?wahl.value:'';try{localStorage.setItem('profile',profil);}catch{}$('#limit-error').hidden=true;profilZeigen();neuZeichnen();};
  const speichern=()=>{
   const g={};
@@ -444,7 +583,8 @@ try {
  }
  kinds.hidden=!obstaclesOn;
  obstacleToggle.checked=obstaclesOn;obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;
- obstacleToggle.onchange=()=>{obstaclesOn=obstacleToggle.checked;kinds.hidden=!obstaclesOn;bewertungBox.hidden=!obstaclesOn;try{localStorage.setItem('obstacles',obstaclesOn?'on':'off');}catch{}obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;updateObstacles();};
+ obstacleToggle.onchange=()=>{obstaclesOn=obstacleToggle.checked;kinds.hidden=!obstaclesOn;bewertungBox.hidden=!obstaclesOn;try{localStorage.setItem('obstacles',obstaclesOn?'on':'off');}catch{}obstacleBlock.hidden=!obstaclesOn;legendObstacle.hidden=!obstaclesOn;updateObstacles();aufzuege.neuZeichnen();};
+ aufzuege.start();parken.start();$('#quelle-bahn').hidden=!settings.aufzuege;
  theme.onchange=apply;apply();
  const merkenFeld=$('#merken');merkenFeld.checked=merken;
  merkenFeld.onchange=()=>{merken=merkenFeld.checked;try{localStorage.setItem('rememberView',merken?'on':'off');if(!merken)localStorage.removeItem('view');}catch{}merkeAusschnitt();};

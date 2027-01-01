@@ -1,5 +1,5 @@
 name: Projekt Barrierefreiheit
-version: "0.7.9"
+version: "0.8.0"
 slug: projekt_barrierefreiheit
 description: Experimentelles, lesendes Kartengrundgerüst für alle Menschen
 arch:
@@ -17,7 +17,11 @@ options:
   melde_url: ""
   overpass_url: ""
   such_url: ""
+  fasta_client_id: ""
+  fasta_api_key: ""
 schema:
   melde_url: "str?"
   overpass_url: "str?"
   such_url: "str?"
+  fasta_client_id: "str?"
+  fasta_api_key: "password?"

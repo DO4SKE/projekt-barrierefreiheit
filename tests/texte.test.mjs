@@ -12,7 +12,7 @@ test('Jeder data-i18n-Schlüssel existiert in de.json und hat Text',async()=>{
 });
 
 test('Jeder Eintrag in de.json wird tatsächlich verwendet',async()=>{
- const sources=(await read('index.html'))+(await read('app.mjs'))+(await read('map.mjs'))+(await read('zones.mjs'))+(await read('obstacles.mjs'))+(await read('meldung.mjs'))+(await read('suche.mjs'));
+ const sources=(await read('index.html'))+(await read('app.mjs'))+(await read('map.mjs'))+(await read('zones.mjs'))+(await read('obstacles.mjs'))+(await read('meldung.mjs'))+(await read('suche.mjs'))+(await read('aufzuege.mjs'))+(await read('parken.mjs'));
  const de=JSON.parse(await read('de.json'));
  for(const key of Object.keys(de))assert.ok(sources.includes(key),'ungenutzt: '+key);
 });
