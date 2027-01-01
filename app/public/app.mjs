@@ -1,5 +1,5 @@
 import {MapView,pointPosition,viewBBox} from './map.mjs';
-import {toiletLabel,toiletAddress,vorlesetext,gebuehrenpflichtig,entfernung,meterText,ohnePlz,zeigeAnschrift,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
+import {toiletLabel,toiletAddress,vorlesetext,passtZuFiltern,entfernung,meterText,ohnePlz,zeigeAnschrift,fetchToilets,ZONE_MIN_ZOOM,fetchZones,osmUrl,stateKey,zoneName} from './zones.mjs';
 import {mitNutzerangaben,PROFILE,BORD_STANDARD,bewerte,OBSTACLE_ARTEN,OBSTACLE_MIN_ZOOM,fetchObstacles,obstacleLabel} from './obstacles.mjs';
 import {createSucheUi} from './suche.mjs';
 import {createMeldung,naechsterOrt,pixelZuKoordinate,MELDE_MIN_ZOOM} from './meldung.mjs';
@@ -24,7 +24,7 @@ try {
  const grenzen=()=>({...BORD_STANDARD,...bordGrenzen[profil]});
  const badge=urteil=>{const b=document.createElement('span');b.className='mark mark-'+urteil.stufe;b.textContent=ZEICHEN[urteil.stufe];return b;};
  const adressen=new Map();
- let wcNurFrei=false;
+ const wcFilter={frei:false,geeignet:false,euro:false};
  let wcMarkers=[], wcLokale=false, wcOn=true, wcTimer=null, wcGen=0, wcCtl=null;
  let obstacleMarkers=[], obstaclesOn=false, obstacleTimer=null, obstacleGen=0, obstacleCtl=null;
  const obstacleCache=new Map();
@@ -291,7 +291,7 @@ try {
  function showToilets({items,capped,incomplete}){
   clearToilets();
   const alle=items.length;
-  if(wcNurFrei)items=items.filter(i=>!gebuehrenpflichtig(i));
+  items=items.filter(i=>passtZuFiltern(i,wcFilter));
   const weg=alle-items.length, mitte=map.center;
   // Das nächste WC zur Kartenmitte steht oben.
   items=[...items].sort((a,b)=>entfernung(mitte,a)-entfernung(mitte,b));
@@ -335,9 +335,10 @@ try {
    if(gen===wcGen){status.textContent=t.wcError;ansage(t.wcError);$('#wc-retry').hidden=false;}
   }finally{clearTimeout(ende);}
  }
+ function filterZeigen(){for(const name of Object.keys(wcFilter))$('#wc-'+name+'-box').hidden=!wcOn;}
  function updateToilets(){
   const status=$('#wc-status');
-  $('#wc-block').hidden=!wcOn;$('#wc-lokale-box').hidden=!wcOn;$('#wc-frei-box').hidden=!wcOn;$('#legend-wc-lokal').hidden=!wcOn||!wcLokale;
+  $('#wc-block').hidden=!wcOn;$('#wc-lokale-box').hidden=!wcOn;filterZeigen();$('#legend-wc-lokal').hidden=!wcOn||!wcLokale;
   if(!wcOn||!map.enabled||map.z<ZONE_MIN_ZOOM){clearToilets();status.textContent='';return;}
   clearTimeout(wcTimer);wcCtl?.abort();wcGen++;
   status.textContent=t.wcLoading;
@@ -389,10 +390,14 @@ try {
  placesToggle.onchange=()=>{placesOn=placesToggle.checked;try{localStorage.setItem('places',placesOn?'on':'off');}catch{}legendPlaces.hidden=!placesOn;updateZones();};
  const wcToggle=$('#wc-toggle');$('#legend-wc-symbol').textContent=t.wcKurz;
  try{wcOn=localStorage.getItem('toilets')!=='off';}catch{}
- const frei=$('#wc-frei');
- try{wcNurFrei=localStorage.getItem('toiletsFree')==='on';}catch{}
- frei.checked=wcNurFrei;$('#wc-frei-box').hidden=!wcOn;
- frei.onchange=()=>{wcNurFrei=frei.checked;try{localStorage.setItem('toiletsFree',wcNurFrei?'on':'off');}catch{}clearToilets();updateToilets();};
+ // Je Filter ein Häkchen; die Wahl bleibt im Browser gespeichert.
+ for(const [name,speicher] of [['frei','toiletsFree'],['geeignet','toiletsSuitable'],['euro','toiletsEurokey']]){
+  const feld=$('#wc-'+name);
+  try{wcFilter[name]=localStorage.getItem(speicher)==='on';}catch{}
+  feld.checked=wcFilter[name];
+  feld.onchange=()=>{wcFilter[name]=feld.checked;try{localStorage.setItem(speicher,feld.checked?'on':'off');}catch{}clearToilets();updateToilets();};
+ }
+ filterZeigen();
  const lokale=$('#wc-lokale');
  try{wcLokale=localStorage.getItem('toiletsInside')==='on';}catch{}
  lokale.checked=wcLokale;$('#wc-lokale-box').hidden=!wcOn;$('#legend-wc-lokal').hidden=!wcOn||!wcLokale;$('#legend-wc-lokal-symbol').textContent=t.wcKurz;

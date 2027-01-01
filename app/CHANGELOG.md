@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.7
+
+- Neue WC-Filter: nur rollstuhlgeeignete WCs und nur WCs mit Euroschlüssel.
+
 ## 0.7.6
 
 - Statt „24/7“ steht bei WCs „rund um die Uhr“, damit es richtig vorgelesen wird.

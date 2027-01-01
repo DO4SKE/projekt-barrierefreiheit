@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createSuche,kurzName} from '../app/suche.mjs';
-import {toiletAddress,ohnePlz,gebuehrenpflichtig,entfernung,meterText,toiletLabel,sprechZeiten} from '../app/public/zones.mjs';
+import {toiletAddress,ohnePlz,gebuehrenpflichtig,entfernung,meterText,toiletLabel,sprechZeiten,passtZuFiltern} from '../app/public/zones.mjs';
 import {createServer} from '../app/server.mjs';
 
 test('Suche: Kennung, Zwischenspeicher, Abstand, Eingabeprüfung',async()=>{
@@ -89,4 +89,15 @@ test('Vorlesen: Uhrzeiten und Wochentage',()=>{
   ['ab 7.15 Uhr','ab 7 Uhr 15'],
   ['Kosten 2.50-3.00 Euro. So 2 Türen','Kosten 2.50-3.00 Euro. So 2 Türen'],
  ])assert.equal(sprechZeiten(roh),gesprochen);
+});
+
+test('WC-Filter lassen sich kombinieren',()=>{
+ const wc=(stufe,tags={})=>({wc:true,stufe,tags});
+ const aus={frei:false,geeignet:false,euro:false};
+ assert.equal(passtZuFiltern(wc('no',{fee:'yes'}),aus),true);
+ assert.equal(passtZuFiltern(wc('warn'),{...aus,geeignet:true}),false);
+ assert.equal(passtZuFiltern(wc('unknown'),{...aus,geeignet:true}),false);
+ assert.equal(passtZuFiltern(wc('ok',{centralkey:'eurokey'}),{frei:true,geeignet:true,euro:true}),true);
+ assert.equal(passtZuFiltern(wc('ok'),{...aus,euro:true}),false);
+ assert.equal(passtZuFiltern(wc('ok',{centralkey:'eurokey',fee:'yes'}),{frei:true,geeignet:true,euro:true}),false);
 });

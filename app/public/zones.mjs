@@ -138,12 +138,17 @@ export function parseToilets(json){
   return {type:e.type,id:e.id,lat,lon,tags,wc,stufe};
  }).filter(Boolean);
 }
+export function hatEuroschluessel(item){return clean(item.tags.centralkey)==='eurokey'||clean(item.tags['toilets:centralkey'])==='eurokey';}
+// Die WC-Filter lassen sich kombinieren. „Geeignet“ heißt nur die grün markierten.
+export function passtZuFiltern(item,{frei,geeignet,euro}){
+ return !(frei&&gebuehrenpflichtig(item))&&!(geeignet&&item.stufe!=='ok')&&!(euro&&!hatEuroschluessel(item));
+}
 export function toiletLabel(item,t){
  const g=item.tags, name=clean(g.name), teile=[];
  teile.push(item.wc?t.wcName+(name?' '+name:''):t.wcIn.replace('{name}',name||clean(g.brand)||clean(g.operator)||t.zoneNoName));
  teile.push(t.wcStufe[item.stufe]);
  if(!item.wc)teile.push(t.wcNurGaeste);
- if(clean(g.centralkey)==='eurokey'||clean(g['toilets:centralkey'])==='eurokey')teile.push(t.wcEurokey);
+ if(hatEuroschluessel(item))teile.push(t.wcEurokey);
  if(g.access==='customers')teile.push(t.wcKunden);
  if(g.access==='private'||g.access==='no')teile.push(t.wcPrivat);
  if(item.wc&&g.fee==='yes')teile.push(t.wcGebuehr);
