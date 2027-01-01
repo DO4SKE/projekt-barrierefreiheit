@@ -33,7 +33,7 @@
 <section class="block" aria-labelledby="controls-title"><h2 id="controls-title" data-i18n="controlsTitle"></h2>
 <div id="controls" tabindex="-1">
 <div class="tool theme"><label for="theme" data-i18n="themeLabel"></label><select id="theme"><option value="auto" data-i18n="themeAuto"></option><option value="light" data-i18n="themeLight"></option><option value="dark" data-i18n="themeDark"></option></select></div>
-<div class="tool zoom"><div class="row"><button id="home" data-i18n="home"></button><button id="standort" type="button" hidden data-i18n="standort"></button></div></div>
+<div class="tool zoom"><div class="row"><button id="home" data-i18n="home"></button><button id="melden-mitte" type="button" data-i18n="meldeMitte"></button><button id="standort" type="button" hidden data-i18n="standort"></button></div></div>
 
 </div>
 <p id="help" class="small" aria-hidden="true" data-i18n="help"></p></section>
@@ -46,22 +46,22 @@
 <form id="meldung-form" novalidate>
 <h2 id="meldung-title" data-i18n="meldeTitle"></h2>
 <p class="small" data-i18n="meldeHinweis"></p>
-<fieldset class="stufen"><legend data-i18n="meldeWas"></legend>
+<fieldset class="stufen" aria-labelledby="melde-gruppe-1"><legend id="melde-gruppe-1" aria-hidden="true" data-i18n="meldeWas"></legend>
 <label class="radio"><input type="radio" name="was" value="ort" checked> <span data-i18n="meldeOrt"></span></label>
 <label class="radio"><input type="radio" name="was" value="hindernis"> <span data-i18n="meldeHindernis"></span></label>
 </fieldset>
-<fieldset class="stufen" data-hindernis-neu hidden><legend data-i18n="meldeHindernisArt"></legend>
+<fieldset class="stufen" data-hindernis-neu hidden aria-labelledby="melde-gruppe-2"><legend id="melde-gruppe-2" aria-hidden="true" data-i18n="meldeHindernisArt"></legend>
 <label class="radio"><input type="radio" name="typ" value="kerb_high"> <span data-i18n="typ_kerb_high"></span></label>
 <label class="radio"><input type="radio" name="typ" value="steps_no_ramp"> <span data-i18n="typ_steps_no_ramp"></span></label>
 <label class="radio"><input type="radio" name="typ" value="barrier"> <span data-i18n="typ_barrier"></span></label>
 <label class="radio"><input type="radio" name="typ" value="elevator_broken"> <span data-i18n="typ_elevator_broken"></span></label>
 </fieldset>
-<fieldset class="stufen" data-hindernis-osm hidden><legend data-hindernis-name></legend>
+<fieldset class="stufen" data-hindernis-osm hidden aria-labelledby="melde-gruppe-3"><legend id="melde-gruppe-3" aria-hidden="true" data-hindernis-name></legend>
 <label class="radio"><input type="radio" name="angabe" value="da"> <span data-i18n="angabe_da"></span></label>
 <label class="radio"><input type="radio" name="angabe" value="weg"> <span data-i18n="angabe_weg"></span></label>
 <label class="radio" data-defekt><input type="radio" name="angabe" value="defekt"> <span data-i18n="angabe_defekt"></span></label>
 </fieldset>
-<fieldset class="stufen" data-ort><legend data-i18n="meldeFrage"></legend>
+<fieldset class="stufen" data-ort aria-labelledby="melde-gruppe-4"><legend id="melde-gruppe-4" aria-hidden="true" data-i18n="meldeFrage"></legend>
 <label class="radio"><input type="radio" name="stufe" value="yes"> <span data-i18n="stateYes"></span></label>
 <label class="radio"><input type="radio" name="stufe" value="limited"> <span data-i18n="stateLimited"></span></label>
 <label class="radio"><input type="radio" name="stufe" value="no"> <span data-i18n="stateNo"></span></label>

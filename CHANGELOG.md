@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.7.9
+
+- Neuer Knopf „An der Kartenmitte melden“ öffnet den Meldedialog auch ohne Doppelklick, etwa mit TalkBack.
+- Ein Fadenkreuz zeigt die Kartenmitte.
+- Die Überschriften der Auswahlgruppen im Meldedialog werden nur einmal angesagt.
+- Der Meldedialog zeigt nur noch die Auswahl, die zu „Ort“ oder „Hindernis“ passt.
+
 ## 0.7.8
 
 - Die Karte öffnet beim letzten Ausschnitt; das lässt sich abschalten.

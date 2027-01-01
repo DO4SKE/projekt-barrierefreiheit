@@ -124,6 +124,7 @@
   "meldeTitle": "Etwas melden",
   "meldeHinweis": "Ihre Angabe hilft anderen. Sie erscheint, sobald mehrere Angaben übereinstimmen oder geprüft wurde. Ihre IP-Adresse wird nicht gespeichert.",
   "meldeFrage": "Wie ist der Ort zugänglich?",
+  "meldeMitte": "An der Kartenmitte melden",
   "meldeName": "Name des Ortes (optional)",
   "meldeSenden": "Angabe senden",
   "meldeKeineUrl": "Es ist keine Melde-URL eingetragen. Das Fenster dient nur zum Ansehen, die Angabe kann nicht gesendet werden.",

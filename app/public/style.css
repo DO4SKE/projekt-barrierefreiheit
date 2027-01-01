@@ -151,3 +151,7 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .suche{margin:0 0 .5rem}.suche .row{display:flex;gap:.5rem}.suche input{flex:1;min-width:0;min-height:2.75rem;font:inherit}.suche ul{list-style:none;padding:0;margin:0;max-height:12rem;overflow:auto}.suche li button{width:100%;text-align:left;margin:.15rem 0}.suche p{margin:.25rem 0}.suche p:empty{display:none}
 #wc-list .wc-adresse{display:block;margin:.25rem 0}#wc-list button.wc-adresse{min-height:2.75rem}
 #wc-list button.wc-zeigen{display:block;margin:.25rem 0;min-height:2.75rem}
+/* Fadenkreuz in der Kartenmitte: dort meldet „An der Kartenmitte melden“. Nur ab der Meldestufe sichtbar. */
+#map.mitte::after{content:"";position:absolute;left:50%;top:50%;width:2.75rem;height:2.75rem;transform:translate(-50%,-50%);z-index:5;pointer-events:none;border-radius:50%;border:2px solid #000;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;background:linear-gradient(#000,#000) center/100% 2px no-repeat,linear-gradient(#000,#000) center/2px 100% no-repeat}
+/* Ausgeblendete Teile im Meldedialog bleiben ausgeblendet, auch wenn eine Klasse display setzt. */
+#meldung [hidden]{display:none}

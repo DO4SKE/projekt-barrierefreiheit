@@ -355,6 +355,7 @@ try {
   $('#position').textContent=viewText(z);clearTimeout(statusTimer);if(!tileError)statusTimer=setTimeout(()=>{$('#status').textContent=viewText(z);},600);
   merkeAusschnitt();placeMarkers();updateZones();updateObstacles();updateToilets();
   if(meldeStandort)meldeStandort.hidden=!(map.enabled&&map.z>=MELDE_MIN_ZOOM);
+  mapEl.classList?.toggle('mitte',map.enabled&&map.z>=MELDE_MIN_ZOOM);
  },onError:()=>{clearTimeout(statusTimer);if(!tileError){tileError=true;$('#tile-error').textContent=t.error;}}});
 
  document.title=settings.name;$('#name').textContent=settings.name;
@@ -367,17 +368,21 @@ try {
  const meldeStandort=$('#standort');
  const meldung=createMeldung({settings,t,dialog:$('#meldung'),form:$('#meldung-form'),map,mapEl,storage:localStorage,onErfolg:()=>{zoneCache.clear();if(map.enabled){loadZones();updateObstacles();}}});
  {
-  mapEl.addEventListener('dblclick',e=>{
+  // Gemeinsam für Doppelklick und Knopf. Der Knopf ist der Weg für TalkBack und Tastatur.
+  const meldenBei=(x,y)=>{
    // Keine stille Ablehnung: der Grund steht im Statusbereich.
    if(!map.enabled){zoneStatus.textContent=t.meldeKarteZuerst;ansage(t.meldeKarteZuerst);return;}
    if(map.z<MELDE_MIN_ZOOM){zoneStatus.textContent=t.meldeZoom;ansage(t.meldeZoom);return;}
-   e.preventDefault();
-   const r=mapEl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
    const hit=naechsterOrt(markers.map(m=>m.item).filter(i=>!i.nutzer),{x,y},map.center,map.z,mapEl.clientWidth,mapEl.clientHeight,pointPosition);
    const pos=pixelZuKoordinate(map.center,map.z,x,y,mapEl.clientWidth,mapEl.clientHeight);
    const hindernis=naechsterOrt(obstacleMarkers.map(m=>m.item).filter(i=>i.type!=='neu'),{x,y},map.center,map.z,mapEl.clientWidth,mapEl.clientHeight,pointPosition);
    meldung.oeffnen(pos.lat,pos.lon,hit,hindernis);
+  };
+  mapEl.addEventListener('dblclick',e=>{
+   e.preventDefault();
+   const r=mapEl.getBoundingClientRect();meldenBei(e.clientX-r.left,e.clientY-r.top);
   });
+  $('#melden-mitte').onclick=()=>meldenBei(mapEl.clientWidth/2,mapEl.clientHeight/2);
   meldeStandort.onclick=()=>{
    if(!navigator.geolocation){zoneStatus.textContent=t.meldeStandortFehler;ansage(t.meldeStandortFehler);return;}
    navigator.geolocation.getCurrentPosition(p=>{
