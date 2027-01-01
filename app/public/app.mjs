@@ -38,8 +38,13 @@ try {
   if(!activeZoneHint)return;
   activeZoneHint.tip.hidden=true;activeZoneHint.el.classList.remove('zone-hint-open');activeZoneHint=null;
  }
+ // offen merkt sich das Objekt, dessen Feld offen ist: Neuzeichnen und Nachladen ersetzen die Symbole.
+ let offen=null;
+ // Nur schließen, wenn das Symbol zum offenen Feld entfernt wurde; andere Ebenen lassen es stehen.
+ function hintAufraeumen(){if(activeZoneHint&&!activeZoneHint.el.isConnected)hideZoneHint();}
+ function schliesseHint(){offen=null;hideZoneHint();}
  function showZoneHint(el,tip){
-  hideZoneHint();activeZoneHint={el,tip};el.classList.add('zone-hint-open');tip.hidden=false;
+  hideZoneHint();activeZoneHint={el,tip};offen={key:hinweise.get(el)?.key,z:map.z};el.classList.add('zone-hint-open');tip.hidden=false;
   const area=mapEl.getBoundingClientRect();
   tip.style.maxWidth=Math.max(1,Math.min(320,area.width-16))+'px';tip.style.left='50%';tip.style.top='100%';tip.style.bottom='auto';
   const box=tip.getBoundingClientRect();
@@ -54,35 +59,37 @@ try {
   if(e.pointerType==='mouse'){tipp=null;return;}
   tipp={x:e.clientX,y:e.clientY,id:e.pointerId,ziel:hinweise.get(e.target.closest('.zone,.wc,.obstacle')??e.target.parentElement)};
  });
- mapEl.addEventListener('pointermove',e=>{if(tipp?.id===e.pointerId&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)>10){tipp=null;hideZoneHint();}});
+ mapEl.addEventListener('pointermove',e=>{if(tipp?.id===e.pointerId&&Math.hypot(e.clientX-tipp.x,e.clientY-tipp.y)>10){tipp=null;schliesseHint();}});
  mapEl.addEventListener('pointercancel',()=>{tipp=null;});
  mapEl.addEventListener('pointerup',e=>{
   if(tipp?.id!==e.pointerId)return;
   const z=tipp.ziel;tipp=null;
-  if(!z||activeZoneHint?.el===z.el)hideZoneHint();else showZoneHint(z.el,z.tip);
+  if(!z||activeZoneHint&&offen?.key===z.key)schliesseHint();else showZoneHint(z.el,z.tip);
  });
- function attachZoneHint(el,label){
+ function attachZoneHint(el,label,key){
   const tip=document.createElement('span');tip.className='zone-tooltip';tip.textContent=label;tip.hidden=true;tip.setAttribute('aria-hidden','true');el.append(tip);
-  hinweise.set(el,{el,tip});
+  hinweise.set(el,{el,tip,key});
+  // War das Feld dieses Objekts offen, öffnet es wieder, sobald das neue Symbol auf der Karte liegt.
+  Promise.resolve().then(()=>{if(offen&&offen.key===key&&offen.z===map.z&&el.isConnected&&!el.hidden)showZoneHint(el,tip);});
   el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')showZoneHint(el,tip);});
-  el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&activeZoneHint?.el===el)hideZoneHint();});
+  el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&activeZoneHint?.el===el)schliesseHint();});
  }
- document.addEventListener('keydown',e=>{if(e.key==='Escape')hideZoneHint();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')schliesseHint();});
 
  function clearZones(){
-  hideZoneHint();
   // Ergebnisse laufender Abfragen gelten ab jetzt als veraltet.
   zoneGen++;zoneWanted=null;clearTimeout(zoneTimer);
-  for(const m of markers)m.el.remove();
+  for(const m of markers)m.el.remove();hintAufraeumen();
   markers=[];zoneItems=[];zoneList.replaceChildren();
  }
  function placeMarkers(){
-  hideZoneHint();
+  const vorher=activeZoneHint;hideZoneHint();
   for(const m of [...markers,...obstacleMarkers,...wcMarkers]){
    const p=pointPosition(m.item.lat,m.item.lon,map.center,map.z,mapEl.clientWidth,mapEl.clientHeight);
    m.el.style.left=p.left+'px';m.el.style.top=p.top+'px';
    m.el.hidden=p.left<0||p.top<0||p.left>mapEl.clientWidth||p.top>mapEl.clientHeight;
   }
+  if(vorher&&offen?.z===map.z&&vorher.el.isConnected&&!vorher.el.hidden)showZoneHint(vorher.el,vorher.tip);
  }
  // Ein Live-Bereich ohne Rolle „status“: gleiche Meldung wird nicht wiederholt.
  function ansage(text){const el=$('#ansage');if(el.textContent!==text)el.textContent=text;}
@@ -113,14 +120,13 @@ try {
   li.append(knopf);
  }
  function showZones({items,capped,incomplete}){
-  hideZoneHint();
-  for(const m of markers)m.el.remove();
+  for(const m of markers)m.el.remove();hintAufraeumen();
   markers=[];zoneList.replaceChildren();
   if(wcOn)items=items.filter(i=>i.kind!=='toilets'||i.nutzer);
   for(const item of items){
    const el=document.createElement('span');
    el.className='zone zone-'+item.stateKey;el.setAttribute('aria-hidden','true');el.textContent=SYMBOLS[item.stateKey];
-   attachZoneHint(el,(item.nutzer?t.nutzerLabel+': ':'')+zoneName(item,t)+': '+t.zoneLabel.replace('{state}',t[item.stateKey]));
+   attachZoneHint(el,(item.nutzer?t.nutzerLabel+': ':'')+zoneName(item,t)+': '+t.zoneLabel.replace('{state}',t[item.stateKey]),'ort:'+item.type+'/'+item.id);
    el.style.pointerEvents='auto';
    mapEl.append(el);markers.push({el,item});
    const li=document.createElement('li'),link=document.createElement('a');
@@ -205,14 +211,13 @@ try {
  }
 
  function clearObstacles(){
-  hideZoneHint();obstacleGen++;clearTimeout(obstacleTimer);obstacleCtl?.abort();obstacleCtl=null;
-  for(const m of obstacleMarkers)m.el.remove();
+  obstacleGen++;clearTimeout(obstacleTimer);obstacleCtl?.abort();obstacleCtl=null;
+  for(const m of obstacleMarkers)m.el.remove();hintAufraeumen();
   obstacleMarkers=[];obstacleList.replaceChildren();obstacleRetry.hidden=true;
  }
  function showObstacles({items,capped,incomplete}){
   letzteHindernisse={items,capped,incomplete};
-  hideZoneHint();
-  for(const m of obstacleMarkers)m.el.remove();
+  for(const m of obstacleMarkers)m.el.remove();hintAufraeumen();
   obstacleMarkers=[];obstacleList.replaceChildren();
   for(const item of items){
    const urteil=bewerte(item,profil,grenzen()),icon=OBSTACLE_ICONS[item.art];
@@ -221,7 +226,7 @@ try {
    const el=document.createElement('span');
    el.className='zone obstacle obstacle-'+item.art;el.setAttribute('aria-hidden','true');el.innerHTML=icon;
    if(urteil)el.append(badge(urteil));
-   attachZoneHint(el,label);el.style.pointerEvents='auto';
+   attachZoneHint(el,label,'hindernis:'+item.type+'/'+item.id);el.style.pointerEvents='auto';
    mapEl.append(el);obstacleMarkers.push({el,item});
    const li=document.createElement('li'),link=document.createElement('a');
    const chip=document.createElement('span');chip.className='chip obstacle obstacle-'+item.art;chip.setAttribute('aria-hidden','true');chip.innerHTML=icon;if(urteil)chip.append(badge(urteil));
@@ -278,8 +283,8 @@ try {
  obstacleRetry.onclick=()=>loadObstacles();
 
  function clearToilets(){
-  hideZoneHint();wcGen++;clearTimeout(wcTimer);wcCtl?.abort();
-  for(const m of wcMarkers)m.el.remove();
+  wcGen++;clearTimeout(wcTimer);wcCtl?.abort();
+  for(const m of wcMarkers)m.el.remove();hintAufraeumen();
   wcMarkers=[];$('#wc-list').replaceChildren();$('#wc-retry').hidden=true;
  }
  function showToilets({items,capped,incomplete}){
@@ -288,7 +293,7 @@ try {
    const label=toiletLabel(item,t);
    const marke=()=>{const b=document.createElement('span');b.className='mark mark-'+item.stufe;b.textContent=ZEICHEN[item.stufe];return b;};
    const el=document.createElement('span');el.className=item.wc?'wc':'wc wc-lokal';el.setAttribute('aria-hidden','true');el.textContent=t.wcKurz;el.append(marke());
-   attachZoneHint(el,label);el.style.pointerEvents='auto';
+   attachZoneHint(el,label,'wc:'+item.type+'/'+item.id);el.style.pointerEvents='auto';
    mapEl.append(el);wcMarkers.push({el,item});
    const li=document.createElement('li'),chip=document.createElement('span'),link=document.createElement('a');
    chip.className=item.wc?'wc wc-chip':'wc wc-chip wc-lokal';chip.setAttribute('aria-hidden','true');chip.textContent=t.wcKurz;chip.append(marke());

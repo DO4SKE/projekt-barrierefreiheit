@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.3
+
+- Am Handy bleibt die angetippte Beschreibung offen, auch wenn die Karte neu lädt oder der Finger leicht wackelt.
+
 ## 0.7.2
 
 - Suchtreffer sind kürzer: Name, Straße mit Hausnummer, PLZ und Ort.
